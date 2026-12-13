@@ -364,12 +364,13 @@ const WEAPONS = {
   shotgun: { name: 'Fusil artisanal', slot: 'primary', price: 2600, dmg: 17, pellets: 9, rpm: 80, auto: false, mag: 6, reserve: 48, reload: 2.6, spread: 0.075, recoil: 3.2, model: 'homemade', fb: 'shotgun', sound: 'shotgun', ammoPrice: 250, knock: 3, desc: '9 plombs. Dévastateur de près.' },
   m4:      { name: 'M4 Carbine', slot: 'primary', price: 4500, dmg: 36, pellets: 1, rpm: 700, auto: true, mag: 30, reserve: 240, reload: 2.2, spread: 0.013, recoil: 1.15, model: 'm4', fb: 'ar', sound: 'rifle', ammoPrice: 300, desc: 'Fusil d’assaut animé. Polyvalent.' },
   sniper:  { name: 'Sniper .50 Cal', slot: 'primary', price: 7000, dmg: 260, pellets: 1, rpm: 48, auto: false, mag: 5, reserve: 40, reload: 2.8, spread: 0.0015, hipSpread: 0.035, recoil: 4.2, pierce: 5, scope: true, model: 'sniper', fb: 'sniper', sound: 'sniper', ammoPrice: 350, desc: 'Lunette (clic droit). Traverse 5 zombies.' },
-  minigun: { name: 'Minigun de récup', slot: 'primary', price: 9500, dmg: 30, pellets: 1, rpm: 1100, auto: true, mag: 150, reserve: 450, reload: 4.2, spread: 0.028, recoil: 0.7, model: 'gatling', fb: 'lmg', sound: 'rifle', ammoPrice: 450, moveMul: 0.85, desc: '150 balles. Les canons tournent quand tu tires.' },
+  minigun: { name: 'Minigun de récup', slot: 'primary', price: 9500, dmg: 30, pellets: 1, rpm: 1100, auto: true, mag: 150, reserve: 450, reload: 4.2, spread: 0.028, recoil: 0.7, model: 'gatling', fb: 'lmg', sound: 'minigun', ammoPrice: 450, moveMul: 0.85, desc: '150 balles. Les canons tournent quand tu tires.' },
   rpg:     { name: 'Lance-roquettes RPG', slot: 'primary', price: 12000, dmg: 520, pellets: 1, rpm: 40, auto: false, mag: 1, reserve: 8, reload: 2.4, spread: 0.004, recoil: 3.5, rocket: true, model: 'rpg', fb: 'lmg', sound: 'rocket', ammoPrice: 900, moveMul: 0.9, desc: 'Roquette explosive (rayon 6 m).' },
   ray:     { name: 'SMG Plasma X-9', slot: 'primary', price: 16000, dmg: 95, pellets: 1, rpm: 300, auto: true, mag: 24, reserve: 168, reload: 2.0, spread: 0.006, recoil: 0.8, splash: 2.8, model: 'scifi', fb: 'ray', color: 'ray', sound: 'ray', ammoPrice: 600, desc: 'Tirs plasma explosifs. Arme ultime.' },
 };
 const OLD_IDS = { m9: 'pistol', revolver: 'deagle', smg: 'mp5', ar: 'm4', lmg: 'minigun' };
 const CAR_PRICE = 20000;
+const nearMerchant = () => Math.hypot(player.pos.x - WORLD.merchant.x, player.pos.z - WORLD.merchant.z) < 3.4 && player.pos.y < 1.5;
 
 const UPGRADES = [
   { id: 'health',  ico: '❤️', name: 'Vitalité',            desc: '+20 PV max',                              max: 10, base: 400 },
@@ -419,10 +420,10 @@ const GEAR = {
 };
 
 const ZTYPES = {
-  walker: { name: 'Rôdeur', hp: 70, speed: [1.5, 2.3], dmg: 14, scale: 1.0, width: 1.0, reward: 10 },
-  runner: { name: 'Coureur', hp: 45, speed: [4.0, 4.8], dmg: 10, scale: 0.95, width: 0.88, reward: 15 },
-  tank:   { name: 'Colosse', hp: 420, speed: [1.2, 1.55], dmg: 32, scale: 1.35, width: 1.35, reward: 45 },
-  boss:   { name: 'ABOMINATION', hp: 3000, speed: [2.1, 2.4], dmg: 45, scale: 2.1, width: 1.3, reward: 500 },
+  walker: { name: 'Rôdeur', hp: 95, speed: [1.9, 2.7], dmg: 18, scale: 1.0, width: 1.0, reward: 12 },
+  runner: { name: 'Coureur', hp: 60, speed: [4.4, 5.4], dmg: 13, scale: 0.95, width: 0.88, reward: 18 },
+  tank:   { name: 'Colosse', hp: 620, speed: [1.45, 1.8], dmg: 40, scale: 1.35, width: 1.35, reward: 55 },
+  boss:   { name: 'ABOMINATION', hp: 4200, speed: [2.4, 2.8], dmg: 55, scale: 2.1, width: 1.3, reward: 600 },
 };
 
 const ACTIONS = [
@@ -436,7 +437,7 @@ const DEFAULT_KEYS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', crouch: 'AltLeft',
   fire: 'Mouse0', aim: 'Mouse2', reload: 'KeyR', swap: 'KeyE', grenade: 'KeyG', sticky: 'KeyT', phone: 'ArrowUp', medkit: 'KeyH', interact: 'KeyF', flashlight: 'KeyL',
 };
-const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, brightness: 1.1, crouchToggle: false, adsToggle: false, keys: { ...DEFAULT_KEYS } };
+const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, music: 0.5, brightness: 1.1, crouchToggle: false, adsToggle: false, keys: { ...DEFAULT_KEYS } };
 
 /* =====================================================================
    PARAMÈTRES & SAUVEGARDE (localStorage)
@@ -593,6 +594,116 @@ const Snd = {
   zAttack(pos) { const a = this.at(pos); this.noise({ dur: .18, freq: 900, type: 'bandpass', q: 2, vol: .3, pan: a.pan, gain: a.gain }); },
 };
 
+// ---------- Sons fournis (fichiers MP3) : chargés une fois, joués depuis la mémoire ----------
+const SFX_LIST = {
+  groan: ['z_groan1', 'z_groan2', 'z_groan3', 'z_groan4', 'z_sfx', 'z_growl'], dying: ['z_dying1', 'z_dying2', 'z_dying3'], screech: ['z_screech'],
+  hurt: ['p_ough', 'p_ouch'], pistol: ['w_pistol'], empty: ['w_empty'], sniper: ['w_sniper'], explosion: ['w_explosion'],
+  mgLoop: ['w_minigun_loop'], mgEnd: ['w_minigun_end'],
+};
+let SFX_BASE = 'assets/sfx/';
+const SFX_DATA = {}; // nom -> ArrayBuffer (puis AudioBuffer)
+async function sfxUrl(name) { // les fichiers peuvent être dans assets/sfx/, assets/ ou à la racine du site
+  for (const b of [SFX_BASE, 'assets/sfx/', 'assets/', '']) { try { const r = await fetch(b + name + '.mp3'); if (r.ok) { SFX_BASE = b; return r; } } catch (e) { } }
+  return null;
+}
+async function preloadSounds() {
+  const names = [...new Set(Object.values(SFX_LIST).flat())];
+  for (const n of names) { const r = await sfxUrl(n); if (r) SFX_DATA[n] = await r.arrayBuffer(); }
+}
+const ORIG = { shot: Snd.shot.bind(Snd), explosion: Snd.explosion.bind(Snd), empty: Snd.empty.bind(Snd), hurt: Snd.hurt.bind(Snd), groan: Snd.groan.bind(Snd), init: Snd.init.bind(Snd) };
+Object.assign(Snd, {
+  buf: {}, groans: 0,
+  init() { const first = !this.ctx; ORIG.init(); if (first && this.ctx) this.decodeAll(); Music.unlock(); },
+  async decodeAll() {
+    for (const n in SFX_DATA) { const d = SFX_DATA[n]; if (!(d instanceof ArrayBuffer)) continue; try { this.buf[n] = await this.ctx.decodeAudioData(d.slice(0)); delete SFX_DATA[n]; } catch (e) { console.warn('son illisible', n); } }
+  },
+  has(kind) { return SFX_LIST[kind].some(n => this.buf[n]); },
+  play(kind, { pan = 0, gain = 1, rate = 1, loop = false, at = null } = {}) {
+    if (!this.ctx) return null; const opts = SFX_LIST[kind].filter(n => this.buf[n]); if (!opts.length) return null;
+    if (at) { const a = this.at(at); pan = a.pan; gain *= a.gain; if (gain < .02) return null; }
+    const src = this.ctx.createBufferSource(); src.buffer = this.buf[pick(opts)]; src.playbackRate.value = rate; src.loop = loop;
+    if (loop) { src.loopStart = .04; src.loopEnd = src.buffer.duration - .06; }
+    const g = this.ctx.createGain(); g.gain.value = gain; src.connect(g); g.connect(this.out(pan)); src.start(); src.gainNode = g; return src;
+  },
+  shot(kind) {
+    if (kind === 'pistol' && this.has('pistol')) return this.play('pistol', { rate: rand(.95, 1.06), gain: .9 });
+    if (kind === 'magnum' && this.has('pistol')) { this.play('pistol', { rate: rand(.74, .8), gain: 1.1 }); this.tone({ freq: 90, freqEnd: 35, dur: .2, vol: .3 }); return; }
+    if (kind === 'sniper' && this.has('sniper')) return this.play('sniper', { gain: 1 });
+    if (kind === 'minigun') { if (!this.has('mgLoop')) ORIG.shot('rifle'); return; } // son continu géré par mg()
+    ORIG.shot(kind);
+  },
+  explosion(pos) { if (this.has('explosion')) { const a = this.at(pos); this.play('explosion', { pan: a.pan, gain: Math.max(.3, a.gain) * 1.1, rate: rand(.9, 1.08) }); return; } ORIG.explosion(pos); },
+  empty() { if (this.has('empty')) return this.play('empty', { gain: .8 }); ORIG.empty(); },
+  hurt() { if (this.has('hurt')) { if (R.time - (this.lastHurt || -9) < .35) return; this.lastHurt = R.time; return this.play('hurt', { rate: rand(.95, 1.08), gain: .9 }); } ORIG.hurt(); },
+  thud() { this.noise({ dur: .18, freq: 260, vol: .7 }); this.noise({ dur: .1, freq: 1200, type: 'bandpass', vol: .25 }); },
+  groan(pos, deep = 1) {
+    if (this.has('groan')) { if (this.groans >= 5) return; const s = this.play('groan', { at: pos, gain: .85, rate: rand(.9, 1.1) / Math.sqrt(deep) }); if (s) { this.groans++; s.onended = () => this.groans--; } return; }
+    ORIG.groan(pos, deep);
+  },
+  dying(pos) { this.play('dying', { at: pos, gain: 1, rate: rand(.92, 1.08) }); },
+  screech() { this.play('screech', { gain: 1 }); },
+  mg(on) {
+    if (on && !this.mgSrc) { if (!this.has('mgLoop')) return; this.mgSrc = this.play('mgLoop', { loop: true, gain: .9 }); }
+    else if (!on && this.mgSrc) { const s = this.mgSrc; this.mgSrc = null; s.gainNode.gain.setTargetAtTime(0, this.ctx.currentTime, .03); setTimeout(() => { try { s.stop(); } catch (e) { } }, 200); this.play('mgEnd', { gain: .8 }); }
+  },
+  // Moteur de voiture : régime + boîte de vitesses, 3 oscillateurs saturés, bruit d'admission, crissement des pneus
+  engine(on) {
+    if (!this.ctx) return;
+    if (on && !this.eng) {
+      const c = this.ctx, mk = (type) => { const o = c.createOscillator(); o.type = type; o.start(); return o; };
+      const o1 = mk('sawtooth'), o2 = mk('square'), o3 = mk('triangle');
+      const g1 = c.createGain(), g2 = c.createGain(), g3 = c.createGain(); g1.gain.value = .5; g2.gain.value = .35; g3.gain.value = .25;
+      const shaper = c.createWaveShaper(); const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 2.2); } shaper.curve = curve;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.5;
+      const out = c.createGain(); out.gain.value = 0;
+      o1.connect(g1); o2.connect(g2); o3.connect(g3); g1.connect(shaper); g2.connect(shaper); g3.connect(shaper); shaper.connect(lp); lp.connect(out); out.connect(this.master);
+      const nz = c.createBufferSource(); nz.buffer = this.noiseBuf; nz.loop = true; const nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 700; nf.Q.value = .8; const ng = c.createGain(); ng.gain.value = 0; nz.connect(nf); nf.connect(ng); ng.connect(this.master); nz.start();
+      const sz = c.createBufferSource(); sz.buffer = this.noiseBuf; sz.loop = true; const sf = c.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 2200; sf.Q.value = 6; const sg = c.createGain(); sg.gain.value = 0; sz.connect(sf); sf.connect(sg); sg.connect(this.master); sz.start();
+      this.eng = { o1, o2, o3, lp, out, ng, sg, nz, sz, rpm: 900, gear: 1 };
+      out.gain.setTargetAtTime(.16, c.currentTime, .15);
+      // démarrage : petit coup d'accélérateur
+      this.eng.rpm = 2600;
+    }
+    if (!on && this.eng) { const e = this.eng, t = this.ctx.currentTime; e.out.gain.setTargetAtTime(0, t, .12); e.ng.gain.setTargetAtTime(0, t, .1); e.sg.gain.setTargetAtTime(0, t, .05); setTimeout(() => { for (const o of [e.o1, e.o2, e.o3, e.nz, e.sz]) try { o.stop(); } catch (x) { } }, 700); this.eng = null; }
+  },
+  engineSpeed(v, throttle = 0, slip = 0, dt = .016) {
+    const e = this.eng; if (!e) return;
+    const G = [0, 8, 14, 20, 26, 31, 99]; let g = 1; while (g < 6 && v > G[g]) g++;
+    if (g !== e.gear) { e.rpm *= g > e.gear ? .68 : 1.25; e.gear = g; }
+    const lo = G[g - 1], hi = G[g], frac = clamp((v - lo) / (hi - lo), 0, 1);
+    const target = 900 + frac * 5000 + throttle * 600;
+    e.rpm = lerp(e.rpm, target, Math.min(1, dt * 6));
+    const f = e.rpm / 30, t = this.ctx.currentTime;
+    e.o1.frequency.setTargetAtTime(f, t, .03); e.o2.frequency.setTargetAtTime(f / 2, t, .03); e.o3.frequency.setTargetAtTime(f * 2.01, t, .03);
+    e.lp.frequency.setTargetAtTime(220 + throttle * 1300 + e.rpm * .18, t, .05);
+    e.out.gain.setTargetAtTime(.11 + throttle * .07 + frac * .03, t, .08);
+    e.ng.gain.setTargetAtTime(throttle * .05 * (e.rpm / 6000), t, .08);
+    e.sg.gain.setTargetAtTime(clamp(slip, 0, 1) * .22, t, .05);
+  },
+});
+// Musique du menu et ambiance nocturne : lues en continu (pas chargées en mémoire d'un bloc)
+const Music = {
+  els: {}, unlocked: false,
+  make(name, vol) {
+    const a = new Audio(); a.loop = true; a.preload = 'auto'; a.baseVol = vol;
+    const tries = ['assets/sfx/', 'assets/', '']; let i = 0; a.src = tries[0] + name + '.mp3';
+    a.addEventListener('error', () => { if (++i < tries.length) a.src = tries[i] + name + '.mp3'; });
+    return a;
+  },
+  init() { this.els.menu = this.make('music_menu', .55); this.els.night = this.make('amb_night', .55); this.els.city = this.make('amb_city', .4); },
+  unlock() { this.unlocked = true; },
+  tick(st) {
+    if (!this.unlocked || !this.els.menu) return;
+    const want = { menu: st === 'menu' || st === 'gameover', night: st === 'playing', city: st === 'playing' };
+    for (const k in this.els) {
+      const a = this.els[k], vol = a.baseVol * (k === 'menu' ? settings.music : settings.volume);
+      if (want[k] && vol > 0) { a.volume = clamp(vol, 0, 1); if (a.paused) a.play().catch(() => { }); }
+      else if (!a.paused) a.pause();
+    }
+  },
+};
+addEventListener('pointerdown', () => Snd.init(), { once: true });
+addEventListener('keydown', () => Snd.init(), { once: true });
 /* =====================================================================
    RENDU / SCÈNE
    ===================================================================== */
@@ -799,6 +910,7 @@ const curDef = () => WEAPONS[curId()];
 
 const ASSETS = {};
 const ZERO = new V3();
+const tmpV4 = new V3();
 /* =====================================================================
    PARTICULES / TRAÇANTES / DÉCALS
    ===================================================================== */
@@ -1018,6 +1130,13 @@ function animZombieBones(z, moveSp, dt) {
   if (z.riseT > 0) { armL = -2.7 + Math.sin(R.time * 9) * .3; armR = -2.7 - Math.sin(R.time * 9) * .3; }
   else if (z.attackT >= 0) { const t = z.attackT / .9, a = t < .4 ? lerp(-1.3, -2.6, t / .4) : t < .6 ? lerp(-2.6, -.6, (t - .4) / .2) : lerp(-.6, -1.3, (t - .6) / .4); armL = a; armR = a + .15; }
   else if (z.dying) { armL = -2.5; armR = -2.3; }
+  if (z.crawl && !z.dying) {
+    poseBone(B, I, 'L_arm', -2.85 + Math.sin(ph) * .55, 0, I.L_arm ? -I.L_arm.side * .25 : 0); poseBone(B, I, 'R_arm', -2.85 - Math.sin(ph) * .55, 0, I.R_arm ? -I.R_arm.side * .25 : 0);
+    poseBone(B, I, 'L_elbow', -.4 - Math.max(0, Math.cos(ph)) * .6); poseBone(B, I, 'R_elbow', -.4 - Math.max(0, -Math.cos(ph)) * .6);
+    poseBone(B, I, 'L_leg', .05 + Math.sin(ph) * .08); poseBone(B, I, 'R_leg', .05 - Math.sin(ph) * .08); poseBone(B, I, 'L_knee', .1); poseBone(B, I, 'R_knee', .1);
+    poseBone(B, I, 'spine', -.1); poseBone(B, I, 'chest', 0); poseBone(B, I, 'neck', -.75); poseBone(B, I, 'jaw', .35 + Math.sin(R.time * 9) * .15);
+    return;
+  }
   poseBone(B, I, 'L_leg', -sw * .55); poseBone(B, I, 'R_leg', sw * .55);
   poseBone(B, I, 'L_knee', .15 + Math.max(0, -cw) * .7 * Math.min(1, moveSp)); poseBone(B, I, 'R_knee', .15 + Math.max(0, cw) * .7 * Math.min(1, moveSp));
   poseBone(B, I, 'spine', run ? .4 : .22, 0, Math.sin(ph) * .06); poseBone(B, I, 'chest', .08);
@@ -1035,19 +1154,22 @@ class Zombie {
     this.s = d.scale; this.inner.scale.set(d.scale * d.width, d.scale, d.scale * d.width);
     this.pos = this.group.position; this.pos.set(x, 0, z);
     const w = R.wave;
-    this.maxHp = this.hp = d.hp * (1 + (w - 1) * .18) * (type === 'boss' ? (1 + Math.floor(w / 5) * .5) : 1);
-    this.speed = rand(d.speed[0], d.speed[1]) * (1 + Math.min(.45, (w - 1) * .025));
-    this.dmg = d.dmg * (1 + (w - 1) * .05);
+    this.maxHp = this.hp = d.hp * (1 + (w - 1) * .24) * (type === 'boss' ? (1 + Math.floor(w / 5) * .5) : 1);
+    this.speed = rand(d.speed[0], d.speed[1]) * (1 + Math.min(.5, (w - 1) * .03));
+    this.dmg = d.dmg * (1 + (w - 1) * .07);
+    this.lost = {}; this.limbDmg = {}; this.crawl = false; this.baseEm = 0; this.bleed = 0;
     this.radius = .34 * d.scale * d.width; this.vel = new V3(); this.knock = new V3();
     this.phase = Math.random() * 6; this.attackT = -1; this.attackCd = 0; this.dying = false; this.deathT = 0; this.flashT = 0;
     this.groanT = rand(1, 6); this.yawSm = 0; this.fallDir = Math.random() < .5 ? -1 : 1; this.fallSide = rand(-.4, .4);
     scene.add(this.group);
+    if (R.enraged) enrageZombie(this);
   }
   headCenter(out) { const f = this.yawSm; return out.set(this.pos.x + Math.sin(f) * .1 * this.s, this.pos.y + 1.75 * this.s, this.pos.z + Math.cos(f) * .1 * this.s); }
   flash() { this.flashT = .08; for (const m of this.mats) if (m.emissive) m.emissive.setHex(0x701010); }
   dispose() { scene.remove(this.group); if (this.bones) for (const m of this.mats) m.dispose(); }
   update(dt) {
-    if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) for (const m of this.mats) if (m.emissive) m.emissive.setHex(0); }
+    if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) for (const m of this.mats) if (m.emissive) m.emissive.setHex(this.baseEm); }
+    if (this.bleed > 0) { this.bleed -= dt; const n = this.bones && this.bones.neck; if (n) { n.getWorldPosition(tmpV); for (let i = 0; i < 2; i++) PN.emit(tmpV, { vx: rand(-1, 1), vy: rand(2, 4.5), vz: rand(-1, 1), life: rand(.5, .9), s0: .09, s1: .04, r: .5, g: 0, b: 0, a: .95, grav: 12 }); } }
     if (this.dying) return this.updateDeath(dt);
     if (this.riseT > 0) { // émergence depuis le sol
       this.riseT -= dt; this.pos.y = Math.min(0, -1.9 * this.s * Math.max(0, this.riseT) / 1.3);
@@ -1058,12 +1180,12 @@ class Zombie {
       return;
     }
     const p = player.pos, dx = p.x - this.pos.x, dz = p.z - this.pos.z, dist = Math.hypot(dx, dz);
-    const reach = (R.driving ? 1.9 : .95) + this.radius;
+    const reach = (R.driving ? 1.9 : this.crawl ? .8 : .95) + this.radius;
     let mvx = 0, mvz = 0;
     if (this.attackT < 0 && dist > reach * .85) {
       if (dist < 3 || !flowDir(this.pos.x, this.pos.z, tmpV)) { mvx = dx / dist; mvz = dz / dist; } else { mvx = tmpV.x; mvz = tmpV.z; }
     }
-    const sp = this.speed * (this.attackT >= 0 ? .2 : 1);
+    const sp = (this.crawl ? this.crawlSpeed : this.speed) * (this.attackT >= 0 ? .2 : 1);
     this.vel.x = lerp(this.vel.x, mvx * sp, Math.min(1, dt * 6)); this.vel.z = lerp(this.vel.z, mvz * sp, Math.min(1, dt * 6));
     this.pos.x += (this.vel.x + this.knock.x) * dt; this.pos.z += (this.vel.z + this.knock.z) * dt;
     this.knock.multiplyScalar(Math.max(0, 1 - dt * 8));
@@ -1080,13 +1202,15 @@ class Zombie {
     if (this.attackT < 0 && dist < reach && this.attackCd <= 0 && vertOk) { this.attackT = 0; this.hitDone = false; Snd.zAttack(this.pos); }
     if (this.attackT >= 0) {
       this.attackT += dt;
-      if (!this.hitDone && this.attackT > .45) { this.hitDone = true; if (dist < reach + .4 && vertOk) hurtPlayer(this.dmg * (R.driving ? .5 : 1), this.pos); }
-      if (this.attackT > .9) { this.attackT = -1; this.attackCd = .35; }
+      if (!this.hitDone && this.attackT > .38) { this.hitDone = true; const arms = 1 - .35 * ((this.lost.L_arm ? 1 : 0) + (this.lost.R_arm ? 1 : 0)); if (dist < reach + .4 && vertOk) hurtPlayer(this.dmg * arms * (R.driving ? .5 : 1) * (this.crawl ? .6 : 1), this.pos); }
+      if (this.attackT > .8) { this.attackT = -1; this.attackCd = .2; }
     }
     const moveSp = Math.hypot(this.vel.x, this.vel.z);
-    this.phase += dt * moveSp * (this.type === 'runner' ? 2.2 : 2.9);
-    this.inner.position.y = Math.abs(Math.cos(this.phase)) * .04;
+    this.phase += dt * (this.crawl ? 2.5 + moveSp * 3 : moveSp * (this.type === 'runner' ? 2.2 : 2.9));
+    if (this.crawl) { this.inner.rotation.x = lerp(this.inner.rotation.x, 1.42, Math.min(1, dt * 5)); this.inner.position.z = lerp(this.inner.position.z, -1.05 * this.s, Math.min(1, dt * 5)); this.inner.position.y = .04; }
+    else this.inner.position.y = Math.abs(Math.cos(this.phase)) * .04;
     if (this.bones) animZombieBones(this, moveSp, dt);
+    else if (this.parts && this.crawl) { const P = this.parts; P.armL.rotation.x = -2.9 + Math.sin(this.phase) * .5; P.armR.rotation.x = -2.9 - Math.sin(this.phase) * .5; P.legL.rotation.x = P.legR.rotation.x = 0; }
     else if (this.parts) {
       const P = this.parts, sw = Math.sin(this.phase) * Math.min(1, moveSp / 1.2);
       P.legL.rotation.x = sw * .6; P.legR.rotation.x = -sw * .6;
@@ -1104,7 +1228,7 @@ class Zombie {
     this.deathT += dt;
     this.pos.x += this.knock.x * dt; this.pos.z += this.knock.z * dt; this.knock.multiplyScalar(Math.max(0, 1 - dt * 5));
     const t = Math.min(1, this.deathT / .55), e = t * t;
-    this.inner.rotation.x = this.fallDir * e * Math.PI / 2; this.inner.rotation.z = this.fallSide * e;
+    if (!this.crawl) { this.inner.rotation.x = this.fallDir * e * Math.PI / 2; this.inner.rotation.z = this.fallSide * e; }
     if (this.parts) { this.parts.armL.rotation.x = lerp(this.parts.armL.rotation.x, -2.8, dt * 4); this.parts.armR.rotation.x = lerp(this.parts.armR.rotation.x, -2.6, dt * 4); }
     if (this.bones && this.deathT < .6) animZombieBones(this, 0, dt);
     if (this.deathT > 2.6) this.pos.y -= dt * .5;
@@ -1114,7 +1238,7 @@ class Zombie {
 function spawnZombie(type) {
   let x, z, rise = false, ok = false;
   for (let i = 0; i < 60 && !ok; i++) { // position libre, ni trop près ni trop loin du joueur
-    const a = Math.random() * Math.PI * 2, d = rand(18, type === 'boss' ? 32 : 38);
+    const a = Math.random() * Math.PI * 2, d = rand(14, type === 'boss' ? 28 : 32);
     x = player.pos.x + Math.cos(a) * d; z = player.pos.z + Math.sin(a) * d;
     ok = freeCell(x, z) && gDist[cellOf(x, z)] >= 0;
   }
@@ -1127,16 +1251,85 @@ function spawnZombie(type) {
 }
 function zombieRay(z, o, d) {
   if (z.pos.y < -1.2 * z.s) return null;
+  if (z.crawl) {
+    const s = z.s, fx = Math.sin(z.yawSm), fz = Math.cos(z.yawSm);
+    const th = z.lost.head ? Infinity : raySphere(o, d, tmpV3.set(z.pos.x + fx * .62 * s, .3 * s, z.pos.z + fz * .62 * s), .2 * s);
+    let tb = Infinity; for (const k of [.05, -.45, -.95]) tb = Math.min(tb, raySphere(o, d, tmpV4.set(z.pos.x + fx * k * s, .24 * s, z.pos.z + fz * k * s), .3 * s));
+    if (th < Infinity && th <= tb + .2) return { t: th, head: true };
+    return tb < Infinity ? { t: tb, head: false } : null;
+  }
   const hc = z.headCenter(tmpV3), th = raySphere(o, d, hc, .21 * z.s), tb = rayCyl(o, d, z.pos.x, z.pos.z, .3 * z.s * z.d.width, z.pos.y, z.pos.y + 1.6 * z.s);
   if (th < Infinity && th <= tb + .3) return { t: th, head: true };
   if (tb < Infinity) return { t: tb, head: false };
   return null;
 }
-function damageZombie(z, dmg, head, dir, kind = 'bullet') {
+function hitPart(z, p, head) {
+  if (head) return 'head';
+  if (!p || z.crawl) return Math.random() < .5 ? 'torso' : pick(['L_arm', 'R_arm']);
+  const lx = Math.cos(z.yawSm), lz = -Math.sin(z.yawSm), sgn = z.bones ? ((ZINFO && ZINFO.L_arm && ZINFO.L_arm.side) || 1) : -1;
+  const lat = ((p.x - z.pos.x) * lx + (p.z - z.pos.z) * lz) / (z.s * z.d.width), yr = (p.y - z.pos.y) / z.s, side = lat * sgn > 0 ? 'L' : 'R';
+  if (yr < .9) return side + '_leg';
+  if (yr > 1.0 && Math.abs(lat) > .2) return side + '_arm';
+  return 'torso';
+}
+function damageZombie(z, dmg, head, dir, kind = 'bullet', point = null) {
   if (z.dying) return;
+  const part = hitPart(z, point, head); z.limbDmg[part] = (z.limbDmg[part] || 0) + dmg;
   z.hp -= dmg; z.flash();
+  const killing = z.hp <= 0;
+  if (part !== 'torso' && !z.lost[part]) {
+    if (part === 'head') { if (killing && (dmg > 45 || Math.random() < .5)) dismember(z, 'head', dir); }
+    else if (dmg >= z.maxHp * .3 || z.limbDmg[part] >= z.maxHp * .45 || (killing && Math.random() < .55)) dismember(z, part, dir);
+  }
+  if (killing && (kind === 'explosion' || kind === 'car')) { const free = ['L_arm', 'R_arm', 'L_leg', 'R_leg', 'head'].filter(k => !z.lost[k]); for (let i = randi(1, 3); i > 0 && free.length; i--) dismember(z, free.splice(randi(0, free.length - 1), 1)[0], dir); }
+  if (!killing && !z.crawl && z.type !== 'boss') {
+    if (z.lost.L_leg || z.lost.R_leg) startCrawl(z);
+    else if (z.hp < z.maxHp * .28 && !z.triedCrawl) { z.triedCrawl = true; if (Math.random() < .55) startCrawl(z); }
+  }
   const kb = kind === 'explosion' ? 9 : kind === 'car' ? 12 : (dmg > 100 ? 2.5 : .9); z.knock.x += dir.x * kb / z.s; z.knock.z += dir.z * kb / z.s;
   if (z.hp <= 0) killZombie(z, head, dir);
+}
+function startCrawl(z) {
+  if (z.crawl || z.dying) return; z.crawl = true; z.attackT = -1; z.riseT = 0; z.pos.y = 0;
+  z.crawlSpeed = rand(.55, .9) * (z.type === 'runner' ? 1.5 : 1); Snd.dying(z.pos);
+}
+function enrageZombie(z) {
+  if (z.enraged || z.dying) return; z.enraged = true;
+  z.hp *= 1.6; z.maxHp *= 1.6; z.speed *= 1.25; z.dmg *= 1.25; if (z.crawlSpeed) z.crawlSpeed *= 1.3; z.baseEm = 0x3a0000;
+  for (const m of z.mats) if (m.emissive) m.emissive.setHex(z.baseEm);
+}
+// Morceaux arrachés (bras, jambes, tête) qui volent puis restent au sol
+const GORE = [], goreMat = new THREE.MeshStandardMaterial({ color: 0x5e5d40, roughness: .8 }), goreRed = new THREE.MeshStandardMaterial({ color: 0x6a0505, roughness: .35 });
+const goreGeo = { limb: new THREE.CapsuleGeometry(.07, .42, 3, 8), leg: new THREE.CapsuleGeometry(.085, .55, 3, 8), head: new THREE.SphereGeometry(.15, 10, 8), cap: new THREE.SphereGeometry(.08, 8, 6) };
+function dismember(z, part, dir) {
+  if (z.lost[part]) return; z.lost[part] = true;
+  if (z.bones) { const b = z.bones[{ head: 'neck', L_arm: 'L_arm', R_arm: 'R_arm', L_leg: 'L_leg', R_leg: 'R_leg' }[part]]; if (b) b.scale.setScalar(.001); }
+  else if (z.parts) { const o = z.parts[{ head: 'head', L_arm: 'armL', R_arm: 'armR', L_leg: 'legL', R_leg: 'legR' }[part]]; if (o) o.visible = false; }
+  const s = z.s, lx = Math.cos(z.yawSm), lz = -Math.sin(z.yawSm), sgn = (part[0] === 'L' ? 1 : -1) * (z.bones ? ((ZINFO && ZINFO.L_arm && ZINFO.L_arm.side) || 1) : -1);
+  const p = new V3(z.pos.x, 0, z.pos.z);
+  if (z.crawl) p.y = .3 * s; else if (part === 'head') { p.y = 1.75 * s; } else if (part.endsWith('arm')) { p.x += lx * .36 * s * sgn; p.z += lz * .36 * s * sgn; p.y = 1.35 * s; } else { p.x += lx * .13 * s * sgn; p.z += lz * .13 * s * sgn; p.y = .55 * s; }
+  fxBlood(p, dir, 26, true); bloodDecal(p.x, p.z, .9 * s);
+  Snd.noise({ dur: .14, freq: 700, type: 'bandpass', q: 1.5, vol: .35, gain: Snd.at ? Snd.at(p).gain : 1 });
+  if (part === 'head') z.bleed = .9;
+  const g = new THREE.Group(), geo = part === 'head' ? goreGeo.head : part.endsWith('leg') ? goreGeo.leg : goreGeo.limb;
+  const m = new THREE.Mesh(geo, goreMat); m.castShadow = true; g.add(m);
+  const cap = new THREE.Mesh(goreGeo.cap, goreRed); cap.position.y = part === 'head' ? -.12 : .25; g.add(cap);
+  g.scale.setScalar(s); g.position.copy(p); g.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6)); scene.add(g);
+  GORE.push({ g, vel: new V3(dir.x * rand(2, 4.5) + rand(-1.5, 1.5), rand(2.5, 5.5), dir.z * rand(2, 4.5) + rand(-1.5, 1.5)), av: new V3(rand(-9, 9), rand(-9, 9), rand(-9, 9)), life: 9, rest: false });
+  if (GORE.length > 24) { const o = GORE.shift(); scene.remove(o.g); }
+}
+function updateGore(dt) {
+  for (const o of GORE) {
+    o.life -= dt;
+    if (!o.rest) {
+      o.vel.y -= 18 * dt; o.g.position.addScaledVector(o.vel, dt); o.g.rotation.x += o.av.x * dt; o.g.rotation.y += o.av.y * dt; o.g.rotation.z += o.av.z * dt;
+      if (Math.random() < .5) PN.emit(o.g.position, { life: .5, s0: .05, s1: .02, r: .45, g: 0, b: 0, a: .9, grav: 10 });
+      if (o.g.position.y < .08) { o.g.position.y = .08; o.vel.y *= -.3; o.vel.x *= .5; o.vel.z *= .5; o.av.multiplyScalar(.5); if (Math.abs(o.vel.y) < 1) { o.rest = true; o.g.rotation.x = Math.PI / 2; bloodDecal(o.g.position.x, o.g.position.z, .6); } }
+    }
+    if (o.life < 1) o.g.position.y -= dt * .15;
+    if (o.life <= 0) { scene.remove(o.g); o.dead = true; }
+  }
+  for (let i = GORE.length - 1; i >= 0; i--) if (GORE[i].dead) GORE.splice(i, 1);
 }
 function killZombie(z, head, dir) {
   z.die(dir); R.waveKills++; R.runKills++; S.stats.kills++; if (head) S.stats.headshots++;
@@ -1158,7 +1351,7 @@ function buildMerchant() {
   g.position.copy(WORLD.merchant); g.rotation.y = WORLD.merchantYaw; scene.add(g); R.merchant = g;
   // caisse / étal à côté d'elle
   addBox(WORLD.merchant.x + Math.sin(WORLD.merchantYaw) * 1.1, 0, WORLD.merchant.z + Math.cos(WORLD.merchantYaw) * 1.1, 1.6, .9, .8, MAT.crate);
-  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(20,12,8,.85)'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffb400'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#ffb400'; c.font = 'bold 44px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('RAVEN · MARCHANDE', w / 2, 62); c.fillStyle = '#ddd'; c.font = '28px sans-serif'; c.fillText('armes · explosifs · rachat', w / 2, 106); }), depthWrite: false }));
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(20,12,8,.85)'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffb400'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#ffb400'; c.font = 'bold 40px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('RAVEN · MARCHANDE', w / 2, 60); c.fillStyle = '#ddd'; c.font = '28px sans-serif'; c.fillText('armes · explosifs · rachat', w / 2, 106); }), depthWrite: false }));
   sign.scale.set(2.6, .65, 1); sign.position.set(WORLD.merchant.x, 2.35, WORLD.merchant.z); scene.add(sign);
   const lamp = new THREE.PointLight(0xffc080, 18, 9, 1.6); lamp.position.set(WORLD.merchant.x, 3, WORLD.merchant.z); scene.add(lamp);
 }
@@ -1551,7 +1744,7 @@ function tryFire() {
   // Effets
   const gun = GUNS[id]; gun.flash.visible = true; gun.flash.rotation.z = Math.random() * 6; gun.flash.scale.setScalar(rand(.8, 1.3) * (def.pellets > 1 || def.recoil > 2 ? 1.5 : 1)); W.flashT = .045;
   muzzleLight.position.copy(muzzleW); muzzleLight.intensity = def.sound === 'ray' ? 25 : 40; muzzleLight.color.setHex(def.sound === 'ray' ? 0x40ff80 : 0xffb060); vmFlash.intensity = 3;
-  Snd.shot(def.sound);
+  Snd.shot(def.sound); if (def.model === 'gatling') R.mgT = R.time;
   if (a.mag === 0 && canReload()) W.autoReload = .3;
   if (infAmmo && isFinite(def.reserve)) a.reserve = def.reserve;
 }
@@ -1563,7 +1756,7 @@ function hitscan(o, d, def, muzzleW) {
   for (const h of hits) {
     if (n >= pierce) break;
     const p = o.clone().addScaledVector(d, h.t);
-    damageZombie(h.z, dmg * (h.head ? 2.2 : 1) * (def.knock ? 1 : 1), h.head, d); fxBlood(p, d, h.head ? 16 : 9, h.head);
+    damageZombie(h.z, dmg * (h.head ? 2.2 : 1), h.head, d, 'bullet', p); fxBlood(p, d, h.head ? 16 : 9, h.head);
     if (def.knock) { h.z.knock.x += d.x * def.knock * .3; h.z.knock.z += d.z * def.knock * .3; }
     res.hit = true; if (h.head) res.head = true; n++; dmg *= .8; endT = h.t;
     if (def.splash) break;
@@ -1612,7 +1805,7 @@ function handleAction(act) {
     case 'sticky': if (R.phoneOpen) togglePhone(false); throwProjectile('sticky'); break;
     case 'phone': togglePhone(); break;
     case 'medkit': useMedkit(); break;
-    case 'interact': toggleCar(); break;
+    case 'interact': if (!R.driving && nearMerchant()) openShop(true); else toggleCar(); break;
     case 'flashlight': R.torch = !R.torch; flashlight.intensity = R.torch ? 90 : 0; Snd.beep(R.torch ? 1800 : 900); break;
   }
 }
@@ -1684,7 +1877,7 @@ function resetRuntime() {
 function startWave() {
   Snd.init(); computeStats(); resetRuntime(); spawnBarrels();
   R.wave = S.wave; R.waveState = 'pre'; R.preT = 3; R.spawned = 0; R.waveKills = 0; R.waveEarned = 0;
-  const w = R.wave; R.toSpawn = 8 + w * 4 + Math.floor(w * w * .15); R.maxAlive = Math.min(10 + w * 2, 42); R.spawnT = 0;
+  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false;
   R.bossesLeft = w % 5 === 0 ? Math.floor(w / 5) : 0;
   Object.assign(player, { hp: ST.maxHp, armor: S.armor || 0, stamina: ST.maxSta, staLock: false, dead: false, crouch: 0 });
   player.pos.copy(WORLD.spawn); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; parkCar(); vmRoot.visible = true; R.carCam = null; R.crouchToggled = false; R.adsToggled = false;
@@ -1702,12 +1895,18 @@ function updateWave(dt) {
     const alive = R.zombies.filter(z => !z.dying).length;
     R.spawnT -= dt;
     if (R.spawned < R.toSpawn && alive < R.maxAlive && R.spawnT <= 0) {
-      R.spawnT = Math.max(.3, 1.5 - R.wave * .07);
+      R.spawnT = Math.max(.18, 1.0 - R.wave * .06) * (R.enraged ? .6 : 1);
       let type = 'walker'; const w = R.wave, r = Math.random();
       if (R.bossesLeft > 0 && R.spawned >= R.toSpawn * .35) { type = 'boss'; R.bossesLeft--; }
-      else if (w >= 6 && r < Math.min(.16, (w - 5) * .03)) type = 'tank';
-      else if (w >= 3 && r < Math.min(.4, (w - 2) * .07) + .16) type = 'runner';
+      else if (w >= 4 && r < Math.min(.2, (w - 3) * .04)) type = 'tank';
+      else if (w >= 2 && r < Math.min(.45, (w - 1) * .08) + .2) type = 'runner';
       spawnZombie(type); R.spawned++;
+    }
+    const remaining = (R.toSpawn - R.spawned) + alive;
+    if (!R.enraged && R.spawned > 3 && remaining <= Math.max(5, Math.ceil(R.toSpawn * .25))) {
+      R.enraged = true; Snd.screech(); R.shake = Math.max(R.shake, .4);
+      banner('ILS DEVIENNENT FOUS', 'Les derniers zombies sont plus résistants et plus rapides');
+      for (const z of R.zombies) enrageZombie(z);
     }
     if (R.spawned >= R.toSpawn && R.bossesLeft <= 0 && alive === 0) {
       R.waveState = 'cleared'; R.clearedT = 4; S.stats.wavesCleared++; S.stats.bestWave = Math.max(S.stats.bestWave, R.wave);
@@ -1731,6 +1930,13 @@ function pauseGame() { if (state !== 'playing') return; state = 'paused'; down.c
 function resumeGame() { showOnly(null); state = 'playing'; lockPointer(); setTimeout(() => { if (state === 'playing' && !locked()) $('clickResume').style.display = 'block'; }, 400); }
 function quitToMenu() { if (locked()) document.exitPointerLock(); resetRuntime(); state = 'menu'; $('hud').classList.add('hidden'); refreshMainMenu(); showOnly('mainMenu'); }
 
+function resumeWave() {
+  R.midWave = false; computeStats(); player.armor = S.armor || 0; player.hp = Math.min(player.hp, ST.maxHp);
+  for (const id of S.owned) if (!S.ammo[id]) S.ammo[id] = { mag: magSize(id), reserve: isFinite(WEAPONS[id].reserve) ? WEAPONS[id].reserve : 0 };
+  equip(W.slot === 'primary' && S.primary ? 'primary' : 'secondary', true);
+  showOnly(null); $('hud').classList.remove('hidden'); state = 'playing'; lockPointer();
+  toast('Raven : « Fais attention à toi là-dehors. »', '#ffb400');
+}
 /* =====================================================================
    BOUCLE DE MISE À JOUR
    ===================================================================== */
@@ -1764,7 +1970,7 @@ function updatePlayer(dt) {
   if (p.onGround && hs > .5) { p.bobPhase += dt * hs * 1.9; const st = Math.floor(p.bobPhase / Math.PI); if (st !== p.stepPhase) { p.stepPhase = st; Snd.step(sprinting ? .16 : .1); } }
   else p.bobPhase = lerp(p.bobPhase, Math.round(p.bobPhase / Math.PI) * Math.PI, dt * 5);
   // Régénération
-  if (R.time - R.lastHurt > 4 && p.hp < ST.maxHp) p.hp = Math.min(ST.maxHp, p.hp + ST.regen * dt);
+  if (R.time - R.lastHurt > 6 && p.hp < ST.maxHp) p.hp = Math.min(ST.maxHp, p.hp + ST.regen * dt);
 }
 function moveAxis(ax, delta) {
   const p = player; if (delta === 0 && ax !== 'y') return;
@@ -1783,6 +1989,7 @@ function updateWeapon(dt) {
   if (W.reloadT > 0) { W.reloadT -= dt; if (W.reloadT <= 0) { W.reloadT = 0; finishReload(); } }
   if (W.autoReload > 0) { W.autoReload -= dt; if (W.autoReload <= 0) { W.autoReload = -1; startReload(); } }
   if (def.auto && isDown('fire') && !R.phoneOpen) tryFire();
+  Snd.mg(def.model === 'gatling' && R.time - (R.mgT ?? -9) < .14);
   const wantAds = (settings.adsToggle ? R.adsToggled : isDown('aim')) && W.reloadT <= 0 && W.switchT <= 0 && !R.phoneOpen && !player.sprinting;
   W.ads = approach(W.ads, wantAds ? 1 : 0, dt * (def.scope ? 5 : 7));
   if (W.flashT > 0) { W.flashT -= dt; if (W.flashT <= 0) GUNS[id].flash.visible = false; }
@@ -1858,6 +2065,7 @@ function updateHUD() {
   // Invite de rechargement
   let prompt = '';
   if (R.driving) prompt = `<b>${keyLabel(settings.keys.interact)}</b> sortir de la voiture`;
+  else if (nearMerchant()) prompt = `<b>${keyLabel(settings.keys.interact)}</b> parler à Raven (boutique, changer d'arme)`;
   else if (nearCar()) prompt = S.carOwned ? `<b>${keyLabel(settings.keys.interact)}</b> conduire la Lotus` : `🔒 Lotus à vendre : ${cash(CAR_PRICE)} chez Raven`;
   else if (R.phoneOpen) prompt = '';
   else if (a.mag === 0 && W.reloadT <= 0) prompt = canReload() ? `Appuie sur <b>${keyLabel(settings.keys.reload)}</b> pour recharger` : `Plus de munitions — ${keyLabel(settings.keys.swap)} pour changer d'arme`;
@@ -1925,7 +2133,7 @@ function openHelp(from) {
   <div class="row"><label>Lampe torche</label><div>${K('flashlight')}</div></div>
   <div class="row"><label>Panneau admin (code requis)</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">F2</span></div></div>
   <div class="row"><label>Pause</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">ÉCHAP</span></div></div>
-  <p class="note">Les zombies lâchent de l'argent (10 à 500 $), des <b>cartes à collectionner</b> et des <b>bijoux</b>. Entre chaque vague, Raven la marchande rachète tes trouvailles et te vend armes, explosifs et améliorations. Compléter une série de cartes débloque un bonus permanent. Les barils rouges explosent quand on tire dessus. La partie est sauvegardée automatiquement entre les vagues.</p>`;
+  <p class="note">Les zombies lâchent de l'argent (10 à 500 $), des <b>cartes à collectionner</b> et des <b>bijoux</b>. Entre chaque vague (ou à tout moment en allant lui parler avec ${keyLabel(settings.keys.interact)}), Raven la marchande rachète tes trouvailles et te vend armes, explosifs et améliorations. Compléter une série de cartes débloque un bonus permanent. Les barils rouges explosent quand on tire dessus. La partie est sauvegardée automatiquement entre les vagues.</p>`;
   showOnly('helpMenu');
 }
 
@@ -1951,7 +2159,7 @@ function renderSettings() {
     <div class="row"><label>Afficher les FPS (en haut à gauche)</label><input type="checkbox" id="sFps" ${settings.showFps ? 'checked' : ''}></div>
     <p class="note">Basse : résolution réduite et pas d'ombres. Élevée : ombres détaillées et pleine résolution.</p>`;
   } else if (setTab === 'audio') {
-    h += `<div class="row"><label>Volume général : <b id="volV">${Math.round(settings.volume * 100)}</b>%</label><input type="range" min="0" max="1" step="0.01" value="${settings.volume}" id="sVol"></div>`;
+    h += `<div class="row"><label>Volume général : <b id="volV">${Math.round(settings.volume * 100)}</b>%</label><input type="range" min="0" max="1" step="0.01" value="${settings.volume}" id="sVol"></div><div class="row"><label>Musique du menu : <b id="musV">${Math.round(settings.music * 100)}</b>%</label><input type="range" min="0" max="1" step="0.01" value="${settings.music}" id="sMus"></div><p class="note">Le volume général règle aussi l'ambiance de la ville pendant les vagues.</p>`;
   } else if (setTab === 'data') {
     const s = loadJSON(SAVE_KEY);
     h += `<p style="font-size:14px;color:#ccc;margin-bottom:12px">${s ? `Sauvegarde actuelle : vague ${s.wave}, ${cash(s.money || 0)}.` : 'Aucune sauvegarde.'} La partie est enregistrée dans ton navigateur (localStorage) à chaque fin de vague et à chaque achat.</p>
@@ -1970,6 +2178,7 @@ function renderSettings() {
   on('sAdsT', 'change', e => { settings.adsToggle = e.target.checked; saveSettings(); });
   on('sCrT', 'change', e => { settings.crouchToggle = e.target.checked; saveSettings(); });
   if ($('sQ')) { $('sQ').value = settings.quality; $('sQ').onchange = e => { settings.quality = e.target.value; saveSettings(); applyQuality(); }; }
+  on('sMus', 'input', e => { settings.music = +e.target.value; $('musV').textContent = Math.round(settings.music * 100); saveSettings(); });
   on('sBri', 'input', e => { settings.brightness = +e.target.value; $('briV').textContent = Math.round(settings.brightness * 100); renderer.toneMappingExposure = settings.brightness; saveSettings(); });
   on('sFps', 'change', e => { settings.showFps = e.target.checked; $('fps').style.display = settings.showFps ? '' : 'none'; saveSettings(); });
   on('sVol', 'input', e => { settings.volume = +e.target.value; $('volV').textContent = Math.round(settings.volume * 100); Snd.setVolume(settings.volume); saveSettings(); });
@@ -1995,22 +2204,24 @@ function refreshKeyTexts() { if (!$('settingsMenu').classList.contains('hidden')
 /* ---------- Boutique ---------- */
 let shopTab = 'weapons';
 const QUOTES = ["Des armes, des explosifs… et je rachète tout ce que tu trouves sur les morts.", "Une carte légendaire ? Je t'en donne un bon prix, promis.", "Les bombes collantes, c'est mon péché mignon. Un coup de téléphone et BOUM.", "Les bijoux des zombies… ils n'en ont plus besoin, hein ?", "Reviens vivante… enfin, vivant. Les clients morts paient mal.", "Le SMG Plasma ? Prototype militaire. Ne me demande pas où je l'ai eu.", "La Lotus jaune ? 20 000 et elle est à toi. Elle écrase très bien les zombies."];
-function openShop() {
+function openShop(mid = false) {
+  R.midWave = mid; if (mid) { S.armor = Math.round(player.armor); if (R.phoneOpen) togglePhone(false); }
   state = 'shop'; if (locked()) document.exitPointerLock(); down.clear();
-  $('hud').classList.add('hidden'); computeStats(); writeSave();
+  $('hud').classList.add('hidden'); computeStats(); if (!mid) writeSave();
   $('shopQuote').textContent = '« ' + pick(QUOTES) + ' »';
   showOnly('shop'); renderShop();
 }
 document.querySelectorAll('#shopTabs .tab').forEach(b => b.onclick = () => { shopTab = b.dataset.t; document.querySelectorAll('#shopTabs .tab').forEach(x => x.classList.toggle('active', x === b)); renderShop(); });
-$('startWaveBtn').onclick = () => startWave();
+$('startWaveBtn').onclick = () => R.midWave ? resumeWave() : startWave();
 $('shopSettings').onclick = () => openSettings('shop');
-$('shopQuit').onclick = () => { writeSave(); quitToMenu(); };
+$('shopQuit').onclick = () => { if (!R.midWave) writeSave(); R.midWave = false; quitToMenu(); };
 $('shopAdmin').onclick = () => openAdmin('shop');
 function buy(price, fn) { if (S.money < price) { Snd.deny(); toastShop('Pas assez d’argent !'); return; } S.money -= price; fn(); Snd.buy(); computeStats(); writeSave(); renderShop(); }
 function toastShop(t) { const q = $('shopQuote'); q.textContent = '« ' + t + ' »'; q.style.color = '#ff8a7a'; setTimeout(() => q.style.color = '', 1200); }
 function statBar(label, v) { return `<div class="stat"><span>${label}</span><div><i style="width:${clamp(v, 0.03, 1) * 100}%"></i></div></div>`; }
 function renderShop() {
-  $('shopMoney').textContent = cash(S.money); $('startWaveBtn').textContent = `▶ LANCER LA VAGUE ${S.wave}`;
+  $('shopMoney').textContent = cash(S.money); $('startWaveBtn').textContent = R.midWave ? `▶ REPRENDRE LA VAGUE ${R.wave}` : `▶ LANCER LA VAGUE ${S.wave}`;
+  $('shopSaved').style.visibility = R.midWave ? 'hidden' : 'visible';
   const C = $('shopContent'); let h = '';
   if (shopTab === 'weapons') {
     if (!WEAPONS[R.pvSel]) R.pvSel = S.primary || 'mp5';
@@ -2169,7 +2380,7 @@ function updateCar(dt) {
     const along = dx * fx + dz * fz, side = dx * fz - dz * fx;
     if (Math.abs(along) < 2.3 + z.radius && Math.abs(side) < 1.1 + z.radius) {
       tmpV2.set(fx * Math.sign(C.speed), 0, fz * Math.sign(C.speed));
-      damageZombie(z, Math.abs(C.speed) * 14, false, tmpV2, 'car'); fxBlood(tmpV.set(z.pos.x, 1, z.pos.z), tmpV2, 14, true); C.speed *= .9; Snd.hurt();
+      damageZombie(z, Math.abs(C.speed) * 14, false, tmpV2, 'car'); fxBlood(tmpV.set(z.pos.x, 1, z.pos.z), tmpV2, 14, true); C.speed *= z.type === 'tank' || z.type === 'boss' ? .2 : .45; Snd.thud(); R.shake = Math.max(R.shake, .35);
     }
   }
   for (const w of C.parts) {
@@ -2179,7 +2390,8 @@ function updateCar(dt) {
   }
   syncCar();
   player.pos.set(C.pos.x, 0, C.pos.z); player.vel.set(fx * C.speed, 0, fz * C.speed);
-  Snd.engineSpeed(Math.abs(C.speed));
+  const slip = (isDown('jump') && Math.abs(C.speed) > 5 ? 1 : 0) + Math.max(0, Math.abs(C.steer) * Math.abs(C.speed) / 20 - .25);
+  Snd.engineSpeed(Math.abs(C.speed), fwd !== 0 ? 1 : 0, slip, dt);
 }
 function updateCarCamera(dt) {
   const back = 6.2, h = 2.6, yaw = CAR.yaw + (R.carLook || 0);
@@ -2311,7 +2523,7 @@ function frame(now) {
     // séparation entre zombies
     const zs = R.zombies; for (let i = 0; i < zs.length; i++) { const a = zs[i]; if (a.dying) continue; for (let j = i + 1; j < zs.length; j++) { const b = zs[j]; if (b.dying) continue; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d2 = dx * dx + dz * dz, rr = a.radius + b.radius; if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2), k = (rr - d) / d * .5; a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k; } } }
     R.zombies = R.zombies.filter(z => !z.removed);
-    updateProjectiles(dt); updateLoot(dt); updateAmbient(dt);
+    updateProjectiles(dt); updateLoot(dt); updateAmbient(dt); updateGore(dt);
     if (R.driving) updateCarCamera(dt); else updateCamera(dt);
     updateHUD();
   } else if (state === 'menu' || state === 'loading') {
@@ -2324,6 +2536,8 @@ function frame(now) {
   PA.update(dt); PN.update(dt); updateTracers(dt);
   if (!skyObj) skyObj = scene.getObjectByName('sky'); if (skyObj) skyObj.position.copy(camera.position);
   if (state === 'shop') { R.time += dt; renderPreview(dt); }
+  if (state !== 'playing') Snd.mg(false);
+  Music.tick(state);
   renderer.clear(); renderer.render(scene, camera);
   if ((state === 'playing' || state === 'paused') && !R.driving) { renderer.clearDepth(); renderer.render(vmScene, vmCamera); }
 }
@@ -2339,6 +2553,7 @@ async function loadAssets() {
   await Promise.all([
     // cherche d'abord dans assets/, puis à côté de index.html (si les fichiers ont été envoyés sans dossier)
     ...list.map(async k => { ASSETS[k] = null; for (const path of [`assets/${k}.glb`, `${k}.glb`]) { try { ASSETS[k] = await loader.loadAsync(path); break; } catch (e) { } } if (!ASSETS[k]) console.warn('[DEAD WAVE] modèle manquant :', k); n++; msg(); }),
+    preloadSounds().catch(() => { }),
     (async () => { for (const path of ['assets/city_colliders.json', 'city_colliders.json']) { try { const r = await fetch(path); if (r.ok) { colliderData = await r.json(); return; } } catch (e) { } } })(),
   ]);
   return colliderData;
@@ -2354,7 +2569,7 @@ async function init() {
   if (ASSETS.zombie) ZINFO = prepBones(ASSETS.zombie.scene);
   initGrid(); buildGrid(); placeFires(); spawnBarrels(); buildMerchant(); buildCarObj();
   if (ASSETS.w_m4) setupRig(); else setupFallbackGuns();
-  initPreview(); applyQuality();
+  initPreview(); applyQuality(); Music.init();
   $('fps').style.display = settings.showFps ? '' : 'none';
   // Zombies de décor dans le menu
   S = newSave(); computeStats();
