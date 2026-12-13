@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEAD WAVE — Survie Zombie FPS</title>
+<title>ZOMBIE MOZAMBIC™ — Survie zombie FPS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,7 @@ button{font-family:inherit;cursor:pointer}
 #waveBox{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 6px #000}
 #waveLabel{font-size:34px;color:#ff4a3d;line-height:1}
 #zLeft{font-size:13px;color:#ddd;opacity:.9;margin-top:2px}
+#clock{font-size:13px;color:#c8d0ff;margin-top:2px;font-weight:600}
 #moneyHud{position:absolute;top:14px;right:22px;font-size:34px;color:#7dff8a;text-shadow:0 2px 6px #000}
 #bars{position:absolute;left:22px;bottom:22px;width:300px}
 .bar{height:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);margin-top:6px;position:relative;border-radius:2px;overflow:hidden}
@@ -52,13 +53,13 @@ button{font-family:inherit;cursor:pointer}
 #lowHp{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(90,0,0,.6) 100%);opacity:0}
 #dmgDirs{position:absolute;left:50%;top:50%}
 .dmgDir{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border-top:5px solid rgba(255,40,40,.9);opacity:0;transition:opacity .6s}
-#toasts{position:absolute;right:22px;top:70px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#toasts{position:absolute;right:22px;top:76px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .toast{background:rgba(10,10,14,.82);border-left:4px solid #7dff8a;padding:7px 12px;font-size:14px;border-radius:3px;animation:tin .25s ease-out;max-width:360px}
 .toast.out{opacity:0;transform:translateX(30px);transition:all .4s}
 @keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 #banner{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:84px;color:#ff3b30;text-shadow:0 4px 18px #000,0 0 40px rgba(255,0,0,.4);opacity:0;transition:opacity .5s}
 #banner small{display:block;font-size:26px;color:#ddd;letter-spacing:4px}
-#bossBox{position:absolute;top:72px;left:50%;transform:translateX(-50%);width:480px;text-align:center}
+#bossBox{position:absolute;top:92px;left:50%;transform:translateX(-50%);width:480px;text-align:center}
 #bossName{font-size:22px;color:#ff6a4a;text-shadow:0 2px 6px #000}
 #bossBar{height:10px;background:rgba(0,0,0,.6);border:1px solid #600}
 #bossBar i{display:block;height:100%;background:linear-gradient(90deg,#7a0000,#ff2a2a)}
@@ -71,10 +72,10 @@ body.freemouse #game canvas{cursor:none}
 #speedo small{font-size:18px;color:#ccc}
 .wlayout{display:grid;grid-template-columns:480px 1fr;gap:18px;align-items:start}
 .pvbox{background:radial-gradient(ellipse at 50% 60%,#3a3f4f,#15171e 75%);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px;position:sticky;top:0}
-.pvbox canvas{display:block;width:460px;height:230px;object-fit:contain}
+.pvbox canvas{display:block;width:460px;height:200px;object-fit:contain}
 .tabs .tab{font-size:16px;padding:7px 11px}
-.pvname{font-size:32px;color:#fff;margin-top:6px;display:flex;justify-content:space-between;align-items:baseline}
-.pvname em{font-style:normal;color:#7dff8a;font-size:30px}
+.pvname{font-size:26px;color:#fff;margin-top:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;line-height:1.1}
+.pvname em{font-style:normal;color:#7dff8a;font-size:24px;margin-left:auto}
 .pvdesc{font-size:13px;color:#aaa;margin:4px 0 8px}
 .pvacts{display:flex;gap:8px;margin-top:10px}
 .pvacts .sbtn{font-size:16px;padding:10px 18px}
@@ -116,9 +117,11 @@ body.freemouse #game canvas{cursor:none}
 .sbtn.green:hover:not(:disabled){background:#27913b}
 .sbtn.on{background:#2a4a7a;border-color:#4fa3ff}
 #mainMenu{background:radial-gradient(ellipse at 30% 50%,rgba(60,0,0,.35),rgba(0,0,0,.85))}
-#mainMenu .wrap{position:absolute;left:8vw;top:50%;transform:translateY(-50%);width:400px}
-#mainMenu h1{font-size:110px;line-height:.85;color:#ff3b30;text-shadow:0 0 30px rgba(255,0,0,.45),0 6px 0 #400}
-#mainMenu h2{font-size:22px;color:#bbb;margin:6px 0 26px;letter-spacing:6px}
+#mainMenu .wrap{position:absolute;left:7vw;top:50%;transform:translateY(-50%);width:460px;max-height:96vh;overflow:auto}
+#mainMenu h1 sup{font-size:.28em;vertical-align:top;margin-left:4px}
+#mainMenu h1{font-size:clamp(56px,9vh,96px);line-height:.85;color:#ff3b30;text-shadow:0 0 30px rgba(255,0,0,.45),0 6px 0 #400}
+#mainMenu h2{font-size:19px;color:#bbb;margin:8px 0 18px;letter-spacing:3px}
+#mainMenu .btn{padding:10px 18px;margin:6px 0;font-size:20px}
 #saveInfo{font-size:13px;color:#9a9a9a;margin-top:14px;line-height:1.6}
 #menuCredits{position:absolute;right:20px;bottom:14px;font-size:11px;color:#777;text-align:right}
 .ptitle{font-size:44px;color:#ff4a3d;margin-bottom:10px}
@@ -177,7 +180,7 @@ body.freemouse #game canvas{cursor:none}
 .bonus.ok{color:#7dff8a}
 
 /* ---------- Game over ---------- */
-#gameOver h1{font-size:96px;color:#ff2a2a;text-align:center;text-shadow:0 0 30px rgba(255,0,0,.5)}
+#gameOver h1{font-size:clamp(48px,9vh,88px);line-height:1;margin-bottom:6px;color:#ff2a2a;text-align:center;text-shadow:0 0 30px rgba(255,0,0,.5)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;margin:14px 0 20px;font-size:15px}
 .stats b{color:#fff;float:right}
 #loading{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:40px;color:#ff3b30}
@@ -191,7 +194,7 @@ body.freemouse #game canvas{cursor:none}
 
 <div id="hud" class="hidden">
   <div id="scope"></div>
-  <div id="waveBox"><div id="waveLabel" class="tf">VAGUE 1</div><div id="zLeft">—</div></div>
+  <div id="waveBox"><div id="waveLabel" class="tf">VAGUE 1</div><div id="zLeft">—</div><div id="clock"></div></div>
   <div id="moneyHud" class="tf">$0</div>
   <div id="bossBox" class="hidden"><div id="bossName" class="tf">ABOMINATION</div><div id="bossBar"><i></i></div></div>
   <div id="bars">
@@ -229,11 +232,11 @@ body.freemouse #game canvas{cursor:none}
 <!-- MENU PRINCIPAL -->
 <div id="mainMenu" class="overlay">
   <div class="wrap">
-    <h1 class="tf">DEAD<br>WAVE</h1>
+    <h1 class="tf">ZOMBIE<br>MOZAMBIC<sup>™</sup></h1>
     <h2 class="tf">SURVIE ZOMBIE — VAGUES INFINIES</h2>
     <button class="btn tf primary" id="btnContinue">▶ CONTINUER</button>
     <button class="btn tf" id="btnNew">NOUVELLE PARTIE</button>
-    <button class="btn tf" id="btnMp">👥 MULTIJOUEUR (COOP)</button>
+    <button class="btn tf" id="btnMp">👥 MULTIJOUEUR</button>
     <button class="btn tf" id="btnSettings">PARAMÈTRES</button>
     <button class="btn tf" id="btnHelp">COMMENT JOUER</button>
     <button class="btn tf" id="btnAdminMain">🔧 ADMIN</button>
@@ -266,7 +269,7 @@ body.freemouse #game canvas{cursor:none}
 
 <!-- PARAMÈTRES -->
 <div id="settingsMenu" class="overlay hidden">
-  <div class="panel" style="width:min(720px,96vw)">
+  <div class="panel" style="width:min(800px,96vw)">
     <div class="ptitle tf">PARAMÈTRES</div>
     <div class="tabs" id="setTabs">
       <button class="tab tf active" data-t="controls">CONTRÔLES</button>
@@ -294,7 +297,7 @@ body.freemouse #game canvas{cursor:none}
       <button class="tab tf" data-t="gear">MUNITIONS & EXPLOSIFS</button>
       <button class="tab tf" data-t="upgrades">AMÉLIORATIONS</button>
       <button class="tab tf" data-t="sell">REVENDRE</button>
-      <button class="tab tf" data-t="car">VÉHICULE</button>
+      <button class="tab tf" data-t="car">VÉHICULES</button>
       <button class="tab tf" data-t="album">COLLECTION</button>
     </div>
     <div id="shopContent"></div>
@@ -313,7 +316,7 @@ body.freemouse #game canvas{cursor:none}
 <!-- MULTIJOUEUR -->
 <div id="mpMenu" class="overlay hidden">
   <div class="panel" style="width:min(560px,96vw)">
-    <div class="ptitle tf">👥 MULTIJOUEUR (COOP)</div>
+    <div class="ptitle tf">👥 MULTIJOUEUR</div>
     <div id="mpContent"></div>
     <button class="btn tf" id="btnMpBack" style="margin-top:14px">RETOUR</button>
   </div>
@@ -331,7 +334,7 @@ body.freemouse #game canvas{cursor:none}
 <!-- GAME OVER -->
 <div id="gameOver" class="overlay hidden">
   <div class="panel" style="width:520px">
-    <h1 class="tf">TU ES MORT</h1>
+    <h1 class="tf" id="goTitle">TU ES MORT</h1>
     <div class="stats" id="goStats"></div>
     <button class="btn tf primary" id="btnRetry">REPRENDRE LA DERNIÈRE SAUVEGARDE</button>
     <button class="btn tf" id="btnGoMenu">MENU PRINCIPAL</button>
@@ -339,7 +342,7 @@ body.freemouse #game canvas{cursor:none}
   </div>
 </div>
 
-<div id="loading" class="tf">DEAD WAVE<small id="loadMsg">Chargement de three.js…</small><small style="font-size:11px;color:#555">Astuce : si ça bloque ici, ouvre le jeu via GitHub Pages ou un serveur local (voir README).</small></div>
+<div id="loading" class="tf">ZOMBIE MOZAMBIC™<small id="loadMsg">Chargement de three.js…</small><small style="font-size:11px;color:#555">Astuce : si ça bloque ici, ouvre le jeu via GitHub Pages ou un serveur local (voir README).</small></div>
 
 <script type="importmap">
 { "imports": {
@@ -384,7 +387,6 @@ const WEAPONS = {
   ray:     { name: 'SMG Plasma X-9', slot: 'primary', price: 16000, dmg: 95, pellets: 1, rpm: 300, auto: true, mag: 24, reserve: 168, reload: 2.0, spread: 0.006, recoil: 0.8, splash: 2.8, model: 'scifi', fb: 'ray', color: 'ray', sound: 'ray', ammoPrice: 600, desc: 'Tirs plasma explosifs. Arme ultime.' },
 };
 const OLD_IDS = { m9: 'pistol', revolver: 'deagle', smg: 'mp5', ar: 'm4', lmg: 'minigun' };
-const CAR_PRICE = 20000;
 const nearMerchant = () => Math.hypot(player.pos.x - WORLD.merchant.x, player.pos.z - WORLD.merchant.z) < 3.4 && player.pos.y < 1.5;
 
 const UPGRADES = [
@@ -446,11 +448,11 @@ const ACTIONS = [
   ['jump', 'Sauter'], ['sprint', 'Sprinter'], ['crouch', "S'accroupir"],
   ['fire', 'Tirer'], ['aim', 'Viser'], ['reload', 'Recharger'], ['swap', "Changer d'arme (pistolet / principale)"],
   ['grenade', 'Lancer une grenade'], ['sticky', 'Lancer une bombe collante'], ['phone', 'Sortir le téléphone (détonateur)'], ['medkit', 'Trousse de soins'],
-  ['interact', 'Monter / descendre de la voiture'], ['flashlight', 'Lampe torche'],
+  ['interact', 'Parler à Raven / monter en voiture'], ['flashlight', 'Lampe torche'], ['siren', 'Gyrophares (voiture de police)'],
 ];
 const DEFAULT_KEYS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', crouch: 'AltLeft',
-  fire: 'Mouse0', aim: 'Mouse2', reload: 'KeyR', swap: 'KeyE', grenade: 'KeyG', sticky: 'KeyT', phone: 'ArrowUp', medkit: 'KeyH', interact: 'KeyF', flashlight: 'KeyL',
+  fire: 'Mouse0', aim: 'Mouse2', reload: 'KeyR', swap: 'KeyE', grenade: 'KeyG', sticky: 'KeyT', phone: 'ArrowUp', medkit: 'KeyH', interact: 'KeyF', flashlight: 'KeyL', siren: 'KeyK',
 };
 const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, music: 0.5, brightness: 1.1, crouchToggle: false, adsToggle: false, keys: { ...DEFAULT_KEYS } };
 
@@ -466,7 +468,7 @@ const saveSettings = () => saveJSON(SETTINGS_KEY, settings);
 
 function newSave() {
   return {
-    version: 2, wave: 1, money: 500, owned: ['pistol'], secondary: 'pistol', primary: null, carOwned: false,
+    version: 2, wave: 1, money: 500, owned: ['pistol'], secondary: 'pistol', primary: null, cars: {}, car: 'lotus',
     ammo: { pistol: { mag: 12, reserve: 0 } }, grenades: 2, sticky: 1, medkits: 1, armor: 0,
     upgrades: {}, inv: { cards: {}, jewels: {} }, album: { cards: {}, jewels: {} },
     stats: { kills: 0, headshots: 0, bestWave: 0, earned: 0, wavesCleared: 0 },
@@ -483,6 +485,7 @@ function sanitizeSave(s) {
   o.secondary = mig(o.secondary); o.primary = o.primary ? mig(o.primary) : null;
   const am = {}; for (const k in (o.ammo || {})) am[mig(k)] = o.ammo[k]; o.ammo = am;
   if (!WEAPONS[o.secondary]) o.secondary = 'pistol';
+  o.cars = Object.assign({}, o.cars || {}); if (o.carOwned) o.cars.lotus = true; delete o.carOwned; if (!o.car || !VEH[o.car]) o.car = 'lotus';
   if (o.primary && !WEAPONS[o.primary]) o.primary = null;
   for (const id of o.owned) if (!o.ammo[id]) o.ammo[id] = { mag: WEAPONS[id].mag, reserve: isFinite(WEAPONS[id].reserve) ? WEAPONS[id].reserve : 0 };
   return o;
@@ -644,6 +647,10 @@ Object.assign(Snd, {
     if (kind === 'pistol' && this.has('pistol')) return this.play('pistol', { rate: rand(.95, 1.06), gain: .9 });
     if (kind === 'magnum' && this.has('pistol')) { this.play('pistol', { rate: rand(.74, .8), gain: 1.1 }); this.tone({ freq: 90, freqEnd: 35, dur: .2, vol: .3 }); return; }
     if (kind === 'sniper' && this.has('sniper')) return this.play('sniper', { gain: 1 });
+    if (kind === 'smg' && this.has('pistol')) { this.play('pistol', { rate: rand(1.22, 1.32), gain: .55 }); this.noise({ dur: .04, freq: 4500, type: 'highpass', vol: .25 }); return; }
+    if (kind === 'rifle' && this.has('pistol')) { this.play('pistol', { rate: rand(.84, .9), gain: .75 }); this.tone({ freq: 95, freqEnd: 38, dur: .13, vol: .32 }); this.noise({ dur: .05, freq: 5000, type: 'highpass', vol: .2 }); return; }
+    if (kind === 'shotgun' && this.has('sniper')) { this.play('sniper', { rate: rand(.74, .8), gain: 1 }); this.tone({ freq: 70, freqEnd: 30, dur: .3, vol: .5 }); this.noise({ dur: .08, freq: 2000, type: 'bandpass', vol: .25, delay: .38 }); this.noise({ dur: .08, freq: 1500, type: 'bandpass', vol: .25, delay: .5 }); return; }
+    if (kind === 'rocket' && this.has('sniper')) { this.play('sniper', { rate: .55, gain: .55 }); this.noise({ dur: 1, freq: 700, freqEnd: 180, type: 'bandpass', q: .6, vol: .6 }); return; }
     if (kind === 'minigun') { if (!this.has('mgLoop')) ORIG.shot('rifle'); return; } // son continu géré par mg()
     ORIG.shot(kind);
   },
@@ -660,6 +667,12 @@ Object.assign(Snd, {
   mg(on) {
     if (on && !this.mgSrc) { if (!this.has('mgLoop')) return; this.mgSrc = this.play('mgLoop', { loop: true, gain: .9 }); }
     else if (!on && this.mgSrc) { const s = this.mgSrc; this.mgSrc = null; s.gainNode.gain.setTargetAtTime(0, this.ctx.currentTime, .03); setTimeout(() => { try { s.stop(); } catch (e) { } }, 200); this.play('mgEnd', { gain: .8 }); }
+  },
+  siren(on) {
+    if (!this.ctx) return;
+    if (on && !this.sir) { const o = this.ctx.createOscillator(), l = this.ctx.createOscillator(), lg = this.ctx.createGain(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter();
+      o.type = 'square'; o.frequency.value = 820; l.type = 'square'; l.frequency.value = 1.6; lg.gain.value = 180; l.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = .07; o.connect(f); f.connect(g); g.connect(this.master); o.start(); l.start(); this.sir = { o, l, g }; }
+    if (!on && this.sir) { const s = this.sir; this.sir = null; s.g.gain.setTargetAtTime(0, this.ctx.currentTime, .05); setTimeout(() => { try { s.o.stop(); s.l.stop(); } catch (e) { } }, 300); }
   },
   // Moteur de voiture : régime + boîte de vitesses, 3 oscillateurs saturés, bruit d'admission, crissement des pneus
   engine(on) {
@@ -796,6 +809,21 @@ const MAT = {
 // Limites du monde + points importants (remplis après le chargement de la ville)
 const WORLD = { minX: -45, maxX: 45, minZ: -45, maxZ: 45, spawn: new V3(0, 0, 0), spawnYaw: 0, merchant: new V3(6, 0, 6), merchantYaw: 0, car: new V3(10, 0, 0), carYaw: Math.PI / 2, city: false };
 
+const SKY = { mat: null, moon: null, halo: null, stars: null, n: -1 };
+const SKYC = { top0: new THREE.Color(0x0a1230), top1: new THREE.Color(0x4a6aa8), mid0: new THREE.Color(0x2e2a52), mid1: new THREE.Color(0xe09070), bot0: new THREE.Color(0xc0604a), bot1: new THREE.Color(0xffc080),
+  fog0: new THREE.Color(FOG), fog1: new THREE.Color(0x7a6a78), moon0: new THREE.Color(0xb8c8ff), moon1: new THREE.Color(0xffb27a), hemi0: new THREE.Color(0x8fa0d8), hemi1: new THREE.Color(0xffd0b0) };
+// n = avancement de la nuit (0 = 22h, 1 = 6h, lever du jour)
+function applySky(n) {
+  if (!SKY.mat || Math.abs(n - SKY.n) < .002) return; SKY.n = n;
+  const d = clamp((n - .6) / .4, 0, 1), u = SKY.mat.uniforms;
+  u.top.value.lerpColors(SKYC.top0, SKYC.top1, d); u.mid.value.lerpColors(SKYC.mid0, SKYC.mid1, d); u.bot.value.lerpColors(SKYC.bot0, SKYC.bot1, d);
+  scene.fog.color.lerpColors(SKYC.fog0, SKYC.fog1, d); scene.background.copy(scene.fog.color);
+  SKY.stars.material.opacity = .7 * (1 - d);
+  const e = lerp(.95, .1, n), a = .55, dir = new V3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+  MOON_OFF.copy(dir).multiplyScalar(85); SKY.moon.position.copy(dir).multiplyScalar(440); SKY.halo.position.copy(SKY.moon.position);
+  SKY.moon.material.opacity = 1 - d * .55; SKY.halo.material.opacity = .55 * (1 - d * .8);
+  moon.color.lerpColors(SKYC.moon0, SKYC.moon1, d); moon.intensity = 1.3 + d * .9; hemi.color.lerpColors(SKYC.hemi0, SKYC.hemi1, d); hemi.intensity = .95 + d * 1.1;
+}
 function buildSky() {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(480, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -808,9 +836,16 @@ function buildSky() {
   for (let i = 0; i < 700; i++) { const th = Math.random() * Math.PI * 2, ph = rand(.25, 1.45); sp.push(Math.cos(th) * Math.cos(ph) * 450, Math.sin(ph) * 450, Math.sin(th) * Math.cos(ph) * 450); }
   starG.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
   sky.add(new THREE.Points(starG, new THREE.PointsMaterial({ color: 0xffffff, size: 1.2, sizeAttenuation: false, fog: false, transparent: true, opacity: .7 })));
-  const moonSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xdfe6ff, fog: false, depthWrite: false })); moonSpr.scale.set(60, 60, 1);
-  moonSpr.position.copy(MOON_OFF).normalize().multiplyScalar(440); sky.add(moonSpr);
-  const moonCore = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, fog: false, depthWrite: false })); moonCore.scale.set(16, 16, 1); moonCore.position.copy(moonSpr.position); sky.add(moonCore);
+  const moonTex = canvasTex(256, 256, (g, w) => {
+    const r = w / 2, gr = g.createRadialGradient(r * .8, r * .75, r * .1, r, r, r); gr.addColorStop(0, '#fffef4'); gr.addColorStop(.7, '#e8e6da'); gr.addColorStop(1, '#b9b7ac');
+    g.fillStyle = gr; g.beginPath(); g.arc(r, r, r - 3, 0, 7); g.fill(); g.save(); g.clip();
+    for (const [x, y, a, b] of [[95, 90, 50, 38], [150, 120, 42, 30], [120, 170, 36, 24], [170, 70, 22, 18]]) { g.fillStyle = 'rgba(130,128,118,.32)'; g.beginPath(); g.ellipse(x, y, a, b, .4, 0, 7); g.fill(); }
+    for (let i = 0; i < 46; i++) { const x = rand(15, w - 15), y = rand(15, w - 15), cr = rand(2, 14); g.fillStyle = `rgba(110,108,98,${rand(.18, .4)})`; g.beginPath(); g.arc(x, y, cr, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,248,.22)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x - .8, y - .8, cr, Math.PI * .9, Math.PI * 1.9); g.stroke(); }
+    g.restore(); const sh = g.createRadialGradient(r * 1.35, r * 1.3, r * .2, r, r, r * 1.05); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(10,15,30,.35)'); g.fillStyle = sh; g.beginPath(); g.arc(r, r, r - 3, 0, 7); g.fill();
+  });
+  const moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x8796c8, fog: false, depthWrite: false, transparent: true, opacity: .55, blending: THREE.AdditiveBlending })); moonHalo.scale.set(150, 150, 1); sky.add(moonHalo);
+  const moonSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, fog: false, depthWrite: false, transparent: true })); moonSpr.scale.set(34, 34, 1); sky.add(moonSpr);
+  SKY.mat = sky.material; SKY.moon = moonSpr; SKY.halo = moonHalo; SKY.stars = sky.children[0];
 }
 
 // Ville (modèle fourni) : maillages fusionnés + boîtes de collision précalculées
@@ -952,7 +987,7 @@ class Particles {
     const q = this.list[this.cursor]; this.cursor = (this.cursor + 1) % this.max;
     q.alive = true; q.x = p.x; q.y = p.y; q.z = p.z;
     q.vx = o.vx || 0; q.vy = o.vy || 0; q.vz = o.vz || 0; q.life = q.max = o.life || 1; q.s0 = o.s0 ?? .1; q.s1 = o.s1 ?? q.s0;
-    q.r = o.r ?? 1; q.g = o.g ?? 1; q.b = o.b ?? 1; q.a = o.a ?? 1; q.grav = o.grav ?? 0; q.drag = o.drag ?? 0; q.floor = o.floor ?? true;
+    q.r = o.r ?? 1; q.g = o.g ?? 1; q.b = o.b ?? 1; q.a = o.a ?? 1; q.grav = o.grav ?? 0; q.drag = o.drag ?? 0; q.floor = o.floor ?? true; q.splat = !!o.splat;
   }
   update(dt) {
     const { pos, col, size } = this;
@@ -962,7 +997,7 @@ class Particles {
       q.life -= dt; if (q.life <= 0) { q.alive = false; size[i] = 0; continue; }
       q.vy -= q.grav * dt; const dr = Math.max(0, 1 - q.drag * dt); q.vx *= dr; q.vy *= dr; q.vz *= dr;
       q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
-      if (q.floor && q.y < .02) { q.y = .02; q.vy *= -.25; q.vx *= .6; q.vz *= .6; }
+      if (q.floor && q.y < .02) { if (q.splat) { q.alive = false; size[i] = 0; if (SPLATQ.length < 16) SPLATQ.push(q.x, q.z); continue; } q.y = .02; q.vy *= -.25; q.vx *= .6; q.vz *= .6; }
       const t = 1 - q.life / q.max;
       pos[i * 3] = q.x; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z;
       col[i * 4] = q.r; col[i * 4 + 1] = q.g; col[i * 4 + 2] = q.b; col[i * 4 + 3] = q.a * (1 - t * t);
@@ -978,9 +1013,19 @@ function fxSparks(p, n = 8, dir) {
   for (let i = 0; i < n; i++) PA.emit(p, { vx: rand(-3, 3) + (dir ? -dir.x * 3 : 0), vy: rand(0, 4), vz: rand(-3, 3) + (dir ? -dir.z * 3 : 0), life: rand(.15, .4), s0: .05, s1: .01, r: 1, g: rand(.6, .9), b: .3, grav: 12 });
   PN.emit(p, { vy: .5, life: .6, s0: .12, s1: .45, r: .45, g: .43, b: .4, a: .5, floor: false });
 }
-function fxBlood(p, dir, n = 10, big = false) {
-  for (let i = 0; i < n; i++) PN.emit(p, { vx: dir.x * rand(1, 4) + rand(-1.5, 1.5), vy: rand(-.5, 3), vz: dir.z * rand(1, 4) + rand(-1.5, 1.5), life: rand(.4, .9), s0: rand(.05, big ? .16 : .1), s1: .03, r: rand(.35, .55), g: 0, b: 0, a: .95, grav: 14 });
-  PN.emit(p, { life: .35, s0: .15, s1: .5, r: .4, g: .02, b: .02, a: .55, floor: false });
+function fxBlood(p, dir, n = 10, big = false) { // sang liquide : gouttelettes, filet continu, éclaboussures au sol
+  const cnt = Math.round(n * 2.2);
+  for (let i = 0; i < cnt; i++) { const sp = rand(1.5, big ? 7 : 5); PN.emit(p, { vx: dir.x * sp + rand(-1.2, 1.2), vy: rand(.5, 3.8), vz: dir.z * sp + rand(-1.2, 1.2), life: rand(.6, 1.2), s0: rand(.025, big ? .09 : .065), s1: .025, r: rand(.42, .62), g: 0, b: 0, a: 1, grav: 16, splat: Math.random() < .35 }); }
+  for (let i = 0; i < 10; i++) { const t = i / 10, sp = 2.5 + t * 4.5; PN.emit(p, { vx: dir.x * sp + rand(-.2, .2), vy: 1.6 + rand(-.2, .3), vz: dir.z * sp + rand(-.2, .2), life: .9, s0: .045, s1: .02, r: .55, g: .01, b: .01, a: 1, grav: 14, splat: i % 3 === 0 }); }
+  PN.emit(p, { life: .3, s0: .12, s1: .45, r: .45, g: .02, b: .02, a: .4, floor: false });
+}
+const SPLATQ = [], SPLATS = [];
+function processSplats() {
+  for (let i = 0; i < SPLATQ.length; i += 2) {
+    let d = SPLATS.length >= 90 ? SPLATS.shift() : null; if (!d) { d = new THREE.Mesh(decalGeo, decalMat); scene.add(d); }
+    d.position.set(SPLATQ[i], .014 + Math.random() * .004, SPLATQ[i + 1]); d.rotation.y = Math.random() * 6.28; d.scale.setScalar(rand(.1, .3)); SPLATS.push(d);
+  }
+  SPLATQ.length = 0;
 }
 function fxPlasma(p) { for (let i = 0; i < 16; i++) PA.emit(p, { vx: rand(-5, 5), vy: rand(-2, 5), vz: rand(-5, 5), life: rand(.2, .5), s0: .14, s1: .01, r: .3, g: 1, b: .5, drag: 2 }); }
 function fxExplosion(p, radius) {
@@ -1221,7 +1266,7 @@ class Zombie {
     if (this.attackT < 0 && dist < reach && this.attackCd <= 0 && vertOk) { this.attackT = 0; this.hitDone = false; Snd.zAttack(this.pos); }
     if (this.attackT >= 0) {
       this.attackT += dt;
-      if (!this.hitDone && this.attackT > .38) { this.hitDone = true; const arms = 1 - .35 * ((this.lost.L_arm ? 1 : 0) + (this.lost.R_arm ? 1 : 0)); if (dist < reach + .4 && vertOk) { const dmg = this.dmg * arms * (T.driving ? .5 : 1) * (this.crawl ? .6 : 1); if (NET.mode === 'host' && T.id > 1) sendTo(T.id, { t: 'hurt', d: Math.round(dmg), x: q2(this.pos.x), z: q2(this.pos.z) }); else hurtPlayer(dmg, this.pos); } }
+      if (!this.hitDone && this.attackT > .38) { this.hitDone = true; const arms = 1 - .35 * ((this.lost.L_arm ? 1 : 0) + (this.lost.R_arm ? 1 : 0)); if (dist < reach + .4 && vertOk) { const dmg = this.dmg * arms * (T.driving ? .5 : 1) * (this.crawl ? .6 : 1); if (NET.mode === 'host' && T.id > 1) sendTo(T.id, { t: 'hurt', d: Math.round(dmg * (T.driving ? .5 : 1)), x: q2(this.pos.x), z: q2(this.pos.z) }); else if (T.driving) { carDamage(this.dmg * arms * 1.2, new V3(this.pos.x, .8, this.pos.z), new V3(dx, 0, dz).normalize()); hurtPlayer(this.dmg * arms * .2 * CAR.def.armor, this.pos); } else hurtPlayer(dmg, this.pos); } }
       if (this.attackT > .8) { this.attackT = -1; this.attackCd = .2; }
     }
     const moveSp = Math.hypot(this.vel.x, this.vel.z);
@@ -1296,6 +1341,7 @@ function damageZombie(z, dmg, head, dir, kind = 'bullet', point = null) {
   if (z.dying) return;
   if (z.puppet) { if (kind === 'car') { if (R.time - (z.lastCarHit || -9) < .25) return; z.lastCarHit = R.time; } netHit(z, dmg, head, dir, kind, point); z.flash(); return; }
   const part = hitPart(z, point, head); z.limbDmg[part] = (z.limbDmg[part] || 0) + dmg;
+  if (point && Math.random() < .55) addSpurt(z, point, dir, rand(.3, .55), false);
   z.hp -= dmg; z.flash();
   const killing = z.hp <= 0;
   if (part !== 'torso' && !z.lost[part]) {
@@ -1332,6 +1378,7 @@ function dismember(z, part, dir) {
   fxBlood(p, dir, 26, true); bloodDecal(p.x, p.z, .9 * s);
   Snd.noise({ dur: .14, freq: 700, type: 'bandpass', q: 1.5, vol: .35, gain: Snd.at ? Snd.at(p).gain : 1 });
   if (part === 'head') z.bleed = .9;
+  addSpurt(z, p, dir, .9, true);
   const g = new THREE.Group(), geo = part === 'head' ? goreGeo.head : part.endsWith('leg') ? goreGeo.leg : goreGeo.limb;
   const m = new THREE.Mesh(geo, goreMat); m.castShadow = true; g.add(m);
   const cap = new THREE.Mesh(goreGeo.cap, goreRed); cap.position.y = part === 'head' ? -.12 : .25; g.add(cap);
@@ -1394,6 +1441,25 @@ function animMerchant(t) {
     while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
     R.mLook = lerp(R.mLook || 0, clamp(a, -1, 1), .05); poseBone(B, I, 'b_MF_Head', 0, R.mLook * .8);
   } else if (R.merchantNpc) { const P = R.merchantNpc.parts; P.armR.rotation.x = -.5 + Math.sin(t * 1.5) * .15; P.head.rotation.y = Math.sin(t * .6) * .5; }
+}
+
+// Jets de sang qui suivent la plaie pendant un court instant
+const SPURTS = [];
+function addSpurt(z, worldP, dir, dur, big) {
+  if (SPURTS.length > 30) SPURTS.shift();
+  const off = z.group.worldToLocal(worldP.clone()); const yaw = z.yawSm;
+  const ld = new V3(dir.x * Math.cos(-yaw) - dir.z * Math.sin(-yaw), 0, dir.x * Math.sin(-yaw) + dir.z * Math.cos(-yaw));
+  SPURTS.push({ z, off, ld, t: dur, big });
+}
+function updateSpurts(dt) {
+  for (const s of SPURTS) {
+    s.t -= dt; if (s.t <= 0 || s.z.removed) continue;
+    if (Math.sin(R.time * 22 + s.off.x * 9) < -.2) continue; // pulsations
+    const p = s.z.group.localToWorld(tmpV.copy(s.off)), yaw = s.z.yawSm, c = Math.cos(yaw), sn = Math.sin(yaw);
+    const dx = s.ld.x * c + s.ld.z * sn, dz = -s.ld.x * sn + s.ld.z * c, sp = s.big ? rand(2.5, 4.5) : rand(1.5, 3);
+    for (let i = 0; i < (s.big ? 3 : 2); i++) PN.emit(p, { vx: dx * sp + rand(-.3, .3), vy: rand(.8, 2.4), vz: dz * sp + rand(-.3, .3), life: rand(.5, .9), s0: rand(.03, s.big ? .07 : .05), s1: .02, r: rand(.45, .6), g: 0, b: 0, a: 1, grav: 15, splat: Math.random() < .3 });
+  }
+  for (let i = SPURTS.length - 1; i >= 0; i--) if (SPURTS[i].t <= 0 || SPURTS[i].z.removed) SPURTS.splice(i, 1);
 }
 /* =====================================================================
    BUTIN (argent, cartes, bijoux, munitions)
@@ -1515,11 +1581,11 @@ function throwProjectile(kind) {
   R.projectiles.push({ kind, mesh, led, pos: mesh.position, vel, fuse: 2.4, stuck: false, attach: null, offset: new V3(), t: 0 });
   Snd.throw();
 }
-function fireRocket(o, d) {
+function fireRocket(o, d, noSelf = false) {
   const mesh = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .5, 8), MAT.metal); body.rotation.x = Math.PI / 2; mesh.add(body);
   const tip = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 8), new THREE.MeshStandardMaterial({ color: 0x5a6a3a })); tip.rotation.x = Math.PI / 2; tip.position.z = .32; mesh.add(tip);
   mesh.position.copy(o).addScaledVector(d, .8); mesh.lookAt(mesh.position.clone().add(d)); scene.add(mesh);
-  R.projectiles.push({ kind: 'rocket', mesh, pos: mesh.position, vel: d.clone().multiplyScalar(42), t: 0 });
+  R.projectiles.push({ kind: 'rocket', mesh, pos: mesh.position, vel: d.clone().multiplyScalar(42), t: 0, noSelf });
 }
 function updateRocket(p, dt) {
   p.t += dt; const steps = 4, h = dt / steps; let boom = false;
@@ -1531,7 +1597,7 @@ function updateRocket(p, dt) {
   }
   if (Math.random() < .9) PN.emit(p.pos, { vx: rand(-.3, .3), vy: rand(.2, .6), vz: rand(-.3, .3), life: 1.4, s0: .25, s1: 1, r: .5, g: .5, b: .5, a: .45, floor: false });
   PA.emit(p.pos, { life: .12, s0: .35, s1: .05, r: 1, g: .7, b: .3, floor: false });
-  if (boom) { p.dead = true; scene.remove(p.mesh); explode(p.pos.clone().setY(Math.max(.3, p.pos.y)), 6 * ST.blastRad, WEAPONS.rpg.dmg * ST.dmgMul * ST.blastDmg); }
+  if (boom) { p.dead = true; scene.remove(p.mesh); explode(p.pos.clone().setY(Math.max(.3, p.pos.y)), 6 * ST.blastRad, WEAPONS.rpg.dmg * ST.dmgMul * ST.blastDmg, { noSelf: p.noSelf }); }
 }
 function updateProjectiles(dt) {
   for (const p of R.projectiles) {
@@ -1827,7 +1893,12 @@ function onPress(code) {
   if (state !== 'playing') return;
   for (const [act, k] of Object.entries(settings.keys)) if (k === code) handleAction(act);
 }
-const CAR_OK = new Set(['interact', 'jump', 'flashlight', 'phone']);
+const CAR_OK = new Set(['interact', 'jump', 'flashlight', 'phone', 'siren']);
+function startSlide() {
+  const p = player, sp = Math.hypot(p.vel.x, p.vel.z); if (sp < 4) return false;
+  const k = Math.max(sp * 1.3, 10) / sp; p.vel.x *= k; p.vel.z *= k; p.slideT = .9; p.stamina = Math.max(0, p.stamina - 12); p.staDelay = .8;
+  Snd.noise({ dur: .6, freq: 900, freqEnd: 260, type: 'bandpass', q: .8, vol: .35 }); return true;
+}
 function handleAction(act) {
   if (player.dead) return;
   if (R.driving && !CAR_OK.has(act)) return;
@@ -1836,13 +1907,14 @@ function handleAction(act) {
     case 'reload': startReload(); break;
     case 'swap': if (R.phoneOpen) togglePhone(false); if (!S.primary) { toast("Pas d'arme principale — achète-en une chez Raven", '#aaa'); break; } equip(W.slot === 'primary' ? 'secondary' : 'primary'); break;
     case 'jump': R.jumpBuffer = .15; break;
-    case 'crouch': if (settings.crouchToggle) R.crouchToggled = !R.crouchToggled; break;
+    case 'crouch': if (player.sprinting && player.onGround && !(player.slideT > 0) && startSlide()) break; if (settings.crouchToggle) R.crouchToggled = !R.crouchToggled; break;
     case 'aim': if (settings.adsToggle) R.adsToggled = !R.adsToggled; break;
     case 'grenade': if (R.phoneOpen) togglePhone(false); throwProjectile('grenade'); break;
     case 'sticky': if (R.phoneOpen) togglePhone(false); throwProjectile('sticky'); break;
     case 'phone': togglePhone(); break;
     case 'medkit': useMedkit(); break;
     case 'interact': if (!R.driving && nearMerchant()) openShop(true); else toggleCar(); break;
+    case 'siren': toggleSiren(); break;
     case 'flashlight': R.torch = !R.torch; flashlight.intensity = R.torch ? 90 : 0; Snd.beep(R.torch ? 1800 : 900); break;
   }
 }
@@ -1875,7 +1947,7 @@ addEventListener('mousemove', e => {
   const mx = e.movementX || 0, my = e.movementY || 0;
   if (Math.abs(mx) > 400 || Math.abs(my) > 400) return; // sauts parasites de certains navigateurs
   const fovMul = W.ads > .5 ? camera.fov / settings.fov : 1, s = .0022 * settings.sens * fovMul;
-  if (R.driving) { R.carLook = clamp((R.carLook || 0) - mx * s, -Math.PI, Math.PI); return; }
+  if (R.driving) { R.carLook = clamp((R.carLook || 0) - mx * s, -Math.PI, Math.PI); R.carPitch = clamp((R.carPitch || 0) - my * s * .6 * (settings.invertY ? -1 : 1), -.12, .5); return; }
   player.yaw -= mx * s; player.pitch -= my * s * (settings.invertY ? -1 : 1);
   player.pitch = clamp(player.pitch, -1.5, 1.5);
   W.swayX = clamp(W.swayX + mx * .0004, -.05, .05); W.swayY = clamp(W.swayY + my * .0004, -.05, .05);
@@ -1914,10 +1986,10 @@ function resetRuntime() {
 function startWave() {
   Snd.init(); computeStats(); resetRuntime(); spawnBarrels();
   R.wave = S.wave; R.waveState = 'pre'; R.preT = 3; R.spawned = 0; R.waveKills = 0; R.waveEarned = 0;
-  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false;
+  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false; R.night = 0; R.dawnFail = false; R.dawnWarn = false;
   R.bossesLeft = w % 5 === 0 ? Math.floor(w / 5) : 0;
   Object.assign(player, { hp: ST.maxHp, armor: S.armor || 0, stamina: ST.maxSta, staLock: false, dead: false, crouch: 0 });
-  player.pos.copy(WORLD.spawn); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; parkCar(); vmRoot.visible = true; R.carCam = null; R.crouchToggled = false; R.adsToggled = false;
+  player.pos.copy(WORLD.spawn); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; prepareCarForWave(); vmRoot.visible = true; R.carCam = null; R.crouchToggled = false; R.adsToggled = false;
   for (const id of S.owned) if (!S.ammo[id]) S.ammo[id] = { mag: magSize(id), reserve: isFinite(WEAPONS[id].reserve) ? WEAPONS[id].reserve : 0 };
   for (const id of S.owned) S.ammo[id].mag = Math.min(S.ammo[id].mag, magSize(id));
   W.reloadT = 0; W.fireCd = 0; W.throwT = 0; W.bloom = 0; equip(S.primary ? 'primary' : 'secondary', true);
@@ -1930,6 +2002,9 @@ function startWave() {
 function updateWave(dt) {
   if (R.waveState === 'pre') { R.preT -= dt; if (R.preT <= 0) R.waveState = 'active'; return; }
   if (R.waveState === 'active') {
+    R.night = Math.min(1, (R.night || 0) + dt / nightLen(R.wave));
+    if (R.night > .85 && !R.dawnWarn) { R.dawnWarn = true; toast('🌅 Le jour va bientôt se lever : tue les derniers zombies !', '#ff8a4a'); }
+    if (R.night >= 1 && !R.dawnFail && remainingZombies() > 0) { dawnFail(); return; }
     const alive = R.zombies.filter(z => !z.dying).length;
     R.spawnT -= dt;
     if (R.spawned < R.toSpawn && alive < R.maxAlive && R.spawnT <= 0) {
@@ -1960,8 +2035,9 @@ function updateWave(dt) {
 }
 function remainingZombies() {
   if (NET.mode === 'client') return NET.remaining; return Math.max(0, R.toSpawn - R.spawned) + R.zombies.filter(z => !z.dying).length; }
-function gameOver(net = false) {
-  $('deadMsg').style.display = 'none'; if (NET.mode === 'host' && !net) broadcast({ t: 'over' });
+function gameOver(net = false, why = '') {
+  $('goTitle').textContent = why === 'dawn' ? 'LE JOUR S’EST LEVÉ' : 'TU ES MORT';
+  $('deadMsg').style.display = 'none'; if (NET.mode === 'host' && !net) broadcast({ t: 'over', why });
   if (R.driving) { R.driving = false; Snd.engine(false); }
   player.dead = true; state = 'gameover'; if (locked()) document.exitPointerLock(); togglePhone(false);
   $('goStats').innerHTML = `<div>Vague atteinte <b>${R.wave}</b></div><div>Meilleure vague <b>${Math.max(S.stats.bestWave, R.wave - 1)}</b></div><div>Zombies tués (vague) <b>${R.waveKills}</b></div><div>Zombies tués (total) <b>${fmt(S.stats.kills)}</b></div><div>Tirs à la tête <b>${fmt(S.stats.headshots)}</b></div><div>Argent gagné (vague) <b>${cash(R.waveEarned)}</b></div>`;
@@ -1980,25 +2056,34 @@ function resumeWave() {
   showOnly(null); $('hud').classList.remove('hidden'); state = 'playing'; lockPointer();
   toast('Raven : « Fais attention à toi là-dehors. »', '#ffb400');
 }
+const nightLen = w => 170 + w * 30; // durée de la nuit (secondes de jeu) : de 22h au lever du jour à 6h
+function dawnFail() {
+  R.dawnFail = true; Snd.screech(); banner('LE SOLEIL SE LÈVE', 'Mission échouée : il restait des zombies');
+  if (NET.mode === 'host') broadcast({ t: 'over', why: 'dawn' });
+  gameOver(true, 'dawn');
+}
 /* =====================================================================
    BOUCLE DE MISE À JOUR
    ===================================================================== */
 function updatePlayer(dt) {
   const p = player; if (p.dead) return;
-  const wantCrouch = settings.crouchToggle ? R.crouchToggled : isDown('crouch');
-  p.crouch = approach(p.crouch, wantCrouch ? 1 : 0, dt * 7);
+  if (p.slideT > 0) { p.slideT -= dt; if (Math.hypot(p.vel.x, p.vel.z) < 2.5 || !p.onGround) p.slideT = 0; }
+  const sliding = p.slideT > 0;
+  const wantCrouch = sliding || (settings.crouchToggle ? R.crouchToggled : isDown('crouch'));
+  p.crouch = approach(p.crouch, wantCrouch ? 1 : 0, dt * (sliding ? 12 : 7));
   let fx = 0, fz = 0; if (isDown('forward')) fz -= 1; if (isDown('back')) fz += 1; if (isDown('left')) fx -= 1; if (isDown('right')) fx += 1;
   const moving = fx !== 0 || fz !== 0; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
   const sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), wx = fx * cs + fz * sn, wz = -fx * sn + fz * cs;
   R.noSprint = Math.max(0, (R.noSprint || 0) - dt);
-  const sprinting = isDown('sprint') && fz < 0 && p.stamina > 0 && !p.staLock && p.crouch < .5 && W.ads < .3 && R.noSprint <= 0 && p.onGround !== false;
+  const sprinting = !sliding && isDown('sprint') && fz < 0 && p.stamina > 0 && !p.staLock && p.crouch < .5 && W.ads < .3 && R.noSprint <= 0 && p.onGround !== false;
   p.sprinting = sprinting;
   let speed = 5.2 * ST.speedMul * (curDef().moveMul || 1);
   if (sprinting) speed *= 1.65; speed *= lerp(1, .5, p.crouch); if (W.ads > .5) speed *= .62;
   if (sprinting) { p.stamina -= 22 * dt; p.staDelay = .8; if (p.stamina <= 0) { p.stamina = 0; p.staLock = true; } }
   else { p.staDelay -= dt; if (p.staDelay <= 0) p.stamina = Math.min(ST.maxSta, p.stamina + ST.staRegen * dt); }
   if (p.staLock && p.stamina > ST.maxSta * .3) p.staLock = false;
-  const acc = p.onGround ? 14 : 2.5, k = Math.min(1, acc * dt);
+  const acc = sliding ? 0 : p.onGround ? 14 : 2.5, k = Math.min(1, acc * dt);
+  if (sliding) { const fr = Math.exp(-dt * 1.5); p.vel.x *= fr; p.vel.z *= fr; if (Math.random() < dt * 30) PN.emit(tmpV.set(p.pos.x + rand(-.3, .3), .05, p.pos.z + rand(-.3, .3)), { vy: rand(.2, .8), life: .5, s0: .1, s1: .35, r: .4, g: .38, b: .35, a: .35, floor: false }); }
   p.vel.x += ((moving ? wx * speed : 0) - p.vel.x) * k; p.vel.z += ((moving ? wz * speed : 0) - p.vel.z) * k;
   if (R.jumpBuffer > 0) R.jumpBuffer -= dt;
   if (R.jumpBuffer > 0 && p.onGround) { p.vel.y = 7.3; p.onGround = false; R.jumpBuffer = 0; if (p.stamina > 8) { p.stamina -= 8; p.staDelay = .8; } Snd.step(.18); }
@@ -2032,7 +2117,7 @@ function updateWeapon(dt) {
   if (W.reloadT > 0) { W.reloadT -= dt; if (W.reloadT <= 0) { W.reloadT = 0; finishReload(); } }
   if (W.autoReload > 0) { W.autoReload -= dt; if (W.autoReload <= 0) { W.autoReload = -1; startReload(); } }
   if (def.auto && isDown('fire') && !R.phoneOpen) tryFire();
-  Snd.mg(def.model === 'gatling' && R.time - (R.mgT ?? -9) < .14);
+  Snd.mg((!R.driving && def.model === 'gatling' && R.time - (R.mgT ?? -9) < .14) || (R.driving && R.time - (R.turretMgT ?? -9) < .14));
   const wantAds = (settings.adsToggle ? R.adsToggled : isDown('aim')) && W.reloadT <= 0 && W.switchT <= 0 && !R.phoneOpen && !player.sprinting;
   W.ads = approach(W.ads, wantAds ? 1 : 0, dt * (def.scope ? 5 : 7));
   if (W.flashT > 0) { W.flashT -= dt; if (W.flashT <= 0) GUNS[id].flash.visible = false; }
@@ -2046,9 +2131,10 @@ function updateCamera(dt) {
   const bobY = Math.sin(p.bobPhase * 2) * .045 * bobAmt * (1 - W.ads * .8), bobX = Math.cos(p.bobPhase) * .03 * bobAmt * (1 - W.ads * .8);
   const sh = R.shake * R.shake;
   camera.position.set(p.pos.x + bobX * Math.cos(p.yaw) + rand(-1, 1) * sh * .08, p.pos.y + eyeH() + bobY + rand(-1, 1) * sh * .08, p.pos.z - bobX * Math.sin(p.yaw));
-  camera.rotation.set(p.pitch + R.kickPitch + rand(-1, 1) * sh * .02, p.yaw, rand(-1, 1) * sh * .02);
+  R.slideTilt = lerp(R.slideTilt || 0, p.slideT > 0 ? .08 : 0, Math.min(1, dt * 10));
+  camera.rotation.set(p.pitch + R.kickPitch + rand(-1, 1) * sh * .02, p.yaw, rand(-1, 1) * sh * .02 + R.slideTilt);
   const scoped = def.scope && W.ads > .9;
-  const targetFov = scoped ? 20 : lerp(settings.fov, settings.fov * .78, W.ads) + (p.sprinting ? 6 : 0);
+  const targetFov = scoped ? 20 : lerp(settings.fov, settings.fov * .78, W.ads) + (p.sprinting ? 6 : 0) + (p.slideT > 0 ? 9 : 0);
   if (Math.abs(camera.fov - targetFov) > .05) { camera.fov = lerp(camera.fov, targetFov, Math.min(1, dt * 14)); camera.updateProjectionMatrix(); }
   $('scope').style.opacity = scoped ? 1 : 0; vmRoot.visible = !scoped; $('crosshair').style.visibility = scoped ? 'hidden' : 'visible';
   // Arme en main
@@ -2092,8 +2178,10 @@ function updateHUD() {
   setW('hpBar', player.hp / ST.maxHp * 100); setText('hpText', `PV ${Math.ceil(player.hp)} / ${ST.maxHp}`);
   setW('armorBar', player.armor); setText('armorText', `GILET ${Math.ceil(player.armor)}`); $('armorWrap').classList.toggle('zero', player.armor <= 0);
   setW('stamBar', player.stamina / ST.maxSta * 100); $('stamBar').classList.toggle('locked', player.staLock);
-  $('speedo').style.display = R.driving ? 'block' : 'none'; $('weaponBox').style.visibility = R.driving ? 'hidden' : 'visible'; $('crosshair').style.display = R.driving ? 'none' : '';
-  if (R.driving) setText('speedo', `${Math.round(Math.abs(CAR.speed) * 3.6)} <small>KM/H</small>`);
+  $('speedo').style.display = R.driving ? 'block' : 'none'; $('weaponBox').style.visibility = R.driving ? 'hidden' : 'visible'; $('crosshair').style.display = R.driving && !CAR.def.turret ? 'none' : '';
+  if (R.driving) setText('speedo', `${Math.round(Math.abs(CAR.speed) * 3.6)} <small>KM/H · ${CAR.def.name} · ${Math.max(0, Math.round(CAR.hp / CAR.maxHp * 100))} %</small>`);
+  { const nl = nightLen(R.wave), n = R.night || 0, hrs = (22 + n * 8) % 24, hh = Math.floor(hrs), mm = Math.floor((hrs - hh) * 60), left = Math.max(0, Math.ceil((1 - n) * nl));
+    setText('clock', `${n > .6 ? '🌅' : '🌙'} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · lever du jour dans ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`); $('clock').style.color = left < 45 ? '#ff8a4a' : '#c8d0ff'; }
   setText('weaponName', def.name.toUpperCase());
   setText('ammo', `${W.reloadT > 0 ? '<span style="font-size:26px;color:#ffb400">RECHARGEMENT…</span>' : a.mag} <small>/ ${isFinite(def.reserve) ? a.reserve : '∞'}</small>`);
   $('ammo').classList.toggle('low', a.mag <= Math.ceil(magSize(id) * .25));
@@ -2109,7 +2197,7 @@ function updateHUD() {
   let prompt = '';
   if (R.driving) prompt = `<b>${keyLabel(settings.keys.interact)}</b> sortir de la voiture`;
   else if (nearMerchant()) prompt = `<b>${keyLabel(settings.keys.interact)}</b> parler à Raven (boutique, changer d'arme)`;
-  else if (nearCar()) prompt = S.carOwned ? `<b>${keyLabel(settings.keys.interact)}</b> conduire la Lotus` : `🔒 Lotus à vendre : ${cash(CAR_PRICE)} chez Raven`;
+  else if (nearCar()) prompt = ownsCar(CAR.id) ? (CAR.destroyed ? '🔥 Voiture détruite — réparée à la fin de la vague' : `<b>${keyLabel(settings.keys.interact)}</b> conduire : ${CAR.def.name}`) : '🔒 Véhicules à vendre chez Raven (onglet VÉHICULES)';
   else if (R.phoneOpen) prompt = '';
   else if (a.mag === 0 && W.reloadT <= 0) prompt = canReload() ? `Appuie sur <b>${keyLabel(settings.keys.reload)}</b> pour recharger` : `Plus de munitions — ${keyLabel(settings.keys.swap)} pour changer d'arme`;
   else if (a.mag <= Math.ceil(magSize(id) * .2) && W.reloadT <= 0 && canReload()) prompt = `<b>${keyLabel(settings.keys.reload)}</b> recharger`;
@@ -2175,11 +2263,13 @@ function openHelp(from) {
   <div class="row"><label>Lancer une bombe collante</label><div>${K('sticky')}</div></div>
   <div class="row"><label>Téléphone détonateur (puis ${keyLabel(settings.keys.fire)} pour tout faire sauter)</label><div>${K('phone')}</div></div>
   <div class="row"><label>Trousse de soins</label><div>${K('medkit')}</div></div>
-  <div class="row"><label>Voiture (monter / descendre)</label><div>${K('interact')}</div></div>
+  <div class="row"><label>Parler à Raven / Voiture (monter, descendre)</label><div>${K('interact')}</div></div>
+  <div class="row"><label>Glissade : sprinter puis s'accroupir</label><div>${K('sprint')} + ${K('crouch')}</div></div>
+  <div class="row"><label>Gyrophares (voiture de police)</label><div>${K('siren')}</div></div>
   <div class="row"><label>Lampe torche</label><div>${K('flashlight')}</div></div>
   <div class="row"><label>Panneau admin (code requis)</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">F2</span></div></div>
   <div class="row"><label>Pause</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">ÉCHAP</span></div></div>
-  <p class="note">Les zombies lâchent de l'argent (10 à 500 $), des <b>cartes à collectionner</b> et des <b>bijoux</b>. Entre chaque vague (ou à tout moment en allant lui parler avec ${keyLabel(settings.keys.interact)}), Raven la marchande rachète tes trouvailles et te vend armes, explosifs et améliorations. Compléter une série de cartes débloque un bonus permanent. Les barils rouges explosent quand on tire dessus. La partie est sauvegardée automatiquement entre les vagues.</p>`;
+  <p class="note">Les zombies lâchent de l'argent (10 à 500 $), des <b>cartes à collectionner</b> et des <b>bijoux</b>. Entre chaque vague (ou à tout moment en allant lui parler avec ${keyLabel(settings.keys.interact)}), Raven la marchande rachète tes trouvailles et te vend armes, explosifs et améliorations. Compléter une série de cartes débloque un bonus permanent. Les barils rouges explosent quand on tire dessus. Objectif de chaque vague : tuer tous les zombies avant le lever du jour (6h00), sinon c'est perdu. La partie est sauvegardée automatiquement entre les vagues.</p>`;
   showOnly('helpMenu');
 }
 
@@ -2228,7 +2318,7 @@ function renderSettings() {
   on('sBri', 'input', e => { settings.brightness = +e.target.value; $('briV').textContent = Math.round(settings.brightness * 100); renderer.toneMappingExposure = settings.brightness; saveSettings(); });
   on('sFps', 'change', e => { settings.showFps = e.target.checked; $('fps').style.display = settings.showFps ? '' : 'none'; saveSettings(); });
   on('sVol', 'input', e => { settings.volume = +e.target.value; $('volV').textContent = Math.round(settings.volume * 100); Snd.setVolume(settings.volume); saveSettings(); });
-  on('exportSave', 'click', () => { const blob = new Blob([JSON.stringify(loadJSON(SAVE_KEY), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'deadwave-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+  on('exportSave', 'click', () => { const blob = new Blob([JSON.stringify(loadJSON(SAVE_KEY), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'zombie-mozambic-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
   on('importSave', 'change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const s = sanitizeSave(JSON.parse(t)); saveJSON(SAVE_KEY, s); if (S) { S = s; computeStats(); } toast('Sauvegarde importée ✔'); renderSettings(); refreshMainMenu(); } catch (err) { toast('Fichier invalide', '#ff6a4a'); } }); });
   let delConfirm = false;
   on('delSave', 'click', e => { if (!delConfirm) { delConfirm = true; e.target.textContent = '⚠ Confirmer la suppression ?'; return; } try { localStorage.removeItem(SAVE_KEY); } catch (err) { } renderSettings(); refreshMainMenu(); });
@@ -2249,7 +2339,7 @@ function refreshKeyTexts() { if (!$('settingsMenu').classList.contains('hidden')
 
 /* ---------- Boutique ---------- */
 let shopTab = 'weapons';
-const QUOTES = ["Des armes, des explosifs… et je rachète tout ce que tu trouves sur les morts.", "Une carte légendaire ? Je t'en donne un bon prix, promis.", "Les bombes collantes, c'est mon péché mignon. Un coup de téléphone et BOUM.", "Les bijoux des zombies… ils n'en ont plus besoin, hein ?", "Reviens vivante… enfin, vivant. Les clients morts paient mal.", "Le SMG Plasma ? Prototype militaire. Ne me demande pas où je l'ai eu.", "La Lotus jaune ? 20 000 et elle est à toi. Elle écrase très bien les zombies."];
+const QUOTES = ["Des armes, des explosifs… et je rachète tout ce que tu trouves sur les morts.", "Une carte légendaire ? Je t'en donne un bon prix, promis.", "Les bombes collantes, c'est mon péché mignon. Un coup de téléphone et BOUM.", "Les bijoux des zombies… ils n'en ont plus besoin, hein ?", "Reviens vivante… enfin, vivant. Les clients morts paient mal.", "Le SMG Plasma ? Prototype militaire. Ne me demande pas où je l'ai eu.", "La police blindée ? 200 000. Tourelle comprise, et elle ne craint rien."];
 function openShop(mid = false) {
   R.midWave = mid; if (mid) { S.armor = Math.round(player.armor); if (R.phoneOpen) togglePhone(false); }
   state = 'shop'; if (locked()) document.exitPointerLock(); down.clear();
@@ -2287,13 +2377,19 @@ function renderShop() {
     }
     h += '</div></div>';
   } else if (shopTab === 'car') {
+    if (!VEH[R.vSel]) R.vSel = S.car || 'lotus';
+    const id = R.vSel, V = VEH[id], own = ownsCar(id), sel = S.car === id && own;
+    const bar = (l, v, txt) => `<div class="stat"><span>${l}</span><div><i style="width:${clamp(v, .04, 1) * 100}%"></i></div><b style="width:92px;text-align:right;color:#ddd;font-weight:600">${txt}</b></div>`;
     h += `<div class="wlayout"><div class="pvbox"><canvas id="pvCanvas" width="460" height="260"></canvas>
-      <div class="pvname tf">Lotus Elise jaune<em>${S.carOwned ? 'À TOI' : cash(CAR_PRICE)}</em></div>
-      <div class="pvdesc">Garée près de Raven à chaque vague. Monte avec ${keyLabel(settings.keys.interact)}, roule dans toute la ville et écrase les zombies (plus tu vas vite, plus ça fait mal).</div>
-      <div class="pvacts">${S.carOwned ? '<button class="sbtn" disabled>Déjà achetée</button>' : `<button class="sbtn green" id="buyCar" ${S.money < CAR_PRICE ? 'disabled' : ''}>Acheter ${cash(CAR_PRICE)}</button>`}
-      ${!S.carOwned && S.money < CAR_PRICE ? `<span style="font-size:12px;color:#ff8a7a;align-self:center">Il te manque ${cash(CAR_PRICE - S.money)}</span>` : ''}</div></div>
-      <div class="item"><h4 class="tf">Commandes de conduite</h4><p>${keyLabel(settings.keys.forward)} / ${keyLabel(settings.keys.back)} : accélérer / freiner · ${keyLabel(settings.keys.left)} / ${keyLabel(settings.keys.right)} : tourner · ${keyLabel(settings.keys.jump)} : frein à main · souris : regarder autour · ${keyLabel(settings.keys.interact)} : descendre</p>
-      <p>Pendant la conduite tu ne peux pas tirer, mais les zombies ne te font que la moitié des dégâts.</p></div></div>`;
+      <div class="pvname tf">${V.name}<em>${own ? (sel ? 'SÉLECTIONNÉE' : 'POSSÉDÉE') : cash(V.price)}</em></div>
+      <div class="pvdesc">${V.desc}</div>
+      ${bar('Vitesse max', V.max / 44, Math.round(V.max * 3.6) + ' km/h')}${bar('Accélération', V.acc / 18, (27.8 / V.acc).toFixed(1) + ' s 0-100')}${bar('Maniabilité', V.steer / .6, Math.round(V.steer / .6 * 100) + ' %')}${bar('Blindage', 1 - V.armor, Math.round((1 - V.armor) * 100) + ' %')}${bar('Résistance', V.hp / 1600, V.hp + ' PV')}
+      ${V.turret ? '<div class="stat"><span>Armement</span><b style="color:#ffb400">Minigun + 2 RPG (tourelle)</b></div>' : ''}
+      <div class="pvacts">${own ? (sel ? '<button class="sbtn" disabled>Sélectionnée</button>' : `<button class="sbtn green" data-vsel="${id}">Choisir ce véhicule</button>`) : `<button class="sbtn green" data-vbuy="${id}" ${S.money < V.price ? 'disabled' : ''}>Acheter ${cash(V.price)}</button>`}
+      ${!own && S.money < V.price ? `<span style="font-size:12px;color:#ff8a7a;align-self:center">Il te manque ${cash(V.price - S.money)}</span>` : ''}</div></div><div>
+      <div class="section-t tf" style="margin-top:0">GARAGE</div>`;
+    for (const [k, v] of Object.entries(VEH)) { const o = ownsCar(k); h += `<div class="witem ${k === id ? 'sel' : ''}" data-vpv="${k}"><div><b>${v.name}</b><small>${Math.round(v.max * 3.6)} km/h · ${v.hp} PV${v.turret ? ' · tourelle' : ''}</small></div><div class="pr ${o ? 'own' : ''}">${o ? (S.car === k ? '✔ SÉLECTIONNÉE' : 'POSSÉDÉE') : cash(v.price)}</div></div>`; }
+    h += `<p class="note">Le véhicule choisi est garé près de Raven à chaque vague et réparé gratuitement entre les vagues. Monte avec ${keyLabel(settings.keys.interact)}. Les chocs et les zombies l'abîment : fumée, carrosserie cabossée, puis explosion.</p></div></div>`;
   } else if (shopTab === 'gear') {
     h += `<div class="section-t tf">MUNITIONS</div><div class="grid">`;
     const prim = S.owned.filter(id => WEAPONS[id].slot === 'primary');
@@ -2327,9 +2423,12 @@ function renderShop() {
     h += `</div><div class="stats" style="margin-top:18px"><div>Zombies tués <b>${fmt(S.stats.kills)}</b></div><div>Tirs à la tête <b>${fmt(S.stats.headshots)}</b></div><div>Meilleure vague <b>${S.stats.bestWave}</b></div><div>Argent gagné au total <b>${cash(S.stats.earned)}</b></div></div>`;
   }
   C.innerHTML = h;
-  if (shopTab === 'weapons') setPreview(R.pvSel); else if (shopTab === 'car') setPreview('car');
+  if (shopTab === 'weapons') setPreview(R.pvSel); else if (shopTab === 'car') setPreview('veh:' + R.vSel);
   C.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { R.pvSel = b.dataset.pv; Snd.beep(1200); renderShop(); });
-  { const bc = $('buyCar'); if (bc) bc.onclick = () => buy(CAR_PRICE, () => { S.carOwned = true; syncCar(); toastShop('Les clés sont sur le contact. Fais-en bon usage !'); }); }
+  C.querySelectorAll('[data-vpv]').forEach(b => b.onclick = () => { R.vSel = b.dataset.vpv; Snd.beep(1200); renderShop(); });
+  const useCar = id => { S.car = id; if (!R.driving) { setCarModel(id); if (!R.midWave) parkCar(); else syncCar(); } };
+  C.querySelectorAll('[data-vbuy]').forEach(b => b.onclick = () => { const id = b.dataset.vbuy; buy(VEH[id].price, () => { S.cars[id] = true; useCar(id); toastShop('Les clés sont sur le contact. Fais-en bon usage !'); }); });
+  C.querySelectorAll('[data-vsel]').forEach(b => b.onclick = () => { useCar(b.dataset.vsel); writeSave(); renderShop(); });
   C.querySelectorAll('[data-buyw]').forEach(b => b.onclick = () => { const id = b.dataset.buyw, d = WEAPONS[id]; buy(d.price, () => { S.owned.push(id); S.ammo[id] = { mag: magSize(id), reserve: isFinite(d.reserve) ? d.reserve : 0 }; S[d.slot] = id; toastShop(`${d.name} : excellent choix.`); }); });
   C.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const d = WEAPONS[b.dataset.eq]; S[d.slot] = b.dataset.eq; writeSave(); renderShop(); });
   C.querySelectorAll('[data-ammo]').forEach(b => b.onclick = () => { const id = b.dataset.ammo, d = WEAPONS[id]; buy(d.ammoPrice, () => { S.ammo[id].reserve = d.reserve; S.ammo[id].mag = magSize(id); }); });
@@ -2361,92 +2460,234 @@ function onResize() {
 addEventListener('resize', onResize);
 
 /* =====================================================================
-   VOITURE (Lotus de la ville) — 20 000 $ chez la marchande, touche F
+   VÉHICULES — garage chez Raven, dégâts (fumée, bosses), police blindée avec tourelle
    ===================================================================== */
+const VEH = {
+  lotus:        { name: 'Lotus Elise', asset: 'car', price: 60000, max: 33, acc: 14, steer: .56, hp: 280, armor: 1, hitSlow: .45, desc: 'Petite sportive légère et nerveuse.' },
+  dominator:    { name: 'Vapid Dominator GTX', asset: 'v_dominator', price: 95000, max: 37, acc: 15.5, steer: .46, hp: 480, armor: .75, hitSlow: .6, desc: 'Muscle car lourde : elle encaisse les chocs.' },
+  carbonizzare: { name: 'Grotti Carbonizzare', asset: 'v_carbonizzare', price: 130000, max: 43, acc: 17.5, steer: .52, hp: 340, armor: .9, hitSlow: .5, desc: 'Supercar italienne : la plus rapide de la ville.' },
+  police:       { name: 'Police Interceptor blindée', asset: 'v_police', price: 200000, max: 34, acc: 12.5, steer: .48, hp: 1600, armor: .3, hitSlow: .85, turret: true, siren: true, desc: 'Blindée. Tourelle sur le toit : minigun (clic gauche) et 2 RPG (clic droit). Gyrophares : K.' },
+};
+const CAR_PRICE = VEH.lotus.price;
 const Y_AXIS = new V3(0, 1, 0);
-const CAR = { group: null, wheels: [], front: [], parts: [], yaw: 0, speed: 0, steer: 0, pos: new V3(), sign: null };
-function buildCarObj() {
-  const g = new THREE.Group(); let model;
-  if (ASSETS.car) {
-    model = ASSETS.car.scene; model.rotation.y = Math.PI / 2; // l'avant du modèle regarde -X → on le tourne vers +Z
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material && /GLASS|LENS/.test(o.name)) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .45; } } });
-    model.updateMatrixWorld(true);
-    // roues : on recentre chaque pneu/frein pour pouvoir le faire tourner
-    model.traverse(o => {
-      if (!o.isMesh || !/RUBBER|BRAKE/.test(o.name)) return;
-      o.geometry = o.geometry.clone(); o.geometry.computeBoundingBox(); const c = o.geometry.boundingBox.getCenter(new V3());
-      o.geometry.translate(-c.x, -c.y, -c.z); o.position.add(c.clone().multiply(o.scale).applyQuaternion(o.quaternion));
-      o.userData.q0 = o.quaternion.clone(); o.userData.axle = new V3(0, 0, 1).applyQuaternion(o.quaternion.clone().invert()); o.userData.spin = 0;
-      if (/RUBBER/.test(o.name)) CAR.wheels.push(o); if (/F[LR]$/.test(o.name)) CAR.front.push(o); CAR.parts.push(o);
-    });
-  } else { // voiture de secours
-    model = new THREE.Group(); const paint = new THREE.MeshStandardMaterial({ color: 0xd8a010, roughness: .4, metalness: .5 });
-    addBox(0, .3, 0, 1.8, .6, 4, paint, false, model); addBox(0, .9, -.3, 1.5, .5, 1.8, MAT.dark, false, model);
-  }
-  g.add(model); scene.add(g); CAR.group = g;
-  CAR.sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(10,30,10,.85)'; c.fillRect(0, 0, w, h); c.fillStyle = '#7dff8a'; c.font = 'bold 46px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('À VENDRE · 20 000 $', w / 2, 80); }), depthWrite: false }));
-  CAR.sign.scale.set(2.4, .6, 1); g.add(CAR.sign); CAR.sign.position.y = 2;
-  parkCar();
+const CAR = { group: null, model: null, id: null, def: VEH.lotus, wheels: [], dmgOK: [], dmgDA: [], body: [], yaw: 0, speed: 0, steer: 0, pos: new V3(), sign: null, hp: 1, maxHp: 1, destroyed: false, turret: null, siren: false, sirenLights: [], dentT: 0, len: 4.2, top: 1.3, front: 2, cloned: [] };
+const ownsCar = id => !!(S && S.cars && S.cars[id]);
+const anyCar = () => !!(S && S.cars && Object.keys(S.cars).some(k => S.cars[k]));
+function carModelFor(id) {
+  const V = VEH[id], src = ASSETS[V.asset]; const wrap = new THREE.Group();
+  if (!src) { const paint = new THREE.MeshStandardMaterial({ color: 0xd8a010, roughness: .4, metalness: .5 }); addBox(0, .3, 0, 1.8, .6, 4, paint, false, wrap); addBox(0, .9, -.3, 1.5, .5, 1.8, MAT.dark, false, wrap); return wrap; }
+  const m = src.scene.clone(true); if (id === 'lotus') m.rotation.y = Math.PI / 2; // l'avant de la Lotus regarde -X
+  wrap.add(m); return wrap;
 }
+function setCarModel(id) {
+  if (CAR.model) { CAR.group.remove(CAR.model); for (const g of CAR.cloned) g.dispose(); }
+  CAR.cloned = []; CAR.id = id; CAR.def = VEH[id];
+  const model = carModelFor(id); model.updateMatrixWorld(true);
+  CAR.wheels = []; CAR.dmgOK = []; CAR.dmgDA = []; CAR.body = [];
+  const wheelRoots = [];
+  model.traverse(o => {
+    if (/^WHEEL_/.test(o.name)) wheelRoots.push(o);
+    if (o.isMesh && id === 'lotus' && /RUBBER/.test(o.name)) wheelRoots.push(o);
+    if (/^DMG_OK/.test(o.name)) CAR.dmgOK.push(o); if (/^DMG_DA/.test(o.name)) { CAR.dmgDA.push(o); o.visible = false; }
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material && /GLASS|LENS|glass/i.test(o.name + (o.material.name || ''))) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .5; } }
+  });
+  for (const w of wheelRoots) {
+    const c = new THREE.Box3().setFromObject(w, true).getCenter(new V3()); const pivot = new THREE.Group(); pivot.rotation.order = 'YXZ';
+    pivot.position.copy(c); model.add(pivot); pivot.updateMatrixWorld(true); pivot.attach(w);
+    CAR.wheels.push({ pivot, front: c.z > 0 });
+  }
+  const isWheel = o => { for (let x = o; x; x = x.parent) if (CAR.wheels.some(w => w.pivot === x)) return true; return false; };
+  model.traverse(o => { if (o.isMesh && !isWheel(o)) { let da = false; for (let x = o; x; x = x.parent) if (/^DMG_DA/.test(x.name)) da = true; if (!da) CAR.body.push(o); } });
+  const bb = new THREE.Box3().setFromObject(model, true); CAR.len = bb.max.z - bb.min.z; CAR.top = bb.max.y; CAR.front = bb.max.z;
+  CAR.group.add(model); CAR.model = model;
+  CAR.maxHp = CAR.hp = CAR.def.hp; CAR.destroyed = false; CAR.smokeT = 0;
+  // gyrophares (les lumières existent toujours pour ne pas recompiler les shaders)
+  CAR.sirenLights.forEach((l, i) => { l.position.set(i ? .35 : -.35, CAR.top + .25, .1); l.intensity = 0; });
+  CAR.siren = false; if (Snd.siren) Snd.siren(false);
+  if (CAR.turret) { CAR.group.remove(CAR.turret.root); CAR.turret = null; }
+  if (CAR.def.turret) buildTurret();
+  if (CAR.sign) CAR.sign.position.y = CAR.top + .7;
+}
+function buildTurret() {
+  const root = new THREE.Group(); root.position.set(0, CAR.top - .02, -.55);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.28, .34, .16, 16), MAT.metal); base.castShadow = true; root.add(base);
+  const yawG = new THREE.Group(); yawG.position.y = .12; root.add(yawG);
+  const ring = new THREE.Mesh(new THREE.BoxGeometry(.5, .18, .45), MAT.dark); ring.position.y = .06; yawG.add(ring);
+  const pitchG = new THREE.Group(); pitchG.position.y = .22; yawG.add(pitchG);
+  const mk = (key, x, scale) => {
+    const cfg = GUN_CFG[key]; const n = cfg && normalizedGun({ ...cfg, scale: cfg.scale * scale });
+    const g = n ? n.outer : new THREE.Mesh(new THREE.BoxGeometry(.12, .12, .9), MAT.dark); g.position.set(x, 0, .1); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); pitchG.add(g);
+    let mix = null; if (n && n.anims && n.anims.length) { const mx = new THREE.AnimationMixer(n.model); const a = mx.clipAction(n.anims[0]); a.play(); a.paused = true; mix = { mx, a }; }
+    return { g, mix };
+  };
+  const mg = mk('minigun', 0, 1.1); mk('rpg', -.42, .85); mk('rpg', .42, .85);
+  const muz = (x, z) => { const o = new THREE.Object3D(); o.position.set(x, .02, z); pitchG.add(o); return o; };
+  CAR.turret = { root, yawG, pitchG, mg, mgMuzzle: muz(0, .95), rpgMuzzles: [muz(-.42, .95), muz(.42, .95)], cd: 0, rcd: 0, side: 0 };
+  CAR.group.add(root);
+}
+function buildCarObj() {
+  const g = new THREE.Group(); scene.add(g); CAR.group = g;
+  for (const c of [0xff2020, 0x2050ff]) { const l = new THREE.PointLight(c, 0, 16, 1.6); g.add(l); CAR.sirenLights.push(l); }
+  CAR.sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(10,30,10,.85)'; c.fillRect(0, 0, w, h); c.fillStyle = '#7dff8a'; c.font = 'bold 44px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('À VENDRE CHEZ RAVEN', w / 2, 80); }), depthWrite: false }));
+  CAR.sign.scale.set(2.4, .6, 1); g.add(CAR.sign);
+  setCarModel('lotus'); parkCar();
+}
+function prepareCarForWave() { const id = S && S.car && ownsCar(S.car) ? S.car : 'lotus'; setCarModel(id); parkCar(); }
 function parkCar() { CAR.pos.copy(WORLD.car); CAR.yaw = WORLD.carYaw; CAR.speed = 0; CAR.steer = 0; syncCar(); }
-function syncCar() { CAR.group.position.copy(CAR.pos); CAR.group.rotation.y = CAR.yaw; if (CAR.sign) CAR.sign.visible = !(S && S.carOwned); }
-function nearCar() { return !R.driving && CAR.group && Math.hypot(player.pos.x - CAR.pos.x, player.pos.z - CAR.pos.z) < 3.2 && player.pos.y < 1.5; }
+function syncCar() {
+  CAR.group.position.copy(CAR.pos); CAR.group.rotation.y = CAR.yaw; if (CAR.sign) CAR.sign.visible = !anyCar();
+  if (!CAR.col) CAR.col = { min: new V3(), max: new V3(), car: true };
+  const i = colliders.indexOf(CAR.col);
+  if (R.driving) { if (i >= 0) colliders.splice(i, 1); return; }
+  const c = Math.abs(Math.cos(CAR.yaw)), s = Math.abs(Math.sin(CAR.yaw)), hw = .95, hl = CAR.len / 2 - .1, ex = c * hw + s * hl, ez = s * hw + c * hl;
+  CAR.col.min.set(CAR.pos.x - ex, 0, CAR.pos.z - ez); CAR.col.max.set(CAR.pos.x + ex, CAR.top * .85, CAR.pos.z + ez);
+  if (i < 0) colliders.push(CAR.col);
+}
+function nearCar() { return !R.driving && CAR.group && Math.hypot(player.pos.x - CAR.pos.x, player.pos.z - CAR.pos.z) < CAR.len / 2 + 1.6 && player.pos.y < 1.5; }
 function toggleCar() {
   if (R.driving) { // sortir
     const lx = Math.cos(CAR.yaw), lz = -Math.sin(CAR.yaw);
-    for (const s of [1, -1, 0]) { const p = new V3(CAR.pos.x + lx * 2 * s, 0, CAR.pos.z + lz * 2 * s - (s === 0 ? Math.cos(CAR.yaw) * 3 : 0)); circlePushOut(p, .5); if (freeCell(p.x, p.z) || s === 0) { player.pos.copy(p); break; } }
-    R.driving = false; player.vel.set(0, 0, 0); player.yaw = CAR.yaw + Math.PI; player.pitch = 0; Snd.engine(false); vmRoot.visible = true; toast('Tu descends de la voiture', '#aaa'); return;
+    for (const s of [1, -1, 0]) { const p = new V3(CAR.pos.x + lx * 2.1 * s, 0, CAR.pos.z + lz * 2.1 * s - (s === 0 ? Math.cos(CAR.yaw) * 3.2 : 0)); circlePushOut(p, .5); if (freeCell(p.x, p.z) || s === 0) { player.pos.copy(p); break; } }
+    R.driving = false; syncCar(); player.vel.set(0, 0, 0); player.yaw = CAR.yaw + Math.PI; player.pitch = 0; Snd.engine(false); vmRoot.visible = true; R.carPitch = 0;
+    return;
   }
   if (!nearCar()) return;
-  if (!S.carOwned) { toast(`🔒 Voiture verrouillée — achète-la ${cash(CAR_PRICE)} chez Raven (onglet VÉHICULE)`, '#ffb400'); Snd.deny(); return; }
+  if (!ownsCar(CAR.id)) { toast('🔒 Véhicule verrouillé — achète-le chez Raven (onglet VÉHICULES)', '#ffb400'); Snd.deny(); return; }
+  if (CAR.destroyed) { toast('🔥 Ta voiture est détruite — Raven la répare à la fin de la vague', '#ff6a4a'); Snd.deny(); return; }
   if (R.phoneOpen) togglePhone(false);
-  R.driving = true; R.carLook = 0; W.ads = 0; W.reloadT = 0; Snd.engine(true); toast('🚗 Conduite : avancer/reculer, gauche/droite, ESPACE = frein à main, F = sortir', '#7dff8a');
+  R.driving = true; syncCar(); R.carLook = 0; R.carPitch = 0; W.ads = 0; W.reloadT = 0; Snd.engine(true);
+  toast(`🚗 ${CAR.def.name} : avancer/reculer, gauche/droite, ESPACE = frein à main, ${keyLabel(settings.keys.interact)} = sortir${CAR.def.turret ? ` · clic gauche = minigun, clic droit = RPG, ${keyLabel(settings.keys.siren)} = gyrophares` : ''}`, '#7dff8a');
 }
-function updateCar(dt) {
-  const C = CAR;
-  const fwd = (isDown('forward') ? 1 : 0) - (isDown('back') ? 1 : 0), st = (isDown('left') ? 1 : 0) - (isDown('right') ? 1 : 0);
-  if (fwd > 0) C.speed += (C.speed < 0 ? 26 : 13) * dt; else if (fwd < 0) C.speed -= (C.speed > 0 ? 26 : 9) * dt; else C.speed *= Math.max(0, 1 - .7 * dt);
-  if (isDown('jump')) C.speed *= Math.max(0, 1 - 2.8 * dt);
-  C.speed = clamp(C.speed, -9, 32);
-  C.steer = lerp(C.steer, st * .55, Math.min(1, dt * 6));
-  C.yaw += C.steer * C.speed * dt * .32 / (1 + Math.abs(C.speed) * .025);
-  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw);
-  C.pos.x += fx * C.speed * dt; C.pos.z += fz * C.speed * dt;
-  // collisions : deux cercles (avant / arrière)
-  let hit = false;
-  for (const off of [1.3, -1.3]) {
-    const p = new V3(C.pos.x + fx * off, 0, C.pos.z + fz * off), before = p.clone(); circlePushOut(p, .95, 1.2);
-    if (p.distanceToSquared(before) > 1e-6) { C.pos.x += p.x - before.x; C.pos.z += p.z - before.z; hit = true; }
+/* ---------- dégâts du véhicule ---------- */
+function carDamage(amount, at, dir) {
+  if (CAR.destroyed || god) return;
+  CAR.hp -= amount * CAR.def.armor;
+  if (at) dentCar(at, dir, Math.min(.18, .03 + amount * .004));
+  if (CAR.hp < CAR.maxHp * .6 && CAR.dmgDA.length && CAR.dmgDA[0].visible === false) { CAR.dmgDA.forEach(o => o.visible = true); CAR.dmgOK.forEach(o => o.visible = false); }
+  if (CAR.hp <= 0) destroyCar();
+}
+const _m4 = new THREE.Matrix4(), _lp = new V3(), _ld = new V3();
+function dentCar(worldPoint, worldDir, depth) {
+  if (R.time - CAR.dentT < .12) return; CAR.dentT = R.time;
+  for (const m of CAR.body) {
+    _m4.copy(m.matrixWorld).invert(); _lp.copy(worldPoint).applyMatrix4(_m4);
+    const sc = new V3().setFromMatrixScale(m.matrixWorld).x || 1, r = .7 / sc;
+    const g0 = m.geometry; if (!g0.boundingSphere) g0.computeBoundingSphere(); if (g0.boundingSphere.distanceToPoint(_lp) > r) continue;
+    if (!m.userData.editable) { // copie modifiable (sinon toutes les voitures partageraient la bosse)
+      const g = g0.clone(), p = g.attributes.position;
+      if (p.normalized || !(p.array instanceof Float32Array)) { const a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { a[i * 3] = p.getX(i); a[i * 3 + 1] = p.getY(i); a[i * 3 + 2] = p.getZ(i); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); }
+      g.deleteAttribute('normal'); g.computeVertexNormals(); m.geometry = g; m.userData.editable = true; CAR.cloned.push(g);
+    }
+    const g = m.geometry, p = g.attributes.position; _ld.copy(worldDir || Y_AXIS).transformDirection(_m4).normalize();
+    const dl = depth / sc; let moved = false;
+    for (let i = 0; i < p.count; i++) {
+      const dx = p.getX(i) - _lp.x, dy = p.getY(i) - _lp.y, dz = p.getZ(i) - _lp.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < r) { const f = (1 - d / r) ** 2 * dl * rand(.7, 1.2); p.setXYZ(i, p.getX(i) + _ld.x * f, p.getY(i) + _ld.y * f, p.getZ(i) + _ld.z * f); moved = true; }
+    }
+    if (moved) { p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
   }
-  if (hit && Math.abs(C.speed) > 2) { if (Math.abs(C.speed) > 8) { R.shake = Math.max(R.shake, .5); Snd.noise({ dur: .3, freq: 500, vol: .6 }); } C.speed *= -.25; }
+}
+function destroyCar() {
+  CAR.destroyed = true; CAR.hp = 0; const p = CAR.pos.clone().setY(.8);
+  if (R.driving) { toggleCar(); hurtPlayer(25, p, true); }
+  explode(p, 6, 260, { noSelf: true }); R.shake = Math.max(R.shake, 1);
+  CAR.model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(.12); o.material.metalness = .2; o.material.roughness = 1; } });
+  CAR.siren = false; CAR.sirenLights.forEach(l => l.intensity = 0); Snd.siren(false);
+  toast('💥 Ta voiture a explosé ! Raven la répare à la fin de la vague', '#ff6a4a');
+}
+function carEffects(dt) { // fumée moteur, feu, gyrophares (même garée)
+  if (!CAR.group || !CAR.model) return;
+  const ratio = CAR.hp / CAR.maxHp, f = CAR.front - .6, fx = Math.sin(CAR.yaw), fz = Math.cos(CAR.yaw);
+  const ex = CAR.pos.x + fx * f, ez = CAR.pos.z + fz * f, ey = CAR.top * .75;
+  if (CAR.destroyed || ratio < .5) {
+    CAR.smokeT -= dt; const rate = CAR.destroyed ? .02 : ratio < .25 ? .04 : .09;
+    if (CAR.smokeT <= 0) {
+      CAR.smokeT = rate; const black = CAR.destroyed || ratio < .25;
+      PN.emit(tmpV.set(ex + rand(-.3, .3), ey, ez + rand(-.3, .3)), { vx: rand(-.3, .3), vy: rand(1, 2.2), vz: rand(-.3, .3), life: rand(1.8, 3), s0: .35, s1: rand(1.6, 2.6), r: black ? .08 : .42, g: black ? .08 : .42, b: black ? .08 : .44, a: black ? .7 : .45, floor: false, drag: .4 });
+      if (black) PA.emit(tmpV.set(ex + rand(-.25, .25), ey - .1, ez + rand(-.25, .25)), { vx: rand(-.2, .2), vy: rand(1, 2), vz: rand(-.2, .2), life: rand(.3, .6), s0: rand(.3, .5), s1: .05, r: 1, g: rand(.4, .7), b: .1, floor: false });
+    }
+  }
+  if (CAR.siren) { const a = Math.sin(R.time * 9) > 0 ? 1 : 0; CAR.sirenLights[0].intensity = a * 45; CAR.sirenLights[1].intensity = (1 - a) * 45; }
+}
+function toggleSiren() {
+  if (!R.driving || !CAR.def.siren) { toast('Les gyrophares, c’est pour la voiture de police', '#aaa'); return; }
+  CAR.siren = !CAR.siren; if (!CAR.siren) CAR.sirenLights.forEach(l => l.intensity = 0); Snd.siren(CAR.siren);
+}
+/* ---------- conduite ---------- */
+const TURRET_MG = { dmg: 32, pellets: 1, spread: .018, sound: 'minigun', pierce: 1 };
+function updateCar(dt) {
+  const C = CAR, V = C.def;
+  const fwd = (isDown('forward') ? 1 : 0) - (isDown('back') ? 1 : 0), st = (isDown('left') ? 1 : 0) - (isDown('right') ? 1 : 0);
+  if (fwd > 0) C.speed += (C.speed < 0 ? 26 : V.acc) * dt; else if (fwd < 0) C.speed -= (C.speed > 0 ? 26 : 9) * dt; else C.speed *= Math.max(0, 1 - .7 * dt);
+  if (isDown('jump')) C.speed *= Math.max(0, 1 - 2.8 * dt);
+  const vmax = V.max * (C.hp < C.maxHp * .25 ? .7 : 1); C.speed = clamp(C.speed, -9, vmax);
+  C.steer = lerp(C.steer, st * V.steer, Math.min(1, dt * 6));
+  C.yaw += C.steer * C.speed * dt * .32 / (1 + Math.abs(C.speed) * .025);
+  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), half = Math.max(.6, C.len / 2 - .9);
+  C.pos.x += fx * C.speed * dt; C.pos.z += fz * C.speed * dt;
+  let hit = false, hitOff = 0;
+  for (const off of [half, -half]) {
+    const p = new V3(C.pos.x + fx * off, 0, C.pos.z + fz * off), before = p.clone(); circlePushOut(p, 1.0, 1.2);
+    if (p.distanceToSquared(before) > 1e-6) { C.pos.x += p.x - before.x; C.pos.z += p.z - before.z; hit = true; hitOff = off; }
+  }
+  if (hit && Math.abs(C.speed) > 2) {
+    const sp = Math.abs(C.speed), sg = Math.sign(hitOff) || 1;
+    if (sp > 6) { R.shake = Math.max(R.shake, Math.min(1, sp / 20)); Snd.noise({ dur: .3, freq: 500, vol: .6 }); Snd.thud(); carDamage((sp - 4) * 7, new V3(C.pos.x + fx * (hitOff + sg * .9), .7, C.pos.z + fz * (hitOff + sg * .9)), new V3(-fx * sg, 0, -fz * sg)); }
+    C.speed *= -.25;
+  }
   C.pos.x = clamp(C.pos.x, WORLD.minX, WORLD.maxX); C.pos.z = clamp(C.pos.z, WORLD.minZ, WORLD.maxZ);
-  // écraser les zombies
   if (Math.abs(C.speed) > 3) for (const z of R.zombies) {
     if (z.dying || z.riseT > 0) continue; const dx = z.pos.x - C.pos.x, dz = z.pos.z - C.pos.z;
     const along = dx * fx + dz * fz, side = dx * fz - dz * fx;
-    if (Math.abs(along) < 2.3 + z.radius && Math.abs(side) < 1.1 + z.radius) {
-      tmpV2.set(fx * Math.sign(C.speed), 0, fz * Math.sign(C.speed));
-      damageZombie(z, Math.abs(C.speed) * 14, false, tmpV2, 'car'); fxBlood(tmpV.set(z.pos.x, 1, z.pos.z), tmpV2, 14, true); C.speed *= z.type === 'tank' || z.type === 'boss' ? .2 : .45; Snd.thud(); R.shake = Math.max(R.shake, .35);
+    if (Math.abs(along) < C.len / 2 + .2 + z.radius && Math.abs(side) < 1.05 + z.radius) {
+      if (z.lastRun && R.time - z.lastRun < .3) continue; z.lastRun = R.time;
+      const sgn = Math.sign(C.speed); tmpV2.set(fx * sgn, 0, fz * sgn);
+      damageZombie(z, Math.abs(C.speed) * 14, false, tmpV2, 'car'); fxBlood(tmpV.set(z.pos.x, 1, z.pos.z), tmpV2, 22, true);
+      const heavy = z.type === 'tank' || z.type === 'boss'; C.speed *= heavy ? Math.min(.6, V.hitSlow * .4) : V.hitSlow; Snd.thud(); R.shake = Math.max(R.shake, .35);
+      carDamage(heavy ? 22 : 5, new V3(C.pos.x + fx * C.len / 2 * sgn, .6, C.pos.z + fz * C.len / 2 * sgn), new V3(-fx * sgn, 0, -fz * sgn));
     }
   }
-  for (const w of C.parts) {
-    const u = w.userData; if (C.wheels.includes(w)) u.spin -= C.speed * dt / .33;
-    w.quaternion.copy(u.q0); if (u.spin) w.quaternion.multiply(_q.setFromAxisAngle(u.axle, u.spin));
-    if (C.front.includes(w)) w.quaternion.premultiply(_q.setFromAxisAngle(Y_AXIS, C.steer * .8));
-  }
+  const spin = C.speed * dt / .34;
+  for (const w of C.wheels) { w.pivot.rotation.x += spin; if (w.front) w.pivot.rotation.y = C.steer * 1.2; }
   syncCar();
   player.pos.set(C.pos.x, 0, C.pos.z); player.vel.set(fx * C.speed, 0, fz * C.speed);
   const slip = (isDown('jump') && Math.abs(C.speed) > 5 ? 1 : 0) + Math.max(0, Math.abs(C.steer) * Math.abs(C.speed) / 20 - .25);
   Snd.engineSpeed(Math.abs(C.speed), fwd !== 0 ? 1 : 0, slip, dt);
+  if (C.turret) updateTurret(dt);
+}
+const _aimP = new V3(), _mz = new V3(), _ad = new V3(), _tb = new V3();
+function updateTurret(dt) {
+  const T = CAR.turret; T.cd -= dt; T.rcd -= dt;
+  // la tourelle vise ce qu'il y a au centre de l'écran (elle suit la caméra)
+  camera.getWorldDirection(_ad); const o = camera.position;
+  let t = rayWorld(o, _ad, 150).t; for (const z of R.zombies) { if (z.dying) continue; const h = zombieRay(z, o, _ad); if (h && h.t < t) t = h.t; }
+  _aimP.copy(o).addScaledVector(_ad, Math.max(8, t));
+  T.root.getWorldPosition(_tb); const yawW = Math.atan2(_aimP.x - _tb.x, _aimP.z - _tb.z);
+  let rel = yawW - CAR.yaw; while (rel > Math.PI) rel -= Math.PI * 2; while (rel < -Math.PI) rel += Math.PI * 2;
+  let cur = T.yawG.rotation.y, dlt = rel - cur; while (dlt > Math.PI) dlt -= Math.PI * 2; while (dlt < -Math.PI) dlt += Math.PI * 2;
+  T.yawG.rotation.y = cur + dlt * Math.min(1, dt * 12);
+  const pitch = Math.atan2(_aimP.y - _tb.y - .3, Math.hypot(_aimP.x - _tb.x, _aimP.z - _tb.z)); T.pitchG.rotation.x = lerp(T.pitchG.rotation.x, -clamp(pitch, -.35, .7), Math.min(1, dt * 12));
+  if (T.mg.mix) { T.mg.mix.a.paused = !isDown('fire'); T.mg.mix.mx.update(dt * 2.5); }
+  if (isDown('fire') && T.cd <= 0) {
+    T.cd = 1 / 16; T.mgMuzzle.getWorldPosition(_mz); _ad.copy(_aimP).sub(_mz).normalize();
+    const r = Math.random() * TURRET_MG.spread, a = Math.random() * 6.28; _ad.x += Math.cos(a) * r; _ad.y += Math.sin(a) * r; _ad.normalize();
+    const res = hitscan(_mz, _ad, TURRET_MG, _mz); if (res.hit) hitmarker(res.head);
+    PA.emit(_mz, { life: .05, s0: .5, s1: .1, r: 1, g: .8, b: .4, floor: false }); muzzleLight.position.copy(_mz); muzzleLight.intensity = 30;
+    R.turretMgT = R.time; R.shake = Math.max(R.shake, .08);
+    if (NET.mode && NET.myId && Math.random() < .5) { const e = _mz.clone().addScaledVector(_ad, 60); netSend({ t: 'shot', a: [q2(_mz.x), q2(_mz.y), q2(_mz.z)], b: [q2(e.x), q2(e.y), q2(e.z)], c: 0 }); }
+  }
+  if (isDown('aim') && T.rcd <= 0) {
+    T.rcd = 1.1; const m = T.rpgMuzzles[T.side]; T.side = 1 - T.side; m.getWorldPosition(_mz); _ad.copy(_aimP).sub(_mz).normalize();
+    fireRocket(_mz.clone(), _ad.clone(), true); Snd.shot('rocket'); R.shake = Math.max(R.shake, .3);
+  }
 }
 function updateCarCamera(dt) {
-  const back = 6.2, h = 2.6, yaw = CAR.yaw + (R.carLook || 0);
+  const back = 6.4 + CAR.len * .15, h = 2.6, yaw = CAR.yaw + (R.carLook || 0);
   const tx = CAR.pos.x - Math.sin(yaw) * back, tz = CAR.pos.z - Math.cos(yaw) * back;
   if (!R.carCam) R.carCam = new V3(tx, h, tz);
   R.carCam.lerp(tmpV.set(tx, h, tz), Math.min(1, dt * 5));
-  // éviter que la caméra traverse les bâtiments
   const p = R.carCam.clone(); circlePushOut(p, .4, 30);
-  camera.position.copy(p); camera.lookAt(CAR.pos.x + Math.sin(yaw) * 2, 1.1, CAR.pos.z + Math.cos(yaw) * 2);
+  camera.position.copy(p); camera.lookAt(CAR.pos.x + Math.sin(yaw) * 2, 1.1 + (R.carPitch || 0) * 9, CAR.pos.z + Math.cos(yaw) * 2);
   const sh = R.shake * R.shake; camera.rotation.z += rand(-1, 1) * sh * .02;
   if (Math.abs(camera.fov - settings.fov) > .05) { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
 }
@@ -2464,7 +2705,7 @@ function initPreview() {
   PV.cam.position.set(0, .25, 2.6); PV.cam.lookAt(0, 0, 0);
 }
 function previewObject(key) {
-  if (key === 'car') { if (!ASSETS.car) return null; const c = ASSETS.car.scene.clone(); const g = new THREE.Group(); g.add(c); c.rotation.y = Math.PI / 2; return g; }
+  if (key.startsWith('veh:')) return carModelFor(key.slice(4));
   const def = WEAPONS[key];
   if (def.model === 'm4' && ASSETS.w_m4) {
     const c = SkeletonUtils.clone(ASSETS.w_m4.scene), rm = [];
@@ -2481,7 +2722,7 @@ function setPreview(key) {
   const wrap = new THREE.Group(), inner = new THREE.Group(); inner.add(o); wrap.add(inner); o.updateMatrixWorld(true);
   const bb = new THREE.Box3(); o.traverse(m => { if (m.isMesh && m.visible) bb.expandByObject(m, true); });
   const sz = bb.getSize(new V3()), c = bb.getCenter(new V3()); inner.position.sub(c);
-  wrap.scale.setScalar(1.55 / Math.max(sz.x, sz.y, sz.z)); if (key !== 'car') wrap.rotation.y = -Math.PI / 2;
+  wrap.scale.setScalar(1.55 / Math.max(sz.x, sz.y, sz.z)); wrap.rotation.y = key.startsWith('veh:') ? -.6 : -Math.PI / 2;
   PV.obj = new THREE.Group(); PV.obj.add(wrap); PV.scene.add(PV.obj);
 }
 function renderPreview(dt) {
@@ -2521,7 +2762,7 @@ function renderAdmin() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
     ${B('m1k', '+ 1 000 $')}${B('m10k', '+ 10 000 $')}${B('m100k', '+ 100 000 $')}
     ${B('weapons', '🔫 Toutes les armes', 'green')}${B('ammo', '📦 Munitions max')}${B('gear', '💣 Explosifs & soins max')}
-    ${B('upg', '⭐ Améliorations max')}${B('cards', '🃏 Toutes les cartes')}${B('car', '🚗 Débloquer la voiture')}
+    ${B('upg', '⭐ Améliorations max')}${B('cards', '🃏 Toutes les cartes')}${B('car', '🚗 Tous les véhicules')}
     ${B('god', (god ? '✔ ' : '') + '🛡 Mode Dieu', god ? 'on' : '')}${B('inf', (infAmmo ? '✔ ' : '') + '♾ Munitions infinies', infAmmo ? 'on' : '')}${B('heal', '❤️ Soigner + gilet')}
     ${B('kill', '☠ Tuer tous les zombies')}${B('boss', '👹 Faire venir un boss')}${B('skip', '⏭ Terminer la vague')}
   </div>
@@ -2540,7 +2781,7 @@ function adminAction(a) {
     case 'gear': for (const k in GEAR) S[k] = GEAR[k].max; S.armor = 100; break;
     case 'upg': for (const u of UPGRADES) S.upgrades[u.id] = u.max; break;
     case 'cards': for (const c of CARDS) { S.album.cards[c.id] = true; S.inv.cards[c.id] = (S.inv.cards[c.id] || 0) + 1; } for (const j of JEWELS) { S.album.jewels[j.id] = true; } break;
-    case 'car': S.carOwned = true; if (CAR.group) syncCar(); break;
+    case 'car': for (const k in VEH) S.cars[k] = true; if (!S.car) S.car = 'police'; if (CAR.group && !R.driving) syncCar(); break;
     case 'god': god = !god; break;
     case 'inf': infAmmo = !infAmmo; break;
     case 'heal': computeStats(); player.hp = ST.maxHp; player.armor = 100; S.armor = 100; break;
@@ -2553,7 +2794,7 @@ function adminAction(a) {
 }
 
 /* =====================================================================
-   MULTIJOUEUR COOP (pair-à-pair WebRTC via PeerJS) — l'hôte calcule les zombies
+   MULTIJOUEUR (pair-à-pair WebRTC via PeerJS) — l'hôte calcule les zombies
    ===================================================================== */
 const NET = { mode: null, peer: null, conns: new Map(), conn: null, myId: 0, code: '', nextPid: 2, players: new Map(), zid: 1, puppets: new Map(), sendT: 0, wstate: 'pre', remaining: 0, curKiller: 0, ready: new Set(), status: '', err: '', lastEnraged: false, bossId: 0 };
 const PEER_PREFIX = 'deadwave-v1-';
@@ -2634,7 +2875,7 @@ function hostHandle(pid, m) {
       if (state === 'playing' || state === 'paused' || (state === 'shop' && R.midWave)) sendTo(pid, { t: 'start', wave: R.wave, barrels: barrelList() });
       break;
     }
-    case 'st': if (pl) { pl.tgt.set(m.x, m.y, m.z); pl.yaw = m.yaw; pl.pitch = m.pi; pl.f = m.f; pl.cy = m.cy; pl.w = m.w; if (!pl.pos) pl.pos = pl.tgt.clone(); } break;
+    case 'st': if (pl) { pl.tgt.set(m.x, m.y, m.z); pl.yaw = m.yaw; pl.pitch = m.pi; pl.f = m.f; pl.cy = m.cy; pl.w = m.w; pl.cid = m.cid; if (!pl.pos) pl.pos = pl.tgt.clone(); } break;
     case 'hit': { const z = R.zombies.find(o => o.nid === m.id); if (z && !z.dying) { NET.curKiller = pid; tmpV2.set(m.d[0], 0, m.d[1]); damageZombie(z, m.dmg, m.h, tmpV2, m.k, m.p ? new V3(...m.p) : null); NET.curKiller = 0; } break; }
     case 'exp': { NET.curKiller = pid; explode(new V3(...m.p), m.r, m.dmg, { small: m.s, noSelf: true, remote: pid }); NET.curKiller = 0; broadcast({ t: 'boom', p: m.p, r: m.r, s: m.s }, pid); break; }
     case 'hitBarrel': { const b = R.barrels[m.i]; if (b) damageBarrel(b, m.dmg); break; }
@@ -2662,9 +2903,9 @@ function hostSnapshot() {
     PARTS.forEach((p, i) => { if (o.lost[p]) f |= 32 << i; });
     z.push([o.nid, ZT_LIST.indexOf(o.type), q2(o.pos.x), q2(o.pos.y), q2(o.pos.z), q2(o.yawSm), f, q2(Math.max(0, o.hp / o.maxHp))]);
   }
-  const p = [[1, q2(player.pos.x), q2(player.pos.y), q2(player.pos.z), q2(player.yaw), (R.driving ? 1 : 0) | (player.dead ? 2 : 0), q2(CAR.yaw), curId()]];
-  for (const pl of NET.players.values()) if (pl.id !== 1 && pl.pos) p.push([pl.id, q2(pl.pos.x), q2(pl.pos.y), q2(pl.pos.z), q2(pl.yaw), (pl.f & 1) | (pl.alive ? 0 : 2), q2(pl.cy || 0), pl.w]);
-  broadcast({ t: 'snap', w: [R.wave, R.waveState, remainingZombies(), R.enraged ? 1 : 0, R.boss ? R.boss.nid : 0], z, p });
+  const p = [[1, q2(player.pos.x), q2(player.pos.y), q2(player.pos.z), q2(player.yaw), (R.driving ? 1 : 0) | (player.dead ? 2 : 0), q2(CAR.yaw), curId(), CAR.id]];
+  for (const pl of NET.players.values()) if (pl.id !== 1 && pl.pos) p.push([pl.id, q2(pl.pos.x), q2(pl.pos.y), q2(pl.pos.z), q2(pl.yaw), (pl.f & 1) | (pl.alive ? 0 : 2), q2(pl.cy || 0), pl.w, pl.cid]);
+  broadcast({ t: 'snap', w: [R.wave, R.waveState, remainingZombies(), R.enraged ? 1 : 0, R.boss ? R.boss.nid : 0, q2(R.night || 0)], z, p });
 }
 
 /* ---------- Client ---------- */
@@ -2682,7 +2923,7 @@ function clientHandle(m) {
     case 'barrel': { const b = R.barrels[m.i]; if (b && !b.dead) { b.dead = true; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); } break; }
     case 'shot': remoteShot(m); break;
     case 'waveEnd': if (state === 'playing' || state === 'paused') { R.waveState = 'cleared'; banner('VAGUE TERMINÉE', 'Raven t’attend'); Snd.waveClear(); R.clearedT = 3.5; } else if (state !== 'menu') { R.isReady = false; openShop(); } break;
-    case 'over': gameOver(true); break;
+    case 'over': gameOver(true, m.why); break;
     case 'dead': break;
   }
 }
@@ -2694,14 +2935,15 @@ function startWaveClient(wave, barrels) {
   spawnBarrelsAt(barrels || []);
   R.wave = wave; R.waveState = 'pre'; R.waveKills = 0; R.waveEarned = 0; R.enraged = false; NET.lastEnraged = false; R.midWave = false;
   Object.assign(player, { hp: ST.maxHp, armor: S.armor || 0, stamina: ST.maxSta, staLock: false, dead: false, crouch: 0 });
-  const a = NET.myId * 1.3; player.pos.set(WORLD.spawn.x + Math.cos(a) * 3, 0, WORLD.spawn.z + Math.sin(a) * 3); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; parkCar(); vmRoot.visible = true; R.carCam = null;
+  const a = NET.myId * 1.3; player.pos.set(WORLD.spawn.x + Math.cos(a) * 3, 0, WORLD.spawn.z + Math.sin(a) * 3); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; prepareCarForWave(); vmRoot.visible = true; R.carCam = null;
   for (const id of S.owned) if (!S.ammo[id]) S.ammo[id] = { mag: magSize(id), reserve: isFinite(WEAPONS[id].reserve) ? WEAPONS[id].reserve : 0 };
   W.reloadT = 0; W.fireCd = 0; W.throwT = 0; equip(S.primary ? 'primary' : 'secondary', true);
   showOnly(null); $('hud').classList.remove('hidden'); $('deadMsg').style.display = 'none'; state = 'playing'; lockPointer();
-  banner(`VAGUE ${wave}`, 'Coop · ' + (NET.players.size) + ' joueurs'); Snd.waveStart();
+  R.night = 0; R.dawnFail = false;
+  banner(`VAGUE ${wave}`, 'Multijoueur · ' + (NET.players.size) + ' joueurs'); Snd.waveStart();
 }
 function applySnapshot(m) {
-  const [wave, ws, rem, enr, boss] = m.w; R.wave = wave; NET.wstate = ws; NET.remaining = rem;
+  const [wave, ws, rem, enr, boss, night] = m.w; R.wave = wave; R.night = night || 0; NET.wstate = ws; NET.remaining = rem;
   if (ws !== 'cleared' && R.waveState === 'pre' && ws === 'active') R.waveState = 'active';
   if (enr && !NET.lastEnraged) { NET.lastEnraged = true; R.enraged = true; Snd.screech(); banner('ILS DEVIENNENT FOUS', 'Les derniers zombies sont plus résistants'); }
   if (state !== 'playing' && state !== 'paused' && state !== 'shop' && state !== 'gameover') return;
@@ -2720,9 +2962,9 @@ function applySnapshot(m) {
   }
   for (const [id, z] of NET.puppets) if (!seen.has(id)) { if (!z.dying) { z.dispose(); z.removed = true; } NET.puppets.delete(id); }
   R.boss = boss ? NET.puppets.get(boss) || null : null; $('bossBox').classList.toggle('hidden', !R.boss);
-  for (const [id, x, y, z, yaw, f, cy, w] of m.p) {
+  for (const [id, x, y, z, yaw, f, cy, w, cid] of m.p) {
     if (id === NET.myId) continue; let pl = NET.players.get(id); if (!pl) { pl = { id, name: 'Joueur ' + id, alive: true }; NET.players.set(id, pl); }
-    if (!pl.tgt) pl.tgt = new V3(x, y, z); pl.tgt.set(x, y, z); if (!pl.pos) pl.pos = pl.tgt.clone(); pl.yaw = yaw; pl.f = f; pl.cy = cy; pl.alive = !(f & 2); pl.w = w;
+    if (!pl.tgt) pl.tgt = new V3(x, y, z); pl.tgt.set(x, y, z); if (!pl.pos) pl.pos = pl.tgt.clone(); pl.yaw = yaw; pl.f = f; pl.cy = cy; pl.alive = !(f & 2); pl.w = w; pl.cid = cid;
   }
 }
 function puppetUpdate(z, dt) {
@@ -2775,8 +3017,7 @@ function buildAvatar(pl) {
   } else { const h = buildHuman(0xc69a78, TINTS[pl.id % TINTS.length], 0x2a2a35, true); g.add(h.group); }
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(256, 64, (c, w, h) => { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, 0, w, h); c.fillStyle = '#' + TINTS[pl.id % TINTS.length].toString(16).padStart(6, '0'); c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.fillText(pl.name, w / 2, 44); }), depthTest: false, depthWrite: false }));
   tag.scale.set(1.3, .32, 1); tag.position.y = 2.05; g.add(tag);
-  let car = null; if (ASSETS.car) { car = new THREE.Group(); const cm = ASSETS.car.scene.clone(); cm.rotation.y = Math.PI / 2; car.add(cm); car.visible = false; scene.add(car); }
-  scene.add(g); pl.avatar = { g, bones, car, phase: 0 };
+  scene.add(g); pl.avatar = { g, bones, car: null, carId: null, phase: 0 };
 }
 function removeAvatar(pl) { if (pl && pl.avatar) { scene.remove(pl.avatar.g); if (pl.avatar.car) scene.remove(pl.avatar.car); pl.avatar = null; } }
 function updateAvatars(dt) {
@@ -2786,7 +3027,9 @@ function updateAvatars(dt) {
     const A = pl.avatar, ox = pl.pos.x, oz = pl.pos.z, k = Math.min(1, dt * 12);
     pl.pos.lerp(pl.tgt, k); const sp = Math.hypot(pl.pos.x - ox, pl.pos.z - oz) / Math.max(dt, 1e-3);
     const driving = !!(pl.f & 1), dead = !(pl.alive);
-    A.g.visible = !driving; if (A.car) { A.car.visible = driving; if (driving) { A.car.position.set(pl.pos.x, 0, pl.pos.z); A.car.rotation.y = pl.cy || 0; } }
+    A.g.visible = !driving;
+    if (driving && A.carId !== (pl.cid || 'lotus')) { if (A.car) scene.remove(A.car); A.carId = pl.cid || 'lotus'; A.car = carModelFor(A.carId); scene.add(A.car); }
+    if (A.car) { A.car.visible = driving; if (driving) { A.car.position.set(pl.pos.x, 0, pl.pos.z); A.car.rotation.y = pl.cy || 0; } }
     A.g.position.copy(pl.pos); A.g.rotation.y = (pl.yaw || 0) + Math.PI; A.g.rotation.x = dead ? -Math.PI / 2 : 0; if (dead) A.g.position.y = .3;
     if (A.bones && MINFO) {
       A.phase += dt * sp * 2.4; const sw = Math.sin(A.phase) * Math.min(1, sp / 2), B = A.bones, I = MINFO;
@@ -2800,14 +3043,14 @@ function updateMpList() {
   const el = $('mpList'); if (!el) return;
   if (!NET.mode || !NET.myId) { el.style.display = 'none'; return; }
   el.style.display = 'block';
-  el.innerHTML = `👥 COOP <b>${NET.code}</b><br>` + [...NET.players.values()].map(p => `<span style="color:#${TINTS[p.id % TINTS.length].toString(16).padStart(6, '0')}">● ${p.name}${p.id === NET.myId ? ' (toi)' : ''}${p.id === 1 ? ' ★' : ''}</span>`).join('<br>');
+  el.innerHTML = `👥 MULTIJOUEUR <b>${NET.code}</b><br>` + [...NET.players.values()].map(p => `<span style="color:#${TINTS[p.id % TINTS.length].toString(16).padStart(6, '0')}">● ${p.name}${p.id === NET.myId ? ' (toi)' : ''}${p.id === 1 ? ' ★' : ''}</span>`).join('<br>');
 }
 // envoi périodique
 function netTick(dt) {
   if (!NET.mode || !NET.myId) return;
   NET.sendT -= dt; if (NET.sendT > 0) return; NET.sendT = 1 / 15;
   if (NET.mode === 'host') { if (state === 'playing' || state === 'paused' || (state === 'shop' && R.midWave)) hostSnapshot(); }
-  else toHost({ t: 'st', x: q2(player.pos.x), y: q2(player.pos.y), z: q2(player.pos.z), yaw: q2(player.yaw), pi: q2(player.pitch), f: (R.driving ? 1 : 0), cy: q2(CAR.yaw), w: S ? curId() : 'pistol' });
+  else toHost({ t: 'st', x: q2(player.pos.x), y: q2(player.pos.y), z: q2(player.pos.z), yaw: q2(player.yaw), pi: q2(player.pitch), f: (R.driving ? 1 : 0), cy: q2(CAR.yaw), w: S ? curId() : 'pistol', cid: CAR.id });
 }
 
 /* ---------- Écran multijoueur ---------- */
@@ -2825,8 +3068,8 @@ function renderMp() {
   } else {
     h = `<div class="row"><label>Ton pseudo</label><input id="mpName" maxlength="16" value="${(settings.name || '').replace(/"/g, '')}" placeholder="Pseudo" style="background:#111;border:1px solid #555;color:#fff;padding:8px;border-radius:4px;width:220px"></div>
       <button class="btn tf primary" id="mpHost">CRÉER UNE PARTIE</button>
-      <div style="display:flex;gap:8px;margin-top:8px"><input id="mpCode" maxlength="6" placeholder="CODE" style="flex:1;background:#111;border:1px solid #555;color:#fff;font-size:24px;padding:8px 12px;border-radius:5px;letter-spacing:6px;text-transform:uppercase"><button class="btn tf" id="mpJoin" style="width:auto;margin:0">REJOINDRE</button></div>
-      <p class="note">Coop jusqu'à 6 joueurs en pair-à-pair (WebRTC) : pas de serveur à payer, le jeu reste sur GitHub Pages. Le PC de l'hôte calcule les zombies. Certains réseaux (école, entreprise) bloquent les connexions directes.</p>`;
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="mpCode" maxlength="6" placeholder="CODE" style="flex:1;min-width:0;background:#111;border:1px solid #555;color:#fff;font-size:24px;padding:8px 12px;border-radius:5px;letter-spacing:6px;text-transform:uppercase"><button class="btn tf" id="mpJoin" style="width:auto;margin:0;flex-shrink:0">REJOINDRE</button></div>
+      <p class="note">Jusqu'à 6 joueurs en pair-à-pair (WebRTC) : pas de serveur à payer, le jeu reste sur GitHub Pages. Le PC de l'hôte calcule les zombies. Certains réseaux (école, entreprise) bloquent les connexions directes.</p>`;
   }
   C.innerHTML = h + err;
   const nm = $('mpName'); if (nm) nm.onchange = nm.oninput = () => { settings.name = nm.value.trim(); saveSettings(); };
@@ -2869,7 +3112,7 @@ function frame(now) {
     for (const z of R.zombies) z.update(dt);
     if (NET.mode !== 'client') { const zs = R.zombies; for (let i = 0; i < zs.length; i++) { const a = zs[i]; if (a.dying) continue; for (let j = i + 1; j < zs.length; j++) { const b = zs[j]; if (b.dying) continue; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d2 = dx * dx + dz * dz, rr = a.radius + b.radius; if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2), k = (rr - d) / d * .5; a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k; } } } }
     R.zombies = R.zombies.filter(z => !z.removed);
-    updateProjectiles(dt); updateLoot(dt); updateAmbient(dt); updateGore(dt); if (mp) updateAvatars(dt);
+    updateProjectiles(dt); updateLoot(dt); updateAmbient(dt); updateGore(dt); updateSpurts(dt); carEffects(dt); if (mp) updateAvatars(dt);
     if (state === 'playing') { if (R.driving) updateCarCamera(dt); else updateCamera(dt); updateHUD(); }
   } else if (state === 'menu' || state === 'loading') {
     R.time += dt; updateAmbient(dt);
@@ -2878,7 +3121,8 @@ function frame(now) {
   }
   // l'ombre de la lune suit la caméra
   moon.target.position.set(camera.position.x, 0, camera.position.z); moon.position.copy(moon.target.position).add(MOON_OFF);
-  PA.update(dt); PN.update(dt); updateTracers(dt);
+  applySky(state === 'menu' || state === 'loading' ? .3 : (R.night || 0));
+  PA.update(dt); PN.update(dt); updateTracers(dt); processSplats();
   if (!skyObj) skyObj = scene.getObjectByName('sky'); if (skyObj) skyObj.position.copy(camera.position);
   if (state === 'shop') { R.time += dt; renderPreview(dt); }
   if (state !== 'playing') Snd.mg(false);
@@ -2894,10 +3138,10 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 async function loadAssets() {
   const list = ['city', 'zombie', 'merchant', 'car', 'w_m4', 'w_mp5', 'w_deagle', 'w_homemade', 'w_sniper', 'w_gatling', 'w_rpg', 'w_scifi'];
   let n = 0; const msg = () => $('loadMsg').textContent = `Chargement des modèles 3D… ${n}/${list.length}`; msg();
-  let colliderData = null;
+  let colliderData = null; list.push('v_police', 'v_carbonizzare', 'v_dominator');
   await Promise.all([
     // cherche d'abord dans assets/, puis à côté de index.html (si les fichiers ont été envoyés sans dossier)
-    ...list.map(async k => { ASSETS[k] = null; for (const path of [`assets/${k}.glb`, `${k}.glb`]) { try { ASSETS[k] = await loader.loadAsync(path); break; } catch (e) { } } if (!ASSETS[k]) console.warn('[DEAD WAVE] modèle manquant :', k); n++; msg(); }),
+    ...list.map(async k => { ASSETS[k] = null; for (const path of [`assets/${k}.glb`, `${k}.glb`]) { try { ASSETS[k] = await loader.loadAsync(path); break; } catch (e) { } } if (!ASSETS[k]) console.warn('[ZOMBIE MOZAMBIC] modèle manquant :', k); n++; msg(); }),
     preloadSounds().catch(() => { }),
     (async () => { for (const path of ['assets/city_colliders.json', 'city_colliders.json']) { try { const r = await fetch(path); if (r.ok) { colliderData = await r.json(); return; } } catch (e) { } } })(),
   ]);

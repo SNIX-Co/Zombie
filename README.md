@@ -1,10 +1,10 @@
-# DEAD WAVE — FPS zombie en HTML
+# ZOMBIE MOZAMBIC™ — FPS zombie en HTML
 
-Survie contre des vagues de zombies dans une ville, en solo ou en coop jusqu'à 6 joueurs. Tout tourne dans le navigateur (three.js), sans installation.
+Survie contre des vagues de zombies dans une ville, en solo ou en multijoueur jusqu'à 6 joueurs. Objectif de chaque vague : tuer tous les zombies avant le lever du jour (6h00). Tout tourne dans le navigateur (three.js), sans installation.
 
 **Jouer :** https://snix-co.github.io/Zombie/
 
-## Multijoueur (coop)
+## Multijoueur
 
 1. Un joueur (l'hôte) clique sur **MULTIJOUEUR → Créer une partie**. Un code de 5 lettres s'affiche.
 2. Les autres cliquent sur **MULTIJOUEUR**, tapent le code, puis **Rejoindre**.
@@ -21,25 +21,35 @@ La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serv
 | Recharger | R |
 | Changer d'arme (pistolet ↔ principale) | E ou molette |
 | Sprint (barre d'endurance) | MAJ |
+| Glissade | sprinter puis ALT |
 | S'accroupir / Sauter | ALT / ESPACE |
 | Grenade / Bombe collante | G / T |
 | Téléphone détonateur (puis clic gauche) | Flèche du haut |
 | Trousse de soins | H |
 | Parler à Raven (boutique) / Voiture | F |
 | Lampe torche | L |
+| Gyrophares (police) | K |
+| Tourelle de la police : minigun / RPG | clic gauche / clic droit (en conduisant) |
 | Panneau admin | F2 |
 | Pause | ÉCHAP |
 
 ## Contenu
 
 - **Ville** : toute la ville est accessible, et les zombies apparaissent autour de toi où que tu sois.
+- **Nuit** : chaque vague dure une nuit, de 22h à 6h. Si le jour se lève avant que tous les zombies soient morts, la partie est perdue.
 - **Zombies** : rôdeurs, coureurs, colosses, et un boss toutes les 5 vagues. Certains sortent de terre.
   - **Démembrement** : selon l'endroit touché, un bras, une jambe ou la tête peut sauter.
   - Un zombie qui perd une jambe, ou presque toute sa vie, se met à **ramper**.
   - En fin de vague, un cri retentit et les derniers zombies deviennent **enragés**.
 - **Raven la marchande** : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
 - **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma.
-- **Voiture** : la Lotus jaune coûte 20 000 $. Elle écrase les zombies, mais ralentit à chaque choc.
+- **Véhicules** (onglet VÉHICULES chez Raven, avec leurs stats) :
+  - Lotus Elise : 60 000 $
+  - Vapid Dominator GTX : 95 000 $
+  - Grotti Carbonizzare : 130 000 $
+  - Police Interceptor blindée : 200 000 $ (tourelle minigun + 2 RPG, gyrophares)
+  
+  Les véhicules s'abîment : fumée du moteur, carrosserie cabossée, puis explosion. Ils sont réparés gratuitement entre les vagues.
 - **Sauvegarde** automatique dans le navigateur, avec export et import d'un fichier `.json`.
 - **Panneau admin** : appuie sur F2 et entre le code 7800 (le code est visible dans le fichier, c'est un jeu, pas une vraie sécurité).
 
