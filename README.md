@@ -29,6 +29,7 @@ La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serv
 | Parler à Raven (boutique) / Voiture | F |
 | Lampe torche | L |
 | Gyrophares (police) | K |
+| Remettre le véhicule à sa place (près de Raven) | N |
 | Tourelle de la police : minigun / RPG | clic gauche / clic droit (en conduisant) |
 | Panneau admin | F2 |
 | Pause | ÉCHAP |

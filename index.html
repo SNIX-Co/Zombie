@@ -448,13 +448,13 @@ const ACTIONS = [
   ['jump', 'Sauter'], ['sprint', 'Sprinter'], ['crouch', "S'accroupir"],
   ['fire', 'Tirer'], ['aim', 'Viser'], ['reload', 'Recharger'], ['swap', "Changer d'arme (pistolet / principale)"],
   ['grenade', 'Lancer une grenade'], ['sticky', 'Lancer une bombe collante'], ['phone', 'Sortir le téléphone (détonateur)'], ['medkit', 'Trousse de soins'],
-  ['interact', 'Parler à Raven / monter en voiture'], ['flashlight', 'Lampe torche'], ['siren', 'Gyrophares (voiture de police)'],
+  ['interact', 'Parler à Raven / monter en voiture'], ['flashlight', 'Lampe torche'], ['siren', 'Gyrophares (voiture de police)'], ['carReset', 'Remettre le véhicule à sa place'],
 ];
 const DEFAULT_KEYS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', crouch: 'AltLeft',
-  fire: 'Mouse0', aim: 'Mouse2', reload: 'KeyR', swap: 'KeyE', grenade: 'KeyG', sticky: 'KeyT', phone: 'ArrowUp', medkit: 'KeyH', interact: 'KeyF', flashlight: 'KeyL', siren: 'KeyK',
+  fire: 'Mouse0', aim: 'Mouse2', reload: 'KeyR', swap: 'KeyE', grenade: 'KeyG', sticky: 'KeyT', phone: 'ArrowUp', medkit: 'KeyH', interact: 'KeyF', flashlight: 'KeyL', siren: 'KeyK', carReset: 'KeyN',
 };
-const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, music: 0.5, brightness: 1.1, crouchToggle: false, adsToggle: false, keys: { ...DEFAULT_KEYS } };
+const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, music: 0.5, brightness: 1.1, camShake: false, crouchToggle: false, adsToggle: false, keys: { ...DEFAULT_KEYS } };
 
 /* =====================================================================
    PARAMÈTRES & SAUVEGARDE (localStorage)
@@ -1893,7 +1893,7 @@ function onPress(code) {
   if (state !== 'playing') return;
   for (const [act, k] of Object.entries(settings.keys)) if (k === code) handleAction(act);
 }
-const CAR_OK = new Set(['interact', 'jump', 'flashlight', 'phone', 'siren']);
+const CAR_OK = new Set(['interact', 'jump', 'flashlight', 'phone', 'siren', 'carReset']);
 function startSlide() {
   const p = player, sp = Math.hypot(p.vel.x, p.vel.z); if (sp < 4) return false;
   const k = Math.max(sp * 1.3, 10) / sp; p.vel.x *= k; p.vel.z *= k; p.slideT = .9; p.stamina = Math.max(0, p.stamina - 12); p.staDelay = .8;
@@ -1915,6 +1915,7 @@ function handleAction(act) {
     case 'medkit': useMedkit(); break;
     case 'interact': if (!R.driving && nearMerchant()) openShop(true); else toggleCar(); break;
     case 'siren': toggleSiren(); break;
+    case 'carReset': resetCarToSpot(); break;
     case 'flashlight': R.torch = !R.torch; flashlight.intensity = R.torch ? 90 : 0; Snd.beep(R.torch ? 1800 : 900); break;
   }
 }
@@ -2129,7 +2130,7 @@ function updateCamera(dt) {
   R.kickPitch = lerp(R.kickPitch, 0, Math.min(1, dt * 10)); R.shake = Math.max(0, R.shake - dt * 2.2);
   const hs = Math.hypot(p.vel.x, p.vel.z), bobAmt = p.onGround ? Math.min(1, hs / 6) : 0;
   const bobY = Math.sin(p.bobPhase * 2) * .045 * bobAmt * (1 - W.ads * .8), bobX = Math.cos(p.bobPhase) * .03 * bobAmt * (1 - W.ads * .8);
-  const sh = R.shake * R.shake;
+  const sh = settings.camShake ? R.shake * R.shake * .5 : 0;
   camera.position.set(p.pos.x + bobX * Math.cos(p.yaw) + rand(-1, 1) * sh * .08, p.pos.y + eyeH() + bobY + rand(-1, 1) * sh * .08, p.pos.z - bobX * Math.sin(p.yaw));
   R.slideTilt = lerp(R.slideTilt || 0, p.slideT > 0 ? .08 : 0, Math.min(1, dt * 10));
   camera.rotation.set(p.pitch + R.kickPitch + rand(-1, 1) * sh * .02, p.yaw, rand(-1, 1) * sh * .02 + R.slideTilt);
@@ -2266,6 +2267,7 @@ function openHelp(from) {
   <div class="row"><label>Parler à Raven / Voiture (monter, descendre)</label><div>${K('interact')}</div></div>
   <div class="row"><label>Glissade : sprinter puis s'accroupir</label><div>${K('sprint')} + ${K('crouch')}</div></div>
   <div class="row"><label>Gyrophares (voiture de police)</label><div>${K('siren')}</div></div>
+  <div class="row"><label>Remettre le véhicule à sa place (près de Raven)</label><div>${K('carReset')}</div></div>
   <div class="row"><label>Lampe torche</label><div>${K('flashlight')}</div></div>
   <div class="row"><label>Panneau admin (code requis)</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">F2</span></div></div>
   <div class="row"><label>Pause</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">ÉCHAP</span></div></div>
@@ -2292,6 +2294,7 @@ function renderSettings() {
   } else if (setTab === 'graphics') {
     h += `<div class="row"><label>Qualité graphique</label><select id="sQ"><option value="low">Basse (PC modestes)</option><option value="medium">Moyenne</option><option value="high">Élevée</option></select></div>
     <div class="row"><label>Luminosité : <b id="briV">${Math.round(settings.brightness * 100)}</b>%</label><input type="range" min="0.6" max="2.2" step="0.05" value="${settings.brightness}" id="sBri"></div>
+    <div class="row"><label>Secousses de caméra (explosions, coups, chocs)</label><input type="checkbox" id="sShake" ${settings.camShake ? 'checked' : ''}></div>
     <div class="row"><label>Afficher les FPS (en haut à gauche)</label><input type="checkbox" id="sFps" ${settings.showFps ? 'checked' : ''}></div>
     <p class="note">Basse : résolution réduite et pas d'ombres. Élevée : ombres détaillées et pleine résolution.</p>`;
   } else if (setTab === 'audio') {
@@ -2316,6 +2319,7 @@ function renderSettings() {
   if ($('sQ')) { $('sQ').value = settings.quality; $('sQ').onchange = e => { settings.quality = e.target.value; saveSettings(); applyQuality(); }; }
   on('sMus', 'input', e => { settings.music = +e.target.value; $('musV').textContent = Math.round(settings.music * 100); saveSettings(); });
   on('sBri', 'input', e => { settings.brightness = +e.target.value; $('briV').textContent = Math.round(settings.brightness * 100); renderer.toneMappingExposure = settings.brightness; saveSettings(); });
+  on('sShake', 'change', e => { settings.camShake = e.target.checked; saveSettings(); });
   on('sFps', 'change', e => { settings.showFps = e.target.checked; $('fps').style.display = settings.showFps ? '' : 'none'; saveSettings(); });
   on('sVol', 'input', e => { settings.volume = +e.target.value; $('volV').textContent = Math.round(settings.volume * 100); Snd.setVolume(settings.volume); saveSettings(); });
   on('exportSave', 'click', () => { const blob = new Blob([JSON.stringify(loadJSON(SAVE_KEY), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'zombie-mozambic-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
@@ -2386,7 +2390,7 @@ function renderShop() {
       ${bar('Vitesse max', V.max / 44, Math.round(V.max * 3.6) + ' km/h')}${bar('Accélération', V.acc / 18, (27.8 / V.acc).toFixed(1) + ' s 0-100')}${bar('Maniabilité', V.steer / .6, Math.round(V.steer / .6 * 100) + ' %')}${bar('Blindage', 1 - V.armor, Math.round((1 - V.armor) * 100) + ' %')}${bar('Résistance', V.hp / 1600, V.hp + ' PV')}
       ${V.turret ? '<div class="stat"><span>Armement</span><b style="color:#ffb400">Minigun + 2 RPG (tourelle)</b></div>' : ''}
       <div class="pvacts">${own ? (sel ? '<button class="sbtn" disabled>Sélectionnée</button>' : `<button class="sbtn green" data-vsel="${id}">Choisir ce véhicule</button>`) : `<button class="sbtn green" data-vbuy="${id}" ${S.money < V.price ? 'disabled' : ''}>Acheter ${cash(V.price)}</button>`}
-      ${!own && S.money < V.price ? `<span style="font-size:12px;color:#ff8a7a;align-self:center">Il te manque ${cash(V.price - S.money)}</span>` : ''}</div></div><div>
+      ${!own && S.money < V.price ? `<span style="font-size:12px;color:#ff8a7a;align-self:center">Il te manque ${cash(V.price - S.money)}</span>` : ''}${anyCar() ? '<button class="sbtn" id="carHome">📍 Remettre à sa place</button>' : ''}</div></div><div>
       <div class="section-t tf" style="margin-top:0">GARAGE</div>`;
     for (const [k, v] of Object.entries(VEH)) { const o = ownsCar(k); h += `<div class="witem ${k === id ? 'sel' : ''}" data-vpv="${k}"><div><b>${v.name}</b><small>${Math.round(v.max * 3.6)} km/h · ${v.hp} PV${v.turret ? ' · tourelle' : ''}</small></div><div class="pr ${o ? 'own' : ''}">${o ? (S.car === k ? '✔ SÉLECTIONNÉE' : 'POSSÉDÉE') : cash(v.price)}</div></div>`; }
     h += `<p class="note">Le véhicule choisi est garé près de Raven à chaque vague et réparé gratuitement entre les vagues. Monte avec ${keyLabel(settings.keys.interact)}. Les chocs et les zombies l'abîment : fumée, carrosserie cabossée, puis explosion.</p></div></div>`;
@@ -2428,6 +2432,7 @@ function renderShop() {
   C.querySelectorAll('[data-vpv]').forEach(b => b.onclick = () => { R.vSel = b.dataset.vpv; Snd.beep(1200); renderShop(); });
   const useCar = id => { S.car = id; if (!R.driving) { setCarModel(id); if (!R.midWave) parkCar(); else syncCar(); } };
   C.querySelectorAll('[data-vbuy]').forEach(b => b.onclick = () => { const id = b.dataset.vbuy; buy(VEH[id].price, () => { S.cars[id] = true; useCar(id); toastShop('Les clés sont sur le contact. Fais-en bon usage !'); }); });
+  { const ch = $('carHome'); if (ch) ch.onclick = () => { resetCarToSpot(); renderShop(); }; }
   C.querySelectorAll('[data-vsel]').forEach(b => b.onclick = () => { useCar(b.dataset.vsel); writeSave(); renderShop(); });
   C.querySelectorAll('[data-buyw]').forEach(b => b.onclick = () => { const id = b.dataset.buyw, d = WEAPONS[id]; buy(d.price, () => { S.owned.push(id); S.ammo[id] = { mag: magSize(id), reserve: isFinite(d.reserve) ? d.reserve : 0 }; S[d.slot] = id; toastShop(`${d.name} : excellent choix.`); }); });
   C.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const d = WEAPONS[b.dataset.eq]; S[d.slot] = b.dataset.eq; writeSave(); renderShop(); });
@@ -2684,12 +2689,22 @@ function updateTurret(dt) {
 function updateCarCamera(dt) {
   const back = 6.4 + CAR.len * .15, h = 2.6, yaw = CAR.yaw + (R.carLook || 0);
   const tx = CAR.pos.x - Math.sin(yaw) * back, tz = CAR.pos.z - Math.cos(yaw) * back;
-  if (!R.carCam) R.carCam = new V3(tx, h, tz);
-  R.carCam.lerp(tmpV.set(tx, h, tz), Math.min(1, dt * 5));
-  const p = R.carCam.clone(); circlePushOut(p, .4, 30);
-  camera.position.copy(p); camera.lookAt(CAR.pos.x + Math.sin(yaw) * 2, 1.1 + (R.carPitch || 0) * 9, CAR.pos.z + Math.cos(yaw) * 2);
-  const sh = R.shake * R.shake; camera.rotation.z += rand(-1, 1) * sh * .02;
+  // la cible est écartée des murs AVANT le lissage : la caméra glisse au lieu de sauter quand on percute
+  const want = tmpV.set(tx, h, tz); circlePushOut(want, .5, 30);
+  if (!R.carCam) R.carCam = want.clone();
+  R.carCam.lerp(want, Math.min(1, dt * 4));
+  camera.position.copy(R.carCam); camera.lookAt(CAR.pos.x + Math.sin(yaw) * 2, 1.1 + (R.carPitch || 0) * 9, CAR.pos.z + Math.cos(yaw) * 2);
+  if (settings.camShake) camera.rotation.z += rand(-1, 1) * R.shake * R.shake * .02;
   if (Math.abs(camera.fov - settings.fov) > .05) { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
+}
+
+// Remettre le véhicule à sa place (près de Raven), par exemple s'il est coincé
+function resetCarToSpot() {
+  if (!CAR.group) return;
+  if (R.driving) toggleCar();
+  CAR.speed = 0; CAR.steer = 0; R.carCam = null; parkCar();
+  if (player.pos.distanceTo(CAR.pos) < CAR.len / 2 + .8) { player.pos.set(CAR.pos.x - Math.sin(CAR.yaw) * (CAR.len / 2 + 1.5), 0, CAR.pos.z - Math.cos(CAR.yaw) * (CAR.len / 2 + 1.5)); }
+  toast('📍 Véhicule remis à sa place, près de Raven', '#7dff8a'); Snd.beep(1300);
 }
 
 /* =====================================================================
