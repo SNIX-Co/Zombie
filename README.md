@@ -50,8 +50,9 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
   - **Démembrement** : selon l'endroit touché, un bras, une jambe ou la tête peut sauter.
   - Un zombie qui perd une jambe, ou presque toute sa vie, se met à **ramper**.
   - En fin de vague, un cri retentit et les derniers zombies deviennent **enragés**.
-- **Ali le géant** : au début de la vague 5, Ali (géant) sort de terre et pose une question. Aussitôt, des avions traversent le ciel et s'écrasent : 2 lanceurs NASAMS tirent chacun 4 missiles (traînées de comète), et on peut aussi abattre les avions en tirant dessus. Le panneau admin permet de déclencher Ali à tout moment pendant une vague et de changer sa question.
-- **Pratish le marchand** : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
+- **Ali le géant** : au début de la vague 5, Ali (géant) sort de terre et pose une question. Aussitôt, des avions traversent le ciel et s'écrasent : 2 lanceurs NASAMS tirent chacun 4 missiles (traînées de comète), et on peut aussi abattre les avions en tirant dessus. Tout se passe au milieu de la ville, chez Pratish. Dans le panneau admin, « Faire venir Ali » le déclenche (tout de suite pendant une vague, sinon dès que la vague commence) et on peut changer sa question.
+- **Panneau admin** : en plus des commandes habituelles, « Tuer 99 % » élimine tous les zombies sauf un.
+- **Pratish le marchand** (« le marchand de crêpes au mazout ») : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
 - **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma.
 - **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
   - Lotus Elise : 60 000 $
