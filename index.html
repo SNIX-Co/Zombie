@@ -92,6 +92,7 @@ body.freemouse #game canvas{cursor:none}
 #mpList{position:absolute;top:22px;left:8px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.45);padding:5px 9px;border-radius:4px;display:none;text-shadow:0 0 3px #000}
 #deadMsg{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:64px;color:#ff3b30;text-shadow:0 4px 16px #000;display:none}
 #deadMsg small{display:block;font-size:20px;color:#ddd;letter-spacing:2px}
+*{touch-action:manipulation}
 html,body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .overlay{overflow:auto;-webkit-overflow-scrolling:touch}
 .overlay>*{margin:auto;flex-shrink:0;zoom:var(--uz,1)}
@@ -117,6 +118,7 @@ body.tplay #touchUI{display:block}
 .tb[data-act=jump].foot{right:22vmin;bottom:34vmin}
 .tb[data-act=crouch]{right:8vmin;bottom:35vmin}
 .tb[data-act=swap]{right:36vmin;bottom:33vmin;width:10.5vmin;height:10.5vmin;font-size:2.2vmin}
+.tb.shopb{border-color:#ffb400!important;color:#ffcf5a}
 .tb.act{right:41vmin;bottom:8vmin;width:12vmin;height:12vmin;font-size:2.6vmin;display:none;border-color:#7dff8a}
 body.tnear .tb.act{display:flex}
 .tb.rpg{right:28vmin;bottom:5vmin}
@@ -125,7 +127,7 @@ body.tturret .tb.brake{right:8vmin;bottom:34vmin;width:13vmin;height:13vmin;font
 .tb.siren{right:41vmin;bottom:24vmin;width:10.5vmin;height:10.5vmin;font-size:2.4vmin}
 .tb.reset{right:22vmin;bottom:36vmin;width:10.5vmin;height:10.5vmin;font-size:2.1vmin}
 body.tturret .tb.reset{right:23vmin;bottom:40vmin}
-#tTools{position:absolute;right:1.5vmin;top:1.5vmin;display:flex;gap:1.6vmin;pointer-events:none}
+#tTools{position:absolute;right:1.5vmin;top:19vmin;display:grid;grid-template-columns:auto auto;gap:1.6vmin;pointer-events:none}
 #tTools .tb,#tSys .tb{position:relative;width:auto;height:7.5vmin;padding:0 2.2vmin;border-radius:4vmin;font-size:2.3vmin}
 #tSys{position:absolute;left:1.5vmin;top:6vmin;display:flex;gap:2vmin;pointer-events:none}
 #tSys .tb{height:7vmin}
@@ -1943,9 +1945,9 @@ const TDIR = { forward: () => TOUCH.mz < -.35, back: () => TOUCH.mz > .35, left:
 const isDown = act => down.has(settings.keys[act]) || (TOUCH.on && (TOUCH.held.has(act) || (TDIR[act] ? TDIR[act]() : false)));
 let layoutMap = null;
 if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { layoutMap = m; refreshKeyTexts(); }).catch(() => { });
-const TOUCH_ICON = { interact: 'PARLER', reload: 'RECHARGER', swap: "CHANGER D'ARME", grenade: 'GRENADE', sticky: 'COLLANTE', phone: 'TÉLÉPHONE', medkit: 'SOIN', flashlight: 'LAMPE', siren: 'GYRO', carReset: 'REPLACER', jump: 'SAUTER', crouch: 'ACCROUPIR', fire: 'TIRER', aim: 'VISER', sprint: 'SPRINT' };
+const TOUCH_ICON = { interact: 'MONTER', shop: 'PRATISH', reload: 'RECHARGER', swap: "CHANGER D'ARME", grenade: 'GRENADE', sticky: 'COLLANTE', phone: 'TÉLÉPHONE', medkit: 'SOIN', flashlight: 'LAMPE', siren: 'GYRO', carReset: 'REPLACER', jump: 'SAUTER', crouch: 'ACCROUPIR', fire: 'TIRER', aim: 'VISER', sprint: 'SPRINT' };
 function keyLabel(code) {
-  if (TOUCH.on && state === 'playing') { const act = Object.keys(settings.keys).find(a => settings.keys[a] === code); if (act === 'interact') { const e = document.querySelector('#touchUI .tb.act span'); if (e) return e.textContent; } if (act && TOUCH_ICON[act]) return TOUCH_ICON[act]; }
+  if (TOUCH.on && state === 'playing') { const act = Object.keys(settings.keys).find(a => settings.keys[a] === code); if (act === 'interact') { let c = false; try { c = R.driving || (nearCar() && !nearMerchant()); } catch (x) { } return c ? (R.driving ? 'SORTIR' : 'MONTER') : 'PRATISH'; } if (act && TOUCH_ICON[act]) return TOUCH_ICON[act]; }
   const sp = { Space: 'ESPACE', ShiftLeft: 'MAJ', AltLeft: 'ALT', ControlLeft: 'CTRL', MetaLeft: 'META', Tab: 'TAB', CapsLock: 'VERR. MAJ', Enter: 'ENTRÉE', Backspace: 'RETOUR', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse0: 'CLIC GAUCHE', Mouse1: 'CLIC MOLETTE', Mouse2: 'CLIC DROIT', Mouse3: 'SOURIS 4', Mouse4: 'SOURIS 5', Escape: 'ÉCHAP' };
   if (!code) return '—'; if (sp[code]) return sp[code];
   if (layoutMap && layoutMap.get(code)) return layoutMap.get(code).toUpperCase();
@@ -1977,7 +1979,8 @@ function handleAction(act) {
     case 'sticky': if (R.phoneOpen) togglePhone(false); throwProjectile('sticky'); break;
     case 'phone': togglePhone(); break;
     case 'medkit': useMedkit(); break;
-    case 'interact': if (!R.driving && nearMerchant()) openShop(true); else toggleCar(); break;
+    case 'interact': if (R.driving) toggleCar(); else if (nearMerchant() || !nearCar()) { if (!player.dead) openShop(true); } else toggleCar(); break;
+    case 'shop': if (!R.driving && !player.dead) openShop(true); break;
     case 'siren': toggleSiren(); break;
     case 'carReset': resetCarToSpot(); break;
     case 'flashlight': R.torch = !R.torch; flashlight.intensity = R.torch ? 90 : 0; Snd.beep(R.torch ? 1800 : 900); break;
@@ -2064,8 +2067,8 @@ function goFullscreen() {
   const B = (act, label, cls = '') => `<div class="tb ${cls}" data-act="${act}"><span>${label}</span></div>`;
   ui.innerHTML = `<div id="tLook"></div><div id="tStickZone"><div id="tStick"><i></i></div></div>
   ${B('fire', 'TIRER', 'big fire')}${B('aim', 'VISER', 'foot')}${B('aim', 'ROQUETTES', 'drive-t rpg')}${B('reload', 'RECHARGER', 'foot')}${B('jump', 'SAUTER', 'foot')}${B('crouch', 'ACCROUPIR', 'foot')}${B('swap', 'CHANGER<br>D\'ARME', 'foot')}
-  ${B('jump', 'FREIN', 'drive brake')}${B('interact', 'PARLER', 'act')}${B('siren', 'GYRO', 'drive siren')}${B('carReset', 'REPLACER', 'drive reset')}
-  <div id="tTools">${B('grenade', 'GRENADE', 'foot sm')}${B('sticky', 'COLLANTE', 'foot sm')}${B('phone', 'TÉLÉPHONE', 'sm')}${B('medkit', 'SOIN', 'foot sm')}${B('flashlight', 'LAMPE', 'sm')}</div>
+  ${B('jump', 'FREIN', 'drive brake')}${B('interact', 'MONTER', 'act')}${B('siren', 'GYRO', 'drive siren')}${B('carReset', 'REPLACER', 'drive reset')}
+  <div id="tTools">${B('shop', 'PRATISH', 'foot sm shopb')}${B('grenade', 'GRENADE', 'foot sm')}${B('sticky', 'COLLANTE', 'foot sm')}${B('phone', 'TÉLÉPHONE', 'sm')}${B('medkit', 'SOIN', 'foot sm')}${B('flashlight', 'LAMPE', 'sm')}</div>
   <div id="tSys">${B('pause', 'PAUSE', 'sm')}${B('fullscreen', 'PLEIN ÉCRAN', 'sm')}</div>`;
   document.body.appendChild(ui);
   const rot = document.createElement('div'); rot.id = 'rotateMsg'; rot.className = 'tf'; rot.innerHTML = 'Tourne ton téléphone<br>en mode paysage'; document.body.appendChild(rot);
@@ -2129,6 +2132,11 @@ function goFullscreen() {
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
+  // pas de zoom au double appui / pincement (iPhone ignore user-scalable=no)
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => { const t = performance.now(), tg = e.target; if (t - lastEnd < 350 && !(tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName))) { e.preventDefault(); if (tg && tg.click && tg.closest && tg.closest('button,.btn,.tab,.witem,.sbtn,label')) tg.click(); } lastEnd = t; }, { passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !(e.target.closest && e.target.closest('#touchUI'))) e.preventDefault(); }, { passive: false });
   // plein écran automatique au premier appui (Android ; l'iPhone ne le permet pas)
   addEventListener('pointerup', () => { if (TOUCH.on && !TOUCH.fsTried && settings.touchFull !== false) { TOUCH.fsTried = true; goFullscreen(); } }, true);
 
@@ -2142,9 +2150,9 @@ function goFullscreen() {
     wasPlay = true;
     bc.toggle('tdrive', !!R.driving); bc.toggle('tturret', !!(R.driving && CAR.def && CAR.def.turret)); bc.toggle('tsiren', !!(R.driving && CAR.def && CAR.def.siren));
     bc.toggle('tphone', !!R.phoneOpen); bc.toggle('tads', TOUCH.held.has('aim') && !R.driving); bc.toggle('tcrouch', TOUCH.held.has('crouch'));
-    let near = false; try { near = !R.driving && (nearMerchant() || nearCar()); } catch (e) { }
+    let near = false; try { near = nearCar(); } catch (e) { }
     bc.toggle('tnear', near || !!R.driving);
-    const ia = ui.querySelector('.tb.act span'); if (ia) ia.textContent = R.driving ? 'SORTIR' : (() => { try { return nearMerchant() ? 'PARLER' : 'MONTER'; } catch (e) { return 'PARLER'; } })();
+    const ia = ui.querySelector('.tb.act span'); if (ia) ia.textContent = R.driving ? 'SORTIR' : 'MONTER';
   }, 120);
 })();
 /* =====================================================================
@@ -2170,7 +2178,8 @@ function startWave() {
   state = 'playing'; lockPointer(); $('deadMsg').style.display = 'none'; R.isReady = false;
   if (NET.mode === 'host') { for (const pl of NET.players.values()) pl.alive = true; NET.ready.clear(); broadcast({ t: 'start', wave: w, barrels: barrelList() }); }
   banner(`VAGUE ${w}`, w % 5 === 0 ? '☠ VAGUE DE BOSS ☠' : 'Prépare-toi…'); Snd.waveStart();
-  if (w === 1 && S.stats.kills === 0) setTimeout(() => { toast(`Déplacement : ${['forward', 'left', 'back', 'right'].map(a => keyLabel(settings.keys[a])).join(' ')} · Sprint ${keyLabel(settings.keys.sprint)} · Sauter ${keyLabel(settings.keys.jump)}`, '#ddd'); toast(`Recharger ${keyLabel(settings.keys.reload)} · Grenade ${keyLabel(settings.keys.grenade)} · Bombe collante ${keyLabel(settings.keys.sticky)} · Téléphone ${keyLabel(settings.keys.phone)}`, '#ddd'); }, 1500);
+  if (w === 1 && S.stats.kills === 0 && TOUCH.on) setTimeout(() => toast('Joystick à gauche pour marcher, glisse à droite pour regarder · PRATISH ouvre sa boutique', '#ddd'), 1500);
+  else if (w === 1 && S.stats.kills === 0) setTimeout(() => { toast(`Déplacement : ${['forward', 'left', 'back', 'right'].map(a => keyLabel(settings.keys[a])).join(' ')} · Sprint ${keyLabel(settings.keys.sprint)} · Sauter ${keyLabel(settings.keys.jump)}`, '#ddd'); toast(`Recharger ${keyLabel(settings.keys.reload)} · Grenade ${keyLabel(settings.keys.grenade)} · Bombe collante ${keyLabel(settings.keys.sticky)} · Téléphone ${keyLabel(settings.keys.phone)}`, '#ddd'); }, 1500);
 }
 function updateWave(dt) {
   if (R.waveState === 'pre') { R.preT -= dt; if (R.preT <= 0) R.waveState = 'active'; return; }
@@ -2426,7 +2435,7 @@ $('btnRetry').onclick = () => { if (NET.mode === 'client') { R.isReady = false; 
 $('btnGoMenu').onclick = quitToMenu;
 function openHelp(from) {
   helpReturn = from; const K = a => `<span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">${keyLabel(settings.keys[a])}</span>`;
-  $('helpContent').innerHTML = (TOUCH.on ? `<div style="background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.4);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.6"><b style="color:#ffb400">SUR TÉLÉPHONE</b><br>Pouce gauche : joystick pour marcher (pousse à fond vers le haut = sprint) · glisse le doigt à droite pour regarder<br>TIRER (glisse dessus pour viser en tirant) · VISER · RECHARGER · CHANGER D'ARME · SAUTER · ACCROUPIR (en sprintant = glissade)<br>GRENADE · COLLANTE · TÉLÉPHONE (puis TIRER = BOOM) · SOIN · LAMPE · PARLER (Pratish) / MONTER (voiture)<br>En voiture : joystick pour conduire · FREIN · SORTIR · GYRO · REPLACER · police : TIRER = minigun, ROQUETTES<br>PAUSE · PLEIN ÉCRAN</div>` : '') + `
+  $('helpContent').innerHTML = (TOUCH.on ? `<div style="background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.4);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.6"><b style="color:#ffb400">SUR TÉLÉPHONE</b><br>Pouce gauche : joystick pour marcher (pousse à fond vers le haut = sprint) · glisse le doigt à droite pour regarder<br>TIRER (glisse dessus pour viser en tirant) · VISER · RECHARGER · CHANGER D'ARME · SAUTER · ACCROUPIR (en sprintant = glissade)<br>GRENADE · COLLANTE · TÉLÉPHONE (puis TIRER = BOOM) · SOIN · LAMPE · PRATISH (ouvre sa boutique, où que tu sois) · MONTER (près d'une voiture)<br>En voiture : joystick pour conduire · FREIN · SORTIR · GYRO · REPLACER · police : TIRER = minigun, ROQUETTES<br>PAUSE · PLEIN ÉCRAN</div>` : '') + `
   <div class="row"><label>Se déplacer</label><div>${K('forward')} ${K('left')} ${K('back')} ${K('right')}</div></div>
   <div class="row"><label>Tirer / Viser</label><div>${K('fire')} ${K('aim')}</div></div>
   <div class="row"><label>Recharger</label><div>${K('reload')}</div></div>

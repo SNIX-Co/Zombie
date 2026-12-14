@@ -16,7 +16,7 @@ La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serv
 Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. Les commandes tactiles s'activent toutes seules (réglable dans Paramètres → Graphismes → Commandes tactiles).
 - **Pouce gauche** : joystick pour marcher (pousse à fond vers le haut = sprint) ; en voiture, il sert à conduire
 - **Glisser à droite** : regarder autour
-- **Boutons** : TIRER (on peut glisser dessus pour viser en tirant), VISER, RECHARGER, CHANGER D'ARME, SAUTER, ACCROUPIR (en sprintant = glissade), GRENADE, COLLANTE, TÉLÉPHONE, SOIN, LAMPE, PARLER / MONTER, PAUSE, PLEIN ÉCRAN
+- **Boutons** : TIRER (on peut glisser dessus pour viser en tirant), VISER, RECHARGER, CHANGER D'ARME, SAUTER, ACCROUPIR (en sprintant = glissade), PRATISH (ouvre sa boutique où que tu sois), GRENADE, COLLANTE, TÉLÉPHONE, SOIN, LAMPE, MONTER (près d'une voiture), PAUSE, PLEIN ÉCRAN
 - **En voiture** : FREIN, SORTIR, GYRO, REPLACER ; voiture de police : TIRER = minigun, ROQUETTES
 - Sur téléphone, la qualité graphique démarre en « moyenne » pour rester fluide.
 
