@@ -346,8 +346,8 @@ body.tplay #speedo{bottom:auto;top:110px}
 <div id="shop" class="overlay hidden">
   <div class="panel">
     <div class="shop-head">
-      <div class="merchant"><div class="face">👩</div><div>
-        <div class="tf" style="font-size:30px;color:#ffb400">RAVEN LA MARCHANDE</div>
+      <div class="merchant"><div class="face">👨🏿</div><div>
+        <div class="tf" style="font-size:30px;color:#ffb400">PRATISH LE MARCHAND</div>
         <div class="quote" id="shopQuote"></div></div></div>
       <div class="shop-money tf" id="shopMoney">$0</div>
     </div>
@@ -507,7 +507,7 @@ const ACTIONS = [
   ['jump', 'Sauter'], ['sprint', 'Sprinter'], ['crouch', "S'accroupir"],
   ['fire', 'Tirer'], ['aim', 'Viser'], ['reload', 'Recharger'], ['swap', "Changer d'arme (pistolet / principale)"],
   ['grenade', 'Lancer une grenade'], ['sticky', 'Lancer une bombe collante'], ['phone', 'Sortir le téléphone (détonateur)'], ['medkit', 'Trousse de soins'],
-  ['interact', 'Parler à Raven / monter en voiture'], ['flashlight', 'Lampe torche'], ['siren', 'Gyrophares (voiture de police)'], ['carReset', 'Remettre le véhicule à sa place'],
+  ['interact', 'Parler à Pratish / monter en voiture'], ['flashlight', 'Lampe torche'], ['siren', 'Gyrophares (voiture de police)'], ['carReset', 'Remettre le véhicule à sa place'],
 ];
 const DEFAULT_KEYS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', crouch: 'AltLeft',
@@ -1486,7 +1486,7 @@ function buildMerchant() {
   g.position.copy(WORLD.merchant); g.rotation.y = WORLD.merchantYaw; scene.add(g); R.merchant = g;
   // caisse / étal à côté d'elle
   addBox(WORLD.merchant.x + Math.sin(WORLD.merchantYaw) * 1.1, 0, WORLD.merchant.z + Math.cos(WORLD.merchantYaw) * 1.1, 1.6, .9, .8, MAT.crate);
-  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(20,12,8,.85)'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffb400'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#ffb400'; c.font = 'bold 40px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('RAVEN · MARCHANDE', w / 2, 60); c.fillStyle = '#ddd'; c.font = '28px sans-serif'; c.fillText('armes · explosifs · rachat', w / 2, 106); }), depthWrite: false }));
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(20,12,8,.85)'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffb400'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#ffb400'; c.font = 'bold 40px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('PRATISH · MARCHAND', w / 2, 60); c.fillStyle = '#ddd'; c.font = '28px sans-serif'; c.fillText('armes · explosifs · rachat', w / 2, 106); }), depthWrite: false }));
   sign.scale.set(2.6, .65, 1); sign.position.set(WORLD.merchant.x, 2.35, WORLD.merchant.z); scene.add(sign);
   const lamp = new THREE.PointLight(0xffc080, 18, 9, 1.6); lamp.position.set(WORLD.merchant.x, 3, WORLD.merchant.z); scene.add(lamp);
 }
@@ -1631,7 +1631,7 @@ const projMat = { grenade: new THREE.MeshStandardMaterial({ color: 0x3d4a2a, rou
 function throwProjectile(kind) {
   const key = kind === 'grenade' ? 'grenades' : 'sticky';
   if (W.throwT > 0 || W.switchT > 0) return;
-  if (S[key] <= 0) { toast(kind === 'grenade' ? 'Plus de grenades — achète-en chez Raven' : 'Plus de bombes collantes — achète-en chez Raven', '#ff6a4a'); Snd.deny(); return; }
+  if (S[key] <= 0) { toast(kind === 'grenade' ? 'Plus de grenades — achète-en chez Pratish' : 'Plus de bombes collantes — achète-en chez Pratish', '#ff6a4a'); Snd.deny(); return; }
   S[key]--; W.throwT = .35; if (W.reloadT > 0) { W.reloadT = 0; }
   const fwd = camera.getWorldDirection(new V3()), right = new V3().crossVectors(fwd, camera.up).normalize();
   const pos = camera.position.clone().addScaledVector(fwd, .5).addScaledVector(right, .2).add(new V3(0, -.15, 0));
@@ -1969,7 +1969,7 @@ function handleAction(act) {
   switch (act) {
     case 'fire': tryFire(); break;
     case 'reload': startReload(); break;
-    case 'swap': if (R.phoneOpen) togglePhone(false); if (!S.primary) { toast("Pas d'arme principale — achète-en une chez Raven", '#aaa'); break; } equip(W.slot === 'primary' ? 'secondary' : 'primary'); break;
+    case 'swap': if (R.phoneOpen) togglePhone(false); if (!S.primary) { toast("Pas d'arme principale — achète-en une chez Pratish", '#aaa'); break; } equip(W.slot === 'primary' ? 'secondary' : 'primary'); break;
     case 'jump': R.jumpBuffer = .15; break;
     case 'crouch': if (player.sprinting && player.onGround && !(player.slideT > 0) && startSlide()) break; if (settings.crouchToggle) R.crouchToggled = !R.crouchToggled; break;
     case 'aim': if (settings.adsToggle) R.adsToggled = !R.adsToggled; break;
@@ -2196,7 +2196,7 @@ function updateWave(dt) {
     }
     if (R.spawned >= R.toSpawn && R.bossesLeft <= 0 && alive === 0) {
       R.waveState = 'cleared'; R.clearedT = 4; S.stats.wavesCleared++; S.stats.bestWave = Math.max(S.stats.bestWave, R.wave);
-      banner('VAGUE TERMINÉE', `+${cash(R.waveEarned)} gagnés · Raven t'attend`); Snd.waveClear();
+      banner('VAGUE TERMINÉE', `+${cash(R.waveEarned)} gagnés · Pratish t'attend`); Snd.waveClear();
       if (NET.mode === 'host') { broadcast({ t: 'waveEnd' }); NET.ready.clear(); }
       if (player.dead) { player.dead = false; player.hp = 1; $('deadMsg').style.display = 'none'; }
     }
@@ -2227,7 +2227,7 @@ function resumeWave() {
   for (const id of S.owned) if (!S.ammo[id]) S.ammo[id] = { mag: magSize(id), reserve: isFinite(WEAPONS[id].reserve) ? WEAPONS[id].reserve : 0 };
   equip(W.slot === 'primary' && S.primary ? 'primary' : 'secondary', true);
   showOnly(null); $('hud').classList.remove('hidden'); state = 'playing'; lockPointer();
-  toast('Raven : « Fais attention à toi là-dehors. »', '#ffb400');
+  toast('Pratish : « Fais attention à toi là-dehors. »', '#ffb400');
 }
 const nightLen = w => 170 + w * 30; // durée de la nuit (secondes de jeu) : de 22h au lever du jour à 6h
 function dawnFail() {
@@ -2370,8 +2370,8 @@ function updateHUD() {
   // Invite de rechargement
   let prompt = '';
   if (R.driving) prompt = `<b>${keyLabel(settings.keys.interact)}</b> sortir de la voiture`;
-  else if (nearMerchant()) prompt = `<b>${keyLabel(settings.keys.interact)}</b> parler à Raven (boutique, changer d'arme)`;
-  else if (nearCar()) prompt = ownsCar(CAR.id) ? (CAR.destroyed ? '🔥 Voiture détruite — réparée à la fin de la vague' : `<b>${keyLabel(settings.keys.interact)}</b> conduire : ${CAR.def.name}`) : '🔒 Véhicules à vendre chez Raven (onglet VÉHICULES)';
+  else if (nearMerchant()) prompt = `<b>${keyLabel(settings.keys.interact)}</b> parler à Pratish (boutique, changer d'arme)`;
+  else if (nearCar()) prompt = ownsCar(CAR.id) ? (CAR.destroyed ? '🔥 Voiture détruite — réparée à la fin de la vague' : `<b>${keyLabel(settings.keys.interact)}</b> conduire : ${CAR.def.name}`) : '🔒 Véhicules à vendre chez Pratish (onglet VÉHICULES)';
   else if (R.phoneOpen) prompt = '';
   else if (a.mag === 0 && W.reloadT <= 0) prompt = canReload() ? `Appuie sur <b>${keyLabel(settings.keys.reload)}</b> pour recharger` : `Plus de munitions — ${keyLabel(settings.keys.swap)} pour changer d'arme`;
   else if (a.mag <= Math.ceil(magSize(id) * .2) && W.reloadT <= 0 && canReload()) prompt = `<b>${keyLabel(settings.keys.reload)}</b> recharger`;
@@ -2426,7 +2426,7 @@ $('btnRetry').onclick = () => { if (NET.mode === 'client') { R.isReady = false; 
 $('btnGoMenu').onclick = quitToMenu;
 function openHelp(from) {
   helpReturn = from; const K = a => `<span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">${keyLabel(settings.keys[a])}</span>`;
-  $('helpContent').innerHTML = (TOUCH.on ? `<div style="background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.4);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.6"><b style="color:#ffb400">SUR TÉLÉPHONE</b><br>Pouce gauche : joystick pour marcher (pousse à fond vers le haut = sprint) · glisse le doigt à droite pour regarder<br>TIRER (glisse dessus pour viser en tirant) · VISER · RECHARGER · CHANGER D'ARME · SAUTER · ACCROUPIR (en sprintant = glissade)<br>GRENADE · COLLANTE · TÉLÉPHONE (puis TIRER = BOOM) · SOIN · LAMPE · PARLER (Raven) / MONTER (voiture)<br>En voiture : joystick pour conduire · FREIN · SORTIR · GYRO · REPLACER · police : TIRER = minigun, ROQUETTES<br>PAUSE · PLEIN ÉCRAN</div>` : '') + `
+  $('helpContent').innerHTML = (TOUCH.on ? `<div style="background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.4);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.6"><b style="color:#ffb400">SUR TÉLÉPHONE</b><br>Pouce gauche : joystick pour marcher (pousse à fond vers le haut = sprint) · glisse le doigt à droite pour regarder<br>TIRER (glisse dessus pour viser en tirant) · VISER · RECHARGER · CHANGER D'ARME · SAUTER · ACCROUPIR (en sprintant = glissade)<br>GRENADE · COLLANTE · TÉLÉPHONE (puis TIRER = BOOM) · SOIN · LAMPE · PARLER (Pratish) / MONTER (voiture)<br>En voiture : joystick pour conduire · FREIN · SORTIR · GYRO · REPLACER · police : TIRER = minigun, ROQUETTES<br>PAUSE · PLEIN ÉCRAN</div>` : '') + `
   <div class="row"><label>Se déplacer</label><div>${K('forward')} ${K('left')} ${K('back')} ${K('right')}</div></div>
   <div class="row"><label>Tirer / Viser</label><div>${K('fire')} ${K('aim')}</div></div>
   <div class="row"><label>Recharger</label><div>${K('reload')}</div></div>
@@ -2437,14 +2437,14 @@ function openHelp(from) {
   <div class="row"><label>Lancer une bombe collante</label><div>${K('sticky')}</div></div>
   <div class="row"><label>Téléphone détonateur (puis ${keyLabel(settings.keys.fire)} pour tout faire sauter)</label><div>${K('phone')}</div></div>
   <div class="row"><label>Trousse de soins</label><div>${K('medkit')}</div></div>
-  <div class="row"><label>Parler à Raven / Voiture (monter, descendre)</label><div>${K('interact')}</div></div>
+  <div class="row"><label>Parler à Pratish / Voiture (monter, descendre)</label><div>${K('interact')}</div></div>
   <div class="row"><label>Glissade : sprinter puis s'accroupir</label><div>${K('sprint')} + ${K('crouch')}</div></div>
   <div class="row"><label>Gyrophares (voiture de police)</label><div>${K('siren')}</div></div>
-  <div class="row"><label>Remettre le véhicule à sa place (près de Raven)</label><div>${K('carReset')}</div></div>
+  <div class="row"><label>Remettre le véhicule à sa place (près de Pratish)</label><div>${K('carReset')}</div></div>
   <div class="row"><label>Lampe torche</label><div>${K('flashlight')}</div></div>
   <div class="row"><label>Panneau admin (code requis)</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">F2</span></div></div>
   <div class="row"><label>Pause</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">ÉCHAP</span></div></div>
-  <p class="note">Les zombies lâchent de l'argent (10 à 500 $), des <b>cartes à collectionner</b> et des <b>bijoux</b>. Entre chaque vague (ou à tout moment en allant lui parler avec ${keyLabel(settings.keys.interact)}), Raven la marchande rachète tes trouvailles et te vend armes, explosifs et améliorations. Compléter une série de cartes débloque un bonus permanent. Les barils rouges explosent quand on tire dessus. Objectif de chaque vague : tuer tous les zombies avant le lever du jour (6h00), sinon c'est perdu. La partie est sauvegardée automatiquement entre les vagues.</p>`;
+  <p class="note">Les zombies lâchent de l'argent (10 à 500 $), des <b>cartes à collectionner</b> et des <b>bijoux</b>. Entre chaque vague (ou à tout moment en allant lui parler avec ${keyLabel(settings.keys.interact)}), Pratish le marchand rachète tes trouvailles et te vend armes, explosifs et améliorations. Compléter une série de cartes débloque un bonus permanent. Les barils rouges explosent quand on tire dessus. Objectif de chaque vague : tuer tous les zombies avant le lever du jour (6h00), sinon c'est perdu. La partie est sauvegardée automatiquement entre les vagues.</p>`;
   showOnly('helpMenu');
 }
 
@@ -2572,7 +2572,7 @@ function renderShop() {
       ${!own && S.money < V.price ? `<span style="font-size:12px;color:#ff8a7a;align-self:center">Il te manque ${cash(V.price - S.money)}</span>` : ''}${anyCar() ? '<button class="sbtn" id="carHome">📍 Remettre à sa place</button>' : ''}</div></div><div>
       <div class="section-t tf" style="margin-top:0">GARAGE</div>`;
     for (const [k, v] of Object.entries(VEH)) { const o = ownsCar(k); h += `<div class="witem ${k === id ? 'sel' : ''}" data-vpv="${k}"><div><b>${v.name}</b><small>${Math.round(v.max * 3.6)} km/h · ${v.hp} PV${v.turret ? ' · tourelle' : ''}</small></div><div class="pr ${o ? 'own' : ''}">${o ? (S.car === k ? '✔ SÉLECTIONNÉE' : 'POSSÉDÉE') : cash(v.price)}</div></div>`; }
-    h += `<p class="note">Le véhicule choisi est garé près de Raven à chaque vague et réparé gratuitement entre les vagues. Monte avec ${keyLabel(settings.keys.interact)}. Les chocs et les zombies l'abîment : fumée, carrosserie cabossée, puis explosion.</p></div></div>`;
+    h += `<p class="note">Le véhicule choisi est garé près de Pratish à chaque vague et réparé gratuitement entre les vagues. Monte avec ${keyLabel(settings.keys.interact)}. Les chocs et les zombies l'abîment : fumée, carrosserie cabossée, puis explosion.</p></div></div>`;
   } else if (shopTab === 'gear') {
     h += `<div class="section-t tf">MUNITIONS</div><div class="grid">`;
     const prim = S.owned.filter(id => WEAPONS[id].slot === 'primary');
@@ -2644,7 +2644,7 @@ function onResize() {
 addEventListener('resize', onResize);
 
 /* =====================================================================
-   VÉHICULES — garage chez Raven, dégâts (fumée, bosses), police blindée avec tourelle
+   VÉHICULES — garage chez Pratish, dégâts (fumée, bosses), police blindée avec tourelle
    ===================================================================== */
 const VEH = {
   lotus:        { name: 'Lotus Elise', asset: 'car', price: 60000, max: 33, acc: 14, steer: .56, hp: 280, armor: 1, hitSlow: .45, desc: 'Petite sportive légère et nerveuse.' },
@@ -2712,7 +2712,7 @@ function buildTurret() {
 function buildCarObj() {
   const g = new THREE.Group(); scene.add(g); CAR.group = g;
   for (const c of [0xff2020, 0x2050ff]) { const l = new THREE.PointLight(c, 0, 16, 1.6); g.add(l); CAR.sirenLights.push(l); }
-  CAR.sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(10,30,10,.85)'; c.fillRect(0, 0, w, h); c.fillStyle = '#7dff8a'; c.font = 'bold 44px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('À VENDRE CHEZ RAVEN', w / 2, 80); }), depthWrite: false }));
+  CAR.sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(512, 128, (c, w, h) => { c.fillStyle = 'rgba(10,30,10,.85)'; c.fillRect(0, 0, w, h); c.fillStyle = '#7dff8a'; c.font = 'bold 44px Impact, sans-serif'; c.textAlign = 'center'; c.fillText('À VENDRE CHEZ PRATISH', w / 2, 80); }), depthWrite: false }));
   CAR.sign.scale.set(2.4, .6, 1); g.add(CAR.sign);
   setCarModel('lotus'); parkCar();
 }
@@ -2736,8 +2736,8 @@ function toggleCar() {
     return;
   }
   if (!nearCar()) return;
-  if (!ownsCar(CAR.id)) { toast('🔒 Véhicule verrouillé — achète-le chez Raven (onglet VÉHICULES)', '#ffb400'); Snd.deny(); return; }
-  if (CAR.destroyed) { toast('🔥 Ta voiture est détruite — Raven la répare à la fin de la vague', '#ff6a4a'); Snd.deny(); return; }
+  if (!ownsCar(CAR.id)) { toast('🔒 Véhicule verrouillé — achète-le chez Pratish (onglet VÉHICULES)', '#ffb400'); Snd.deny(); return; }
+  if (CAR.destroyed) { toast('🔥 Ta voiture est détruite — Pratish la répare à la fin de la vague', '#ff6a4a'); Snd.deny(); return; }
   if (R.phoneOpen) togglePhone(false);
   R.driving = true; syncCar(); R.carLook = 0; R.carPitch = 0; W.ads = 0; W.reloadT = 0; Snd.engine(true);
   toast(`🚗 ${CAR.def.name} : avancer/reculer, gauche/droite, ESPACE = frein à main, ${keyLabel(settings.keys.interact)} = sortir${CAR.def.turret ? ` · clic gauche = minigun, clic droit = RPG, ${keyLabel(settings.keys.siren)} = gyrophares` : ''}`, '#7dff8a');
@@ -2777,7 +2777,7 @@ function destroyCar() {
   explode(p, 6, 260, { noSelf: true }); R.shake = Math.max(R.shake, 1);
   CAR.model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(.12); o.material.metalness = .2; o.material.roughness = 1; } });
   CAR.siren = false; CAR.sirenLights.forEach(l => l.intensity = 0); Snd.siren(false);
-  toast('💥 Ta voiture a explosé ! Raven la répare à la fin de la vague', '#ff6a4a');
+  toast('💥 Ta voiture a explosé ! Pratish la répare à la fin de la vague', '#ff6a4a');
 }
 function carEffects(dt) { // fumée moteur, feu, gyrophares (même garée)
   if (!CAR.group || !CAR.model) return;
@@ -2877,13 +2877,13 @@ function updateCarCamera(dt) {
   if (Math.abs(camera.fov - settings.fov) > .05) { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
 }
 
-// Remettre le véhicule à sa place (près de Raven), par exemple s'il est coincé
+// Remettre le véhicule à sa place (près de Pratish), par exemple s'il est coincé
 function resetCarToSpot() {
   if (!CAR.group) return;
   if (R.driving) toggleCar();
   CAR.speed = 0; CAR.steer = 0; R.carCam = null; parkCar();
   if (player.pos.distanceTo(CAR.pos) < CAR.len / 2 + .8) { player.pos.set(CAR.pos.x - Math.sin(CAR.yaw) * (CAR.len / 2 + 1.5), 0, CAR.pos.z - Math.cos(CAR.yaw) * (CAR.len / 2 + 1.5)); }
-  toast('📍 Véhicule remis à sa place, près de Raven', '#7dff8a'); Snd.beep(1300);
+  toast('📍 Véhicule remis à sa place, près de Pratish', '#7dff8a'); Snd.beep(1300);
 }
 
 /* =====================================================================
@@ -3116,7 +3116,7 @@ function clientHandle(m) {
     case 'boom': fxBoom(new V3(...m.p), m.r, m.s); break;
     case 'barrel': { const b = R.barrels[m.i]; if (b && !b.dead) { b.dead = true; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); } break; }
     case 'shot': remoteShot(m); break;
-    case 'waveEnd': if (state === 'playing' || state === 'paused') { R.waveState = 'cleared'; banner('VAGUE TERMINÉE', 'Raven t’attend'); Snd.waveClear(); R.clearedT = 3.5; } else if (state !== 'menu') { R.isReady = false; openShop(); } break;
+    case 'waveEnd': if (state === 'playing' || state === 'paused') { R.waveState = 'cleared'; banner('VAGUE TERMINÉE', 'Pratish t’attend'); Snd.waveClear(); R.clearedT = 3.5; } else if (state !== 'menu') { R.isReady = false; openShop(); } break;
     case 'over': gameOver(true, m.why); break;
     case 'dead': break;
   }

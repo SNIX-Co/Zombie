@@ -34,10 +34,10 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 | Grenade / Bombe collante | G / T |
 | Téléphone détonateur (puis clic gauche) | Flèche du haut |
 | Trousse de soins | H |
-| Parler à Raven (boutique) / Voiture | F |
+| Parler à Pratish (boutique) / Voiture | F |
 | Lampe torche | L |
 | Gyrophares (police) | K |
-| Remettre le véhicule à sa place (près de Raven) | N |
+| Remettre le véhicule à sa place (près de Pratish) | N |
 | Tourelle de la police : minigun / RPG | clic gauche / clic droit (en conduisant) |
 | Panneau admin | F2 |
 | Pause | ÉCHAP |
@@ -50,9 +50,9 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
   - **Démembrement** : selon l'endroit touché, un bras, une jambe ou la tête peut sauter.
   - Un zombie qui perd une jambe, ou presque toute sa vie, se met à **ramper**.
   - En fin de vague, un cri retentit et les derniers zombies deviennent **enragés**.
-- **Raven la marchande** : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
+- **Pratish le marchand** : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
 - **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma.
-- **Véhicules** (onglet VÉHICULES chez Raven, avec leurs stats) :
+- **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
   - Lotus Elise : 60 000 $
   - Vapid Dominator GTX : 95 000 $
   - Grotti Carbonizzare : 130 000 $
