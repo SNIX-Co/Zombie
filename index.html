@@ -2999,10 +2999,30 @@ function loadPeerLib() {
   if (window.Peer) return Promise.resolve();
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = new URLSearchParams(location.search).get('peerlib') || 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'; s.onload = res; s.onerror = () => rej(new Error('Impossible de charger PeerJS (connexion internet ?)')); document.head.appendChild(s); });
 }
-function peerOpts() { const q = new URLSearchParams(location.search), o = { debug: 1 }; if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +q.get('peerport') || 9000; o.path = q.get('peerpath') || '/'; o.secure = q.get('peersecure') === '1'; } return o; }
+// Serveurs ICE : STUN (trouver son adresse publique) + TURN (relais quand la connexion directe est bloquée : 4G, box, réseau d'école…)
+// Open Relay (gratuit, metered.ca) en « static auth » : identifiants temporaires calculés ici avec leur secret public.
+async function turnCreds(secret, user) {
+  try {
+    const name = Math.floor(Date.now() / 1000 + 24 * 3600) + ':' + user, enc = new TextEncoder();
+    const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(name)));
+    return { username: name, credential: btoa(String.fromCharCode(...sig)) };
+  } catch (e) { return null; }
+}
+let ICE_CACHE = null;
+async function iceServers() {
+  if (ICE_CACHE) return ICE_CACHE;
+  const L = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  const c = await turnCreds('openrelayprojectsecret', 'zm' + Math.floor(Math.random() * 1e6));
+  if (c) L.push({ urls: ['turn:staticauth.openrelay.metered.ca:80', 'turn:staticauth.openrelay.metered.ca:80?transport=tcp', 'turn:staticauth.openrelay.metered.ca:443', 'turns:staticauth.openrelay.metered.ca:443?transport=tcp'], username: c.username, credential: c.credential });
+  L.push({ urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' });
+  return (ICE_CACHE = L);
+}
+function peerOpts() { const q = new URLSearchParams(location.search), o = { debug: 1, config: { iceServers: ICE_CACHE || [] } }; if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +q.get('peerport') || 9000; o.path = q.get('peerpath') || '/'; o.secure = q.get('peersecure') === '1'; } return o; }
 const genCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 function myName() { return (settings.name || 'Joueur').slice(0, 16); }
-function openPeer(id) {
+async function openPeer(id) {
+  await iceServers();
   return new Promise((res, rej) => {
     const p = id ? new Peer(id, peerOpts()) : new Peer(peerOpts()); let done = false;
     p.on('open', () => { done = true; res(p); });
@@ -3030,7 +3050,8 @@ async function joinGame(code) {
     await loadPeerLib(); const p = await openPeer(null); NET.peer = p; NET.mode = 'client'; NET.code = code;
     p.on('error', netError);
     const c = p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' }); NET.conn = c;
-    const to = setTimeout(() => { if (!NET.myId) { NET.err = 'Pas de réponse de l’hôte (code faux, ou pare-feu qui bloque la connexion directe).'; leaveNet(); renderMp(); } }, 15000);
+    const to = setTimeout(() => { if (!NET.myId) { NET.err = 'L’hôte ne répond pas. Vérifie le code, que l’hôte a bien l’écran MULTIJOUEUR ouvert (appli au premier plan, écran allumé) et que vous avez tous les deux rechargé le jeu (dernière version). Puis réessaie.'; leaveNet(); renderMp(); } }, 30000);
+    c.on('error', e => { console.warn('[NET] conn', e); });
     c.on('open', () => { c.send({ t: 'hello', name: myName() }); });
     c.on('data', m => { if (m.t === 'welcome') clearTimeout(to); clientHandle(m); });
     c.on('close', () => { if (NET.mode === 'client') { toast('Déconnecté de l’hôte', '#ff6a4a'); leaveNet(); if (state !== 'menu') quitToMenu(); else renderMp(); } });

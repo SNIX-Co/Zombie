@@ -10,7 +10,7 @@ Survie contre des vagues de zombies dans une ville, en solo ou en multijoueur ju
 2. Les autres cliquent sur **MULTIJOUEUR**, tapent le code, puis **Rejoindre**.
 3. L'hôte clique sur **Lancer la partie**.
 
-La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serveur à payer, et le jeu reste sur GitHub Pages. Le PC de l'hôte calcule les zombies, donc l'hôte doit garder son onglet ouvert. Chacun garde son argent, ses armes et son butin dans sa propre sauvegarde. Un joueur mort revient à la vague suivante tant qu'un coéquipier survit. Certains réseaux (école, entreprise) bloquent les connexions directes.
+La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serveur à payer, et le jeu reste sur GitHub Pages. Le PC de l'hôte calcule les zombies, donc l'hôte doit garder son onglet ouvert. Chacun garde son argent, ses armes et son butin dans sa propre sauvegarde. Un joueur mort revient à la vague suivante tant qu'un coéquipier survit. Si la connexion directe est bloquée (4G, box, réseau d'école…), le jeu passe automatiquement par un serveur relais gratuit (Open Relay de metered.ca). Les deux joueurs doivent avoir rechargé la dernière version du jeu, et l'hôte doit garder l'écran multijoueur ouvert, au premier plan.
 
 ## Sur téléphone / tablette
 Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. Les commandes tactiles s'activent toutes seules (réglable dans Paramètres → Graphismes → Commandes tactiles).
