@@ -1,6 +1,6 @@
 # ZOMBIE MOZAMBIC™ — FPS zombie en HTML
 
-Survie contre des vagues de zombies dans une ville, en solo ou en multijoueur jusqu'à 6 joueurs. Objectif de chaque vague : tuer tous les zombies avant le lever du jour (6h00). Tout tourne dans le navigateur (three.js), sans installation.
+Survie contre des vagues de zombies dans une ville, en solo ou en multijoueur jusqu'à 6 joueurs. Objectif de chaque vague : tuer tous les zombies (il n'y a plus de chrono). Tout tourne dans le navigateur (three.js), sans installation.
 
 **Jouer :** https://snix-co.github.io/Zombie/
 
@@ -45,11 +45,12 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 ## Contenu
 
 - **Ville** : toute la ville est accessible, et les zombies apparaissent autour de toi où que tu sois.
-- **Nuit** : chaque vague dure une nuit, de 22h à 6h. Si le jour se lève avant que tous les zombies soient morts, la partie est perdue.
+- **Nuit** : les vagues se jouent de nuit, sans limite de temps.
 - **Zombies** : rôdeurs, coureurs, colosses, et un boss toutes les 5 vagues. Certains sortent de terre.
   - **Démembrement** : selon l'endroit touché, un bras, une jambe ou la tête peut sauter.
   - Un zombie qui perd une jambe, ou presque toute sa vie, se met à **ramper**.
   - En fin de vague, un cri retentit et les derniers zombies deviennent **enragés**.
+- **Ali le géant** : au début de la vague 5, Ali (géant) sort de terre et pose une question. Aussitôt, des avions traversent le ciel et s'écrasent : 2 lanceurs NASAMS tirent chacun 4 missiles (traînées de comète), et on peut aussi abattre les avions en tirant dessus. Le panneau admin permet de déclencher Ali à tout moment pendant une vague et de changer sa question.
 - **Pratish le marchand** : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
 - **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma.
 - **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
@@ -69,6 +70,7 @@ Tous les fichiers sont à la racine du dépôt :
 - `index.html` : le jeu
 - `*.glb` et `city_colliders.json` : les modèles 3D et les collisions de la ville
 - `*.mp3` : les sons et la musique
+- `face_pratish.jpg`, `face_ali.jpg` : les têtes de Pratish et d'Ali
 
 Pour jouer en local, lance `python -m http.server 8000` dans le dossier, puis ouvre `http://localhost:8000`. Un double-clic sur `index.html` ne charge pas les modèles 3D.
 

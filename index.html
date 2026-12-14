@@ -24,7 +24,7 @@ button{font-family:inherit;cursor:pointer}
 #waveBox{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 6px #000}
 #waveLabel{font-size:34px;color:#ff4a3d;line-height:1}
 #zLeft{font-size:13px;color:#ddd;opacity:.9;margin-top:2px}
-#clock{font-size:13px;color:#c8d0ff;margin-top:2px;font-weight:600}
+#clock{display:none}
 #moneyHud{position:absolute;top:14px;right:22px;font-size:34px;color:#7dff8a;text-shadow:0 2px 6px #000}
 #bars{position:absolute;left:22px;bottom:22px;width:300px}
 .bar{height:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);margin-top:6px;position:relative;border-radius:2px;overflow:hidden}
@@ -349,7 +349,7 @@ body.tplay #speedo{bottom:auto;top:110px}
 <div id="shop" class="overlay hidden">
   <div class="panel">
     <div class="shop-head">
-      <div class="merchant"><div class="face">👨🏿</div><div>
+      <div class="merchant"><div class="face" style="background:#2a1a12 url(face_pratish.jpg) 50% 48%/185% no-repeat"></div><div>
         <div class="tf" style="font-size:30px;color:#ffb400">PRATISH LE MARCHAND</div>
         <div class="quote" id="shopQuote"></div></div></div>
       <div class="shop-money tf" id="shopMoney">$0</div>
@@ -680,6 +680,8 @@ const SFX_LIST = {
   groan: ['z_groan1', 'z_groan2', 'z_groan3', 'z_groan4', 'z_sfx', 'z_growl'], dying: ['z_dying1', 'z_dying2', 'z_dying3'], screech: ['z_screech'],
   hurt: ['p_ough', 'p_ouch'], pistol: ['w_pistol'], empty: ['w_empty'], sniper: ['w_sniper'], explosion: ['w_explosion'],
   mgLoop: ['w_minigun_loop'], mgEnd: ['w_minigun_end'],
+  // Ali + bataille aérienne : départ des missiles, crash des avions (et nouveau bruit du sniper)
+  missileA: ['s_missile_a'], missileB: ['s_missile_b'], missileBoom: ['s_missile_boom'], crash: ['s_crash'],
 };
 let SFX_BASE = 'assets/sfx/';
 const SFX_DATA = {}; // nom -> ArrayBuffer (puis AudioBuffer)
@@ -709,6 +711,7 @@ Object.assign(Snd, {
   shot(kind) {
     if (kind === 'pistol' && this.has('pistol')) return this.play('pistol', { rate: rand(.95, 1.06), gain: .9 });
     if (kind === 'magnum' && this.has('pistol')) { this.play('pistol', { rate: rand(.74, .8), gain: 1.1 }); this.tone({ freq: 90, freqEnd: 35, dur: .2, vol: .3 }); return; }
+    if (kind === 'sniper' && this.has('crash')) return this.play('crash', { gain: 1, rate: rand(.97, 1.03) });
     if (kind === 'sniper' && this.has('sniper')) return this.play('sniper', { gain: 1 });
     if (kind === 'smg' && this.has('pistol')) { this.play('pistol', { rate: rand(1.22, 1.32), gain: .55 }); this.noise({ dur: .04, freq: 4500, type: 'highpass', vol: .25 }); return; }
     if (kind === 'rifle' && this.has('pistol')) { this.play('pistol', { rate: rand(.84, .9), gain: .75 }); this.tone({ freq: 95, freqEnd: 38, dur: .13, vol: .32 }); this.noise({ dur: .05, freq: 5000, type: 'highpass', vol: .2 }); return; }
@@ -1485,6 +1488,7 @@ function buildMerchant() {
     g = new THREE.Group(); const m = ASSETS.merchant.scene; g.add(m);
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     MINFO = prepBones(m); R.merchantBones = boneMap(m);
+    attachFaceHead(m, 'face_pratish'); // nouvelle tête de Pratish
   } else { const h = buildHuman(0xd8b08c, 0x5a3a1a, 0x2a2a35, true); g = h.group; R.merchantNpc = h; }
   g.position.copy(WORLD.merchant); g.rotation.y = WORLD.merchantYaw; scene.add(g); R.merchant = g;
   // caisse / étal à côté d'elle
@@ -1504,6 +1508,302 @@ function animMerchant(t) {
     while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
     R.mLook = lerp(R.mLook || 0, clamp(a, -1, 1), .05); poseBone(B, I, 'b_MF_Head', 0, R.mLook * .8);
   } else if (R.merchantNpc) { const P = R.merchantNpc.parts; P.armR.rotation.x = -.5 + Math.sin(t * 1.5) * .15; P.head.rotation.y = Math.sin(t * .6) * .5; }
+}
+
+/* ---------- Têtes en photo (Pratish, Ali) ---------- */
+// La tête d'origine est cachée et remplacée par un ovale texturé avec la photo, accroché à l'os de la tête.
+const FACE_TEX = {};
+function faceTex(name) {
+  if (FACE_TEX[name]) return FACE_TEX[name];
+  const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; FACE_TEX[name] = t;
+  const img = new Image(); let tries = [`assets/${name}.jpg`, `${name}.jpg`];
+  img.onload = () => { t.image = img; t.needsUpdate = true; };
+  img.onerror = () => { tries.shift(); if (tries.length) img.src = tries[0]; };
+  img.src = tries[0]; return t;
+}
+const FACE_GEO = (() => {
+  const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position, UV = g.attributes.uv;
+  // projection de face : la photo couvre l'avant, l'arrière prend la couleur des cheveux (bord de l'image)
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = z > .2 ? 1 : 1 + (.2 - z) * 3.2; UV.setXY(i, .5 + x * .25 * s, .5 + y * .36 * s); }
+  return g;
+})();
+function attachFaceHead(root, name, k = 1) {
+  root.traverse(o => { if (o.isMesh && /Head|Eye/.test(o.material && o.material.name || '')) o.visible = false; });
+  let bone = null; root.traverse(o => { if (o.isBone && o.name === 'b_MF_Head') bone = o; });
+  if (!bone) return null;
+  const m = new THREE.Mesh(FACE_GEO, new THREE.MeshStandardMaterial({ map: faceTex(name), roughness: .8 }));
+  m.name = 'faceHead'; m.castShadow = true; m.frustumCulled = false;
+  const scl = new V3(.086, .117, .1).multiplyScalar(k);
+  root.updateMatrixWorld(true);
+  const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const want = new THREE.Matrix4().compose(new V3(0, 1.54 + (k - 1) * .09, .005), new THREE.Quaternion(), scl); // dans le repère du modèle
+  const boneInRoot = new THREE.Matrix4().multiplyMatrices(rootInv, bone.matrixWorld);
+  new THREE.Matrix4().copy(boneInRoot).invert().multiply(want).decompose(m.position, m.quaternion, m.scale);
+  bone.add(m); return m;
+}
+function removeFaceHead(root) { // pour les avatars des joueurs : on remet la tête d'origine
+  const rm = []; root.traverse(o => { if (o.name === 'faceHead') rm.push(o); else if (o.isMesh && /Head|Eye/.test(o.material && o.material.name || '')) o.visible = true; });
+  for (const o of rm) o.parent.remove(o);
+}
+
+/* =====================================================================
+   ALI LE GÉANT + BATAILLE AÉRIENNE (2 lanceurs NASAMS × 4 missiles)
+   Se déclenche tout seul au début de la vague 5, ou depuis le panneau admin.
+   ===================================================================== */
+const ALI = { on: false, t: 0, phase: '', anchor: new V3(), fwd: new V3(), right: new V3(), obj: null, bones: null, trucks: [], planes: [], missiles: [], wrecks: [], fired: 0, nextFire: 0, spawned: 0, nextPlane: 0, endT: 0,
+  question: 'Hé ! Vous avez déjà vu un vrai spectacle dans le ciel ?', assets: null, PF: null, PS: null, said: false };
+const ALI_SCALE = 15, ALI_PLANES = 14, ALI_MISSILES = 8;
+let aliAssetsP = null;
+function loadAliAssets() {
+  if (!aliAssetsP) aliAssetsP = (async () => {
+    const out = {};
+    await Promise.all(['nasams', 'plane', 'missile'].map(async k => { for (const path of [`assets/${k}.glb`, `${k}.glb`]) { try { out[k] = await loader.loadAsync(path); break; } catch (e) { } } if (!out[k]) console.warn('[ZOMBIE MOZAMBIC] modèle manquant :', k); }));
+    for (const k of ['nasams', 'plane', 'missile']) if (out[k]) out[k].scene.traverse(o => { if (o.isMesh) { o.castShadow = k !== 'plane'; if (k === 'plane') { o.material.fog = false; } } });
+    ALI.assets = out; ALI.ready = true; return out;
+  })();
+  return aliAssetsP;
+}
+function aliTalk(txt) {
+  let el = $('aliTalk');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'aliTalk';
+    el.style.cssText = 'position:fixed;left:50%;top:15%;transform:translateX(-50%);z-index:15;max-width:min(760px,90vw);background:rgba(255,250,235,.96);color:#1a1208;font:700 26px/1.25 Impact,Arial Black,sans-serif;padding:14px 26px;border-radius:22px;border:4px solid #1a1208;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  if (txt) { el.innerHTML = '<span style="color:#b3121b">ALI :</span> « ' + txt.replace(/</g, '&lt;') + ' »'; el.style.opacity = 1; } else el.style.opacity = 0;
+}
+function aliSay(txt) {
+  aliTalk(txt);
+  try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; u.pitch = .35; u.rate = .9; u.volume = clamp(settings.volume * 1.4, 0, 1); speechSynthesis.speak(u); } } catch (e) { }
+}
+// place libre (sans immeuble) autour d'un point
+function aliFreeSpot(cx, cz, dirX, dirZ, dMin, dMax, foot = 0) {
+  for (let k = 0; k < 60; k++) {
+    const a = Math.atan2(dirX, dirZ) + (k === 0 ? 0 : rand(-1, 1) * Math.min(Math.PI, .25 + k * .06)), d = rand(dMin, dMax);
+    const x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d;
+    if (freeCell(x, z) && (!foot || [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1.6], [0, -1.6]].every(([u, v]) => freeCell(x + u * foot, z + v * foot)))) return new V3(x, 0, z);
+  }
+  return new V3(cx + dirX * dMin, 0, cz + dirZ * dMin);
+}
+function aliStart(question) {
+  if (state !== 'playing' && state !== 'paused') return false;
+  aliClear();
+  if (question) ALI.question = question;
+  if (NET.mode === 'host') broadcast({ t: 'ali', q: ALI.question });
+  Object.assign(ALI, { on: true, t: 0, phase: 'rise', fired: 0, nextFire: 0, spawned: 0, nextPlane: 0, endT: 0, said: false, planes: [], missiles: [], wrecks: [], trucks: [] });
+  ALI.anchor.set(player.pos.x, 0, player.pos.z);
+  ALI.fwd.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)).normalize();
+  ALI.right.set(-ALI.fwd.z, 0, ALI.fwd.x);
+  if (!ALI.PF) { ALI.PF = new Particles(1800, true); ALI.PS = new Particles(2600, false); }
+  // Ali : copie de Pratish, avec sa tête, en géant
+  if (ASSETS.merchant && MINFO) {
+    const c = SkeletonUtils.clone(ASSETS.merchant.scene); removeFaceHead(c);
+    const g = new THREE.Group(); g.add(c); attachFaceHead(c, 'face_ali', 1.45); // grosse tête : on le reconnaît de loin
+    // un peu auto-éclairé pour qu'on le voie bien la nuit
+    c.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.name !== 'faceHead') o.material = o.material.clone(); if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive = new THREE.Color(.42, .4, .38); } } });
+    const p = aliFreeSpot(ALI.anchor.x, ALI.anchor.z, ALI.fwd.x, ALI.fwd.z, 30, 42);
+    g.position.copy(p); g.position.y = -ALI_SCALE * 1.7; g.scale.setScalar(ALI_SCALE);
+    g.rotation.y = Math.atan2(ALI.anchor.x - p.x, ALI.anchor.z - p.z);
+    scene.add(g); ALI.obj = g; ALI.base = p; ALI.bones = boneMap(c); ALI.look = 0;
+  }
+  banner('ALI', 'le géant est arrivé…'); R.shake = Math.max(R.shake, .9);
+  Snd.noise({ dur: 2.4, freq: 160, vol: .9, attack: .3 }); Snd.tone({ freq: 45, freqEnd: 30, dur: 2.2, vol: .5, attack: .4 });
+  loadAliAssets().then(() => { if (ALI.on) aliPlaceTrucks(); });
+  return true;
+}
+function aliPlaceTrucks() {
+  const A = ALI.assets; if (!A) return;
+  for (const side of [-1, 1]) {
+    const dir = new V3().copy(ALI.right).multiplyScalar(side).addScaledVector(ALI.fwd, .35).normalize();
+    const p = aliFreeSpot(ALI.anchor.x, ALI.anchor.z, dir.x, dir.z, 13, 22, 3);
+    let g;
+    if (A.nasams) { g = A.nasams.scene.clone(); }
+    else { g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 8), MAT.dark); b.position.y = 1.4; g.add(b); }
+    const wrap = new THREE.Group(); wrap.add(g); wrap.position.copy(p);
+    // l'arrière du camion (les tubes) vers le ciel au-dessus d'Ali
+    wrap.rotation.y = Math.atan2(-ALI.fwd.x, -ALI.fwd.z) + side * .35;
+    scene.add(wrap); wrap.updateMatrixWorld(true);
+    for (let i = 0; i < 18; i++) ALI.PS.emit(new V3(p.x + rand(-3, 3), .4, p.z + rand(-4, 4)), { vx: rand(-2, 2), vy: rand(.5, 2), vz: rand(-2, 2), life: rand(1.2, 2.2), s0: 1, s1: 3, r: .35, g: .32, b: .28, a: .55, drag: 1.2, floor: false });
+    ALI.trucks.push({ g: wrap, side, shots: 0 });
+  }
+}
+function aliSpawnPlane() {
+  const A = ALI.assets, side = ALI.spawned % 2 ? 1 : -1, n = ALI.spawned++;
+  const depth = rand(30, 115), alt = rand(32, 72), speed = rand(34, 46);
+  const start = new V3().copy(ALI.anchor).addScaledVector(ALI.fwd, depth).addScaledVector(ALI.right, side * rand(190, 240)); start.y = alt;
+  const vel = new V3().copy(ALI.right).multiplyScalar(-side * speed).addScaledVector(ALI.fwd, rand(-6, 6));
+  let g, mixer = null;
+  if (A && A.plane) { g = SkeletonUtils.clone(A.plane.scene); if (A.plane.animations.length) { mixer = new THREE.AnimationMixer(g); mixer.clipAction(A.plane.animations[0]).play(); } }
+  else { g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(12, .6, 2.5), MAT.dark); const f = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 8), MAT.dark); g.add(b, f); }
+  const obj = new THREE.Group(); g.position.y = -3; obj.add(g); obj.scale.setScalar(1.15);
+  // feux de navigation : on voit les avions dans la nuit
+  for (const [x, col] of [[-7.2, 0xff3030], [7.2, 0x30ff60]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.position.set(x, 2.4, 0); s.scale.setScalar(2.2); obj.add(s); }
+  obj.position.copy(start); scene.add(obj);
+  const pl = { obj, mixer, vel, state: 'fly', hp: 100, t: 0, roll: 0, rollV: 0, failT: rand(9, 15) + n * .25, targeted: false, n };
+  ALI.planes.push(pl); return pl;
+}
+function aliPlaySfx(kind, pos, gain = 1, rate = 1) { const a = Snd.at(pos); return Snd.play(kind, { pan: a.pan * .7, gain: Math.max(.35, a.gain) * gain, rate }); }
+function aliFireMissile() {
+  const tr = ALI.trucks[ALI.fired % ALI.trucks.length]; if (!tr) return;
+  // cible : l'avion encore en vol le plus proche du centre de la scène, pas encore visé
+  let best = null, bd = Infinity;
+  for (const p of ALI.planes) if (p.state === 'fly' && !p.targeted) { const d = p.obj.position.distanceToSquared(ALI.anchor); if (d < bd) { bd = d; best = p; } }
+  if (!best) return;
+  best.targeted = true; ALI.fired++; tr.shots++;
+  const k = tr.shots - 1, lx = (k % 2 ? .55 : -.55), ly = k < 2 ? 5.25 : 4.75;
+  const start = new V3(lx, ly, -3.9).applyMatrix4(tr.g.matrixWorld);
+  const dir = new V3(0, .82, -.57).transformDirection(tr.g.matrixWorld);
+  let g;
+  if (ALI.assets && ALI.assets.missile) { g = ALI.assets.missile.scene.clone(); g.rotation.y = -Math.PI / 2; g.scale.setScalar(.75); }
+  else { g = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, 3.2, 8), MAT.dark); g.rotation.x = Math.PI / 2; }
+  const obj = new THREE.Group(); obj.add(g);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb060, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.position.z = -1.8; glow.scale.setScalar(4.5); obj.add(glow);
+  obj.position.copy(start); obj.lookAt(start.clone().add(dir)); scene.add(obj);
+  ALI.missiles.push({ obj, dir, speed: 18, t: 0, target: best, glow });
+  // les 3 sons à chaque départ de missile
+  aliPlaySfx('missileA', start, .75, rand(.95, 1.05)); aliPlaySfx('missileB', start, .65, rand(.95, 1.05)); aliPlaySfx('missileBoom', start, .55);
+  for (let i = 0; i < 26; i++) ALI.PS.emit(start, { vx: rand(-4, 4) - dir.x * 3, vy: rand(-.5, 2), vz: rand(-4, 4) - dir.z * 3, life: rand(1, 2.4), s0: .8, s1: 3.2, r: .55, g: .53, b: .5, a: .6, drag: 1.6, floor: false });
+  for (let i = 0; i < 20; i++) ALI.PF.emit(start, { vx: rand(-5, 5), vy: rand(-2, 3), vz: rand(-5, 5), life: rand(.15, .4), s0: .9, s1: .1, r: 1, g: .75, b: .35, drag: 3, floor: false });
+  R.shake = Math.max(R.shake, clamp(.6 - start.distanceTo(player.pos) / 60, .1, .6));
+}
+function aliHitPlane(p, by) {
+  if (p.state !== 'fly') return;
+  p.state = 'fall'; p.t = 0; p.rollV = rand(1.2, 2.6) * (Math.random() < .5 ? -1 : 1);
+  const pos = p.obj.position;
+  if (by === 'missile') { fxExplosion(pos, 9); boomLight.position.copy(pos); boomLight.intensity = 380; const a = Snd.at(pos); Snd.noise({ dur: 1.4, freq: 900, freqEnd: 60, vol: .8, pan: a.pan, gain: Math.max(.3, a.gain) }); Snd.tone({ freq: 60, freqEnd: 25, dur: .8, vol: .5, gain: Math.max(.3, a.gain) }); }
+  else fxSparks(pos, 14);
+}
+function aliCrash(p) {
+  p.state = 'dead';
+  const pos = p.obj.position.clone(); pos.y = .5;
+  fxExplosion(pos, 12); boomLight.position.set(pos.x, 2, pos.z); boomLight.intensity = 420; scorch(pos.x, pos.z);
+  // crash : missile-boom + freesound
+  aliPlaySfx('crash', pos, 1.1, rand(.92, 1.05)); aliPlaySfx('missileBoom', pos, .8, rand(.95, 1.05));
+  const pd = Math.hypot(player.pos.x - pos.x, player.pos.z - pos.z); R.shake = Math.max(R.shake, clamp(1.3 - pd / 70, .15, 1.1));
+  if (NET.mode !== 'client') for (const z of R.zombies) { if (z.dying) continue; const d = Math.hypot(z.pos.x - pos.x, z.pos.z - pos.z); if (d < 10) { tmpV2.set(z.pos.x - pos.x, 0, z.pos.z - pos.z).normalize(); damageZombie(z, 500 * (1 - d / 14), false, tmpV2, 'explosion'); } }
+  // l'épave reste au sol et brûle un moment
+  p.obj.position.y = .3; p.obj.rotation.set(rand(-.3, .3), p.obj.rotation.y, rand(-.5, .5)); p.obj.children.forEach(c => { if (c.isSprite) c.visible = false; });
+  p.obj.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color && o.material.color.multiplyScalar(.25); } });
+  if (p.mixer) p.mixer.stopAllAction();
+  ALI.wrecks.push({ obj: p.obj, life: 14 });
+}
+function aliRayPlanes(o, d, maxT, dmg) { // les tirs du joueur touchent aussi les avions
+  if (!ALI.on) return;
+  for (const p of ALI.planes) {
+    if (p.state !== 'fly') continue;
+    const c = p.obj.position, ox = c.x - o.x, oy = c.y - o.y, oz = c.z - o.z, t = ox * d.x + oy * d.y + oz * d.z;
+    if (t < 0 || t > maxT) continue;
+    const px = ox - d.x * t, py = oy - d.y * t, pz = oz - d.z * t;
+    if (px * px + py * py + pz * pz < 30) { p.hp -= dmg; fxSparks(o.clone().addScaledVector(d, t), 6, d); if (p.hp <= 0) aliHitPlane(p, 'player'); }
+  }
+}
+const _aq = new THREE.Quaternion(), _am = new THREE.Matrix4(), _av = new V3();
+function aliUpdate(dt) {
+  if (!ALI.PF) return;
+  ALI.PF.update(dt); ALI.PS.update(dt);
+  if (!ALI.on) return;
+  ALI.t += dt; const t = ALI.t;
+  // --- Ali ---
+  const g = ALI.obj;
+  if (g) {
+    const H = ALI_SCALE * 1.7;
+    if (ALI.phase === 'rise') { g.position.y = Math.min(0, -H + t / 2.4 * H); if (Math.random() < .6) ALI.PS.emit(new V3(g.position.x + rand(-5, 5), .3, g.position.z + rand(-5, 5)), { vy: rand(1, 3), vx: rand(-2, 2), vz: rand(-2, 2), life: 2, s0: 1.5, s1: 4, r: .3, g: .27, b: .24, a: .5, floor: false }); R.shake = Math.max(R.shake, .25); }
+    if (ALI.phase === 'leave') { g.position.y -= dt * H / 3; if (g.position.y < -H) { scene.remove(g); ALI.obj = null; } }
+    else g.position.y += Math.sin(t * 2.2) * .02;
+    const B = ALI.bones, I = MINFO;
+    if (B && I) {
+      const talking = t > 2.4 && t < 7, pointing = t >= 6.5 && ALI.phase !== 'leave';
+      const up = pointing ? 1 : talking ? .25 + Math.sin(t * 5) * .15 : 0;
+      for (const n of ['b_MF_UpperArm_L', 'b_MF_UpperArm_R']) if (I[n]) {
+        const sd = I[n].side, wave = n.endsWith('R') && pointing ? Math.sin(t * 3) * .25 : 0;
+        poseBone(B, I, n, .1 - up * .9, 0, -sd * (1.05 - up * (n.endsWith('R') ? 2.4 : 1.2) + wave));
+      }
+      for (const n of ['b_MF_Forearm_L', 'b_MF_Forearm_R']) if (I[n]) poseBone(B, I, n, -.35 - up * .3);
+      poseBone(B, I, 'B_MF_Spine_02', Math.sin(t * 1.3) * .03 - (pointing ? .08 : 0));
+      // regarde le joueur, puis le ciel quand les avions passent
+      _av.set(player.pos.x - g.position.x, 0, player.pos.z - g.position.z); let a = Math.atan2(_av.x, _av.z) - g.rotation.y;
+      while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+      ALI.look = lerp(ALI.look, clamp(a, -1, 1), .04);
+      const nod = talking ? Math.sin(t * 7) * .08 : 0, skyLook = pointing ? -.35 : .18;
+      poseBone(B, I, 'b_MF_Head', skyLook + nod, ALI.look * .8);
+      if (I['b_MF_Neck']) poseBone(B, I, 'b_MF_Neck', 0, ALI.look * .3);
+    }
+  }
+  if (ALI.phase === 'rise' && t > 2.4) { ALI.phase = 'ask'; banner('', ''); aliSay(ALI.question); }
+  if (ALI.phase === 'ask' && t > 6.5) { ALI.phase = 'sky'; aliTalk(''); ALI.skyT = t; toast('✈ Des avions arrivent !', '#ffb400'); }
+  // --- avions ---
+  if (ALI.phase === 'sky' || ALI.phase === 'end') {
+    if (!ALI.ready) ALI.skyT = t; // on attend que les modèles soient chargés
+    else if (ALI.spawned < ALI_PLANES && t >= ALI.skyT + ALI.nextPlane) { aliSpawnPlane(); ALI.nextPlane += rand(.5, 1.1); }
+    // tirs des lanceurs : 4 missiles par camion, en alternance
+    if (ALI.trucks.length && ALI.fired < ALI_MISSILES && t >= ALI.skyT + 3 + ALI.nextFire) {
+      const inRange = ALI.planes.some(p => p.state === 'fly' && !p.targeted && Math.hypot(p.obj.position.x - ALI.anchor.x, p.obj.position.z - ALI.anchor.z) < 170);
+      if (inRange) { aliFireMissile(); ALI.nextFire += rand(.7, 1.2); }
+    }
+  }
+  for (const p of ALI.planes) {
+    if (p.state === 'dead') continue;
+    p.t += dt; if (p.mixer) p.mixer.update(dt);
+    const o = p.obj;
+    if (p.state === 'fly') {
+      o.position.addScaledVector(p.vel, dt);
+      // ceux qui n'ont pas été touchés finissent quand même par s'écraser (moteur en feu)
+      const dc = Math.hypot(o.position.x - ALI.anchor.x, o.position.z - ALI.anchor.z);
+      if (!p.targeted && p.t > p.failT && dc < 120) { p.state = 'fall'; p.t = 0; p.rollV = rand(.8, 1.8) * (Math.random() < .5 ? -1 : 1); fxSparks(o.position, 10); }
+      if (p.t > 30) { p.state = 'dead'; scene.remove(o); continue; }
+    } else if (p.state === 'fall') {
+      p.vel.y -= 9 * dt; p.vel.y = Math.max(p.vel.y, -38); o.position.addScaledVector(p.vel, dt); p.roll += p.rollV * dt;
+      const fx = o.position;
+      ALI.PF.emit(fx, { vx: rand(-1, 1), vy: rand(0, 2), vz: rand(-1, 1), life: rand(.25, .55), s0: rand(1, 1.8), s1: .2, r: 1, g: rand(.35, .7), b: .1, drag: 2, floor: false });
+      ALI.PS.emit(fx, { vx: rand(-.6, .6), vy: rand(.5, 1.5), vz: rand(-.6, .6), life: rand(2.2, 3.6), s0: 1.2, s1: rand(3.5, 5.5), r: .12, g: .11, b: .1, a: .75, drag: .6, floor: false });
+      if (o.position.y <= .8) { aliCrash(p); continue; }
+    }
+    // orientation : nez dans le sens du vol, + roulis
+    _av.copy(o.position).add(p.vel); _am.lookAt(_av, o.position, THREE.Object3D.DEFAULT_UP); o.quaternion.setFromRotationMatrix(_am);
+    o.rotateZ(p.state === 'fall' ? p.roll : Math.sin(p.t * .8 + p.n) * .12);
+  }
+  // --- missiles (traînée de comète) ---
+  for (const m of ALI.missiles) {
+    if (m.dead) continue; m.t += dt;
+    m.speed = Math.min(105, m.speed + dt * 70);
+    const tg = m.target;
+    if (m.t > .45 && tg && tg.state === 'fly') {
+      const lead = m.obj.position.distanceTo(tg.obj.position) / Math.max(30, m.speed);
+      _av.copy(tg.obj.position).addScaledVector(tg.vel, lead).sub(m.obj.position).normalize();
+      const turn = Math.min(1, dt * (m.t > 1.2 ? 4 : 2.2)); m.dir.lerp(_av, turn).normalize();
+    }
+    m.obj.position.addScaledVector(m.dir, m.speed * dt); m.obj.lookAt(_av.copy(m.obj.position).add(m.dir));
+    m.glow.scale.setScalar(4 + Math.random() * 1.6);
+    const tail = _av.copy(m.obj.position).addScaledVector(m.dir, -2);
+    for (let i = 0; i < 3; i++) ALI.PF.emit(tail, { vx: -m.dir.x * 8 + rand(-1, 1), vy: -m.dir.y * 8 + rand(-1, 1), vz: -m.dir.z * 8 + rand(-1, 1), life: rand(.12, .35), s0: rand(.9, 1.5), s1: .15, r: 1, g: rand(.75, .95), b: rand(.4, .6), drag: 3, floor: false });
+    ALI.PS.emit(tail, { vx: rand(-.4, .4), vy: rand(-.1, .5), vz: rand(-.4, .4), life: rand(1.6, 2.6), s0: .5, s1: rand(2, 3), r: .7, g: .68, b: .66, a: .5, drag: .5, floor: false });
+    if (tg && tg.state === 'fly' && m.obj.position.distanceTo(tg.obj.position) < 6.5) { aliHitPlane(tg, 'missile'); m.dead = true; }
+    else if (m.t > 9 || m.obj.position.y < 0) { m.dead = true; fxExplosion(m.obj.position, 5); }
+    if (m.dead) scene.remove(m.obj);
+  }
+  ALI.missiles = ALI.missiles.filter(m => !m.dead);
+  // --- épaves en feu ---
+  for (const w of ALI.wrecks) {
+    w.life -= dt; const p = w.obj.position;
+    if (w.life > 3 && Math.random() < .8) { ALI.PF.emit(new V3(p.x + rand(-2.5, 2.5), .6, p.z + rand(-2.5, 2.5)), { vy: rand(1.5, 4), vx: rand(-.5, .5), vz: rand(-.5, .5), life: rand(.3, .7), s0: rand(.8, 1.6), s1: .2, r: 1, g: rand(.35, .65), b: .1, floor: false }); ALI.PS.emit(new V3(p.x, 1.5, p.z), { vy: rand(1.5, 3), vx: rand(-.6, .6), vz: rand(-.6, .6), life: 3, s0: 1.4, s1: 5, r: .1, g: .1, b: .1, a: .55, drag: .4, floor: false }); }
+    if (w.life <= 0) { scene.remove(w.obj); w.gone = true; }
+  }
+  ALI.wrecks = ALI.wrecks.filter(w => !w.gone);
+  // --- fin : tous les avions sont tombés ---
+  if (ALI.phase === 'sky' && ALI.spawned >= ALI_PLANES && ALI.planes.every(p => p.state === 'dead') && !ALI.missiles.length) { ALI.phase = 'end'; ALI.endT = t; }
+  if (ALI.phase === 'sky' && t - ALI.skyT > 70) { ALI.phase = 'end'; ALI.endT = t; }
+  if (ALI.phase === 'end' && t - ALI.endT > 3) { ALI.phase = 'leave'; banner('ALI S’EN VA', ''); Snd.noise({ dur: 2.4, freq: 160, vol: .8, attack: .3 }); for (const tr of ALI.trucks) tr.leaveT = 0; }
+  if (ALI.phase === 'leave') {
+    for (const tr of ALI.trucks) { tr.leaveT += dt; tr.g.position.y = -tr.leaveT * 2.4; if (tr.g.position.y < -7) { scene.remove(tr.g); tr.gone = true; } }
+    ALI.trucks = ALI.trucks.filter(tr => !tr.gone);
+    if (!ALI.obj && !ALI.trucks.length) { ALI.on = false; ALI.phase = ''; }
+  }
+}
+function aliClear() {
+  aliTalk(''); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
+  if (ALI.obj) scene.remove(ALI.obj); ALI.obj = null;
+  for (const a of [ALI.trucks, ALI.planes, ALI.missiles, ALI.wrecks]) for (const o of a) scene.remove(o.g || o.obj);
+  ALI.trucks = []; ALI.planes = []; ALI.missiles = []; ALI.wrecks = []; ALI.on = false; ALI.phase = '';
 }
 
 // Jets de sang qui suivent la plaie pendant un court instant
@@ -1915,6 +2215,7 @@ function tryFire() {
 }
 function hitscan(o, d, def, muzzleW) {
   const world = rayWorld(o, d, 250); const hits = [];
+  aliRayPlanes(o, d, Math.min(world.t, 250), def.dmg * ST.dmgMul * (def.pellets || 1));
   for (const z of R.zombies) { if (z.dying) continue; const h = zombieRay(z, o, d); if (h && h.t < world.t) hits.push({ z, t: h.t, head: h.head }); }
   hits.sort((a, b) => a.t - b.t);
   const pierce = def.pierce || 1; let dmg = def.dmg * ST.dmgMul, n = 0, endT = world.t, res = { hit: false, head: false };
@@ -2061,7 +2362,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.4';
+const GAME_VERSION = 'v2.5';
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -2167,13 +2468,13 @@ function goFullscreen() {
 function resetRuntime() {
   for (const z of R.zombies) z.dispose(); for (const l of R.loot) scene.remove(l.group); for (const p of R.projectiles) scene.remove(p.mesh);
   R.zombies = []; R.loot = []; R.projectiles = []; R.timers = []; R.boss = null; $('bossBox').classList.add('hidden');
-  togglePhone(false);
+  togglePhone(false); aliClear();
   if (R.driving) { R.driving = false; Snd.engine(false); }
 }
 function startWave() {
   Snd.init(); computeStats(); resetRuntime(); spawnBarrels();
   R.wave = S.wave; R.waveState = 'pre'; R.preT = 3; R.spawned = 0; R.waveKills = 0; R.waveEarned = 0;
-  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false; R.night = 0; R.dawnFail = false; R.dawnWarn = false;
+  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false; R.night = 0; R.dawnFail = false; R.dawnWarn = false; R.aliDone = false;
   R.bossesLeft = w % 5 === 0 ? Math.floor(w / 5) : 0;
   Object.assign(player, { hp: ST.maxHp, armor: S.armor || 0, stamina: ST.maxSta, staLock: false, dead: false, crouch: 0 });
   player.pos.copy(WORLD.spawn); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; prepareCarForWave(); vmRoot.visible = true; R.carCam = null; R.crouchToggled = false; R.adsToggled = false;
@@ -2188,11 +2489,9 @@ function startWave() {
   else if (w === 1 && S.stats.kills === 0) setTimeout(() => { toast(`Déplacement : ${['forward', 'left', 'back', 'right'].map(a => keyLabel(settings.keys[a])).join(' ')} · Sprint ${keyLabel(settings.keys.sprint)} · Sauter ${keyLabel(settings.keys.jump)}`, '#ddd'); toast(`Recharger ${keyLabel(settings.keys.reload)} · Grenade ${keyLabel(settings.keys.grenade)} · Bombe collante ${keyLabel(settings.keys.sticky)} · Téléphone ${keyLabel(settings.keys.phone)}`, '#ddd'); }, 1500);
 }
 function updateWave(dt) {
-  if (R.waveState === 'pre') { R.preT -= dt; if (R.preT <= 0) R.waveState = 'active'; return; }
+  if (R.waveState === 'pre') { R.preT -= dt; if (R.preT <= 0) { R.waveState = 'active'; if (R.wave === 5 && !R.aliDone) { R.aliDone = true; aliStart(); } } return; }
   if (R.waveState === 'active') {
-    R.night = Math.min(1, (R.night || 0) + dt / nightLen(R.wave));
-    if (R.night > .85 && !R.dawnWarn) { R.dawnWarn = true; toast('🌅 Le jour va bientôt se lever : tue les derniers zombies !', '#ff8a4a'); }
-    if (R.night >= 1 && !R.dawnFail && remainingZombies() > 0) { dawnFail(); return; }
+    R.night = Math.min(.5, (R.night || 0) + dt / nightLen(R.wave)); // la nuit avance un peu, mais plus de lever du jour ni de chrono
     const alive = R.zombies.filter(z => !z.dying).length;
     R.spawnT -= dt;
     if (R.spawned < R.toSpawn && alive < R.maxAlive && R.spawnT <= 0) {
@@ -2369,8 +2668,7 @@ function updateHUD() {
   setW('stamBar', player.stamina / ST.maxSta * 100); $('stamBar').classList.toggle('locked', player.staLock);
   $('speedo').style.display = R.driving ? 'block' : 'none'; $('weaponBox').style.visibility = R.driving ? 'hidden' : 'visible'; $('crosshair').style.display = R.driving && !CAR.def.turret ? 'none' : '';
   if (R.driving) setText('speedo', `${Math.round(Math.abs(CAR.speed) * 3.6)} <small>KM/H · ${CAR.def.name} · ${Math.max(0, Math.round(CAR.hp / CAR.maxHp * 100))} %</small>`);
-  { const nl = nightLen(R.wave), n = R.night || 0, hrs = (22 + n * 8) % 24, hh = Math.floor(hrs), mm = Math.floor((hrs - hh) * 60), left = Math.max(0, Math.ceil((1 - n) * nl));
-    setText('clock', `${n > .6 ? '🌅' : '🌙'} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · lever du jour dans ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`); $('clock').style.color = left < 45 ? '#ff8a4a' : '#c8d0ff'; }
+  // (horloge / chrono du lever du jour retirés)
   setText('weaponName', def.name.toUpperCase());
   setText('ammo', `${W.reloadT > 0 ? '<span style="font-size:26px;color:#ffb400">RECHARGEMENT…</span>' : a.mag} <small>/ ${isFinite(def.reserve) ? a.reserve : '∞'}</small>`);
   $('ammo').classList.toggle('low', a.mag <= Math.ceil(magSize(id) * .25));
@@ -2975,14 +3273,20 @@ function renderAdmin() {
     ${B('god', (god ? '✔ ' : '') + '🛡 Mode Dieu', god ? 'on' : '')}${B('inf', (infAmmo ? '✔ ' : '') + '♾ Munitions infinies', infAmmo ? 'on' : '')}${B('heal', '❤️ Soigner + gilet')}
     ${B('kill', '☠ Tuer tous les zombies')}${B('boss', '👹 Faire venir un boss')}${B('skip', '⏭ Terminer la vague')}
   </div>
+  <div style="margin-top:12px;padding:10px;border:1px solid #6b4a2a;border-radius:6px;background:rgba(255,180,0,.06)">
+    <div style="font-size:13px;color:#ffb400;margin-bottom:6px">🧍 <b>ALI LE GÉANT</b> · arrive tout seul au début de la vague 5</div>
+    <div style="display:flex;gap:8px;align-items:center"><input id="admAliQ" type="text" maxlength="120" value="${ALI.question.replace(/"/g, '&quot;')}" placeholder="Question d'Ali" style="flex:1;background:#111;border:1px solid #555;color:#fff;padding:7px;border-radius:4px;font-size:13px">
+    ${B('ali', '▶ Déclencher Ali maintenant', 'green')}</div>
+  </div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><label style="font-size:13px;color:#ccc">Aller à la vague</label><input id="admWave" type="number" min="1" max="999" value="${S ? S.wave : 1}" style="width:80px;background:#111;border:1px solid #555;color:#fff;padding:6px;border-radius:4px"><button class="sbtn" data-adm="wave">OK</button></div>
   <p class="note">Les commandes de combat (tuer, boss, terminer la vague) agissent sur la vague en cours.</p>`;
   C.querySelectorAll('[data-adm]').forEach(b => b.onclick = () => adminAction(b.dataset.adm));
+  const aq = $('admAliQ'); if (aq) aq.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') adminAction('ali'); };
 }
 function adminAction(a) {
   if (!S) { Snd.deny(); return; }
   const live = adminFrom === 'game' && R.waveState;
-  if (NET.mode === 'client' && ['kill', 'boss', 'skip', 'wave'].includes(a)) { toast('En multijoueur, seul l’hôte peut faire ça', '#ffb400'); return; }
+  if (NET.mode === 'client' && ['kill', 'boss', 'skip', 'wave', 'ali'].includes(a)) { toast('En multijoueur, seul l’hôte peut faire ça', '#ffb400'); return; }
   switch (a) {
     case 'm1k': S.money += 1000; break; case 'm10k': S.money += 10000; break; case 'm100k': S.money += 100000; break;
     case 'weapons': for (const id in WEAPONS) if (!S.owned.includes(id)) { S.owned.push(id); S.ammo[id] = { mag: magSize(id), reserve: isFinite(WEAPONS[id].reserve) ? WEAPONS[id].reserve : 0 }; } break;
@@ -2998,6 +3302,11 @@ function adminAction(a) {
     case 'boss': if (live) { R.toSpawn++; R.spawned++; spawnZombie('boss'); } break;
     case 'skip': if (live) { for (const z of R.zombies) if (!z.dying) { tmpV2.set(0, 0, 1); killZombie(z, false, tmpV2); } R.spawned = R.toSpawn; R.bossesLeft = 0; } break;
     case 'wave': { const n = clamp(parseInt($('admWave').value) || 1, 1, 999); S.wave = n; if (live) { R.wave = n; } break; }
+    case 'ali': {
+      const q = ($('admAliQ').value || '').trim(); if (q) ALI.question = q;
+      if (!live) { toast('Ali ne peut venir que pendant une vague : lance la partie, puis F2', '#ffb400'); Snd.deny(); renderAdmin(); return; }
+      aliStart(); Snd.buy(); closeAdmin(); resumeGame(); return;
+    }
   }
   computeStats(); writeSave(); Snd.buy(); renderAdmin();
 }
@@ -3150,6 +3459,7 @@ function clientHandle(m) {
     case 'hurt': if (state === 'playing' || state === 'paused' || state === 'shop') hurtPlayer(m.d, new V3(m.x, 0, m.z)); break;
     case 'kill': { addMoney(m.r, false); S.stats.kills++; if (m.h) S.stats.headshots++; R.waveKills++; killPop(`+${cash(m.r)}${m.h ? '  TÊTE' : ''}`); Snd.kill(); dropLoot({ type: ZT_LIST[m.ty], pos: new V3(m.x, 0, m.z) }); break; }
     case 'boom': fxBoom(new V3(...m.p), m.r, m.s); break;
+    case 'ali': aliStart(m.q); break;
     case 'barrel': { const b = R.barrels[m.i]; if (b && !b.dead) { b.dead = true; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); } break; }
     case 'shot': remoteShot(m); break;
     case 'waveEnd': if (state === 'playing' || state === 'paused') { R.waveState = 'cleared'; banner('VAGUE TERMINÉE', 'Pratish t’attend'); Snd.waveClear(); R.clearedT = 3.5; } else if (state !== 'menu') { R.isReady = false; openShop(); } break;
@@ -3240,7 +3550,7 @@ function remoteShot(m) {
 function buildAvatar(pl) {
   const g = new THREE.Group(); let bones = null;
   if (ASSETS.merchant && MINFO) {
-    const c = SkeletonUtils.clone(ASSETS.merchant.scene); const col = new THREE.Color(TINTS[pl.id % TINTS.length]);
+    const c = SkeletonUtils.clone(ASSETS.merchant.scene); removeFaceHead(c); const col = new THREE.Color(TINTS[pl.id % TINTS.length]);
     c.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); o.material.color.lerp(col, .45); o.material.emissive = col.clone().multiplyScalar(.18); } });
     g.add(c); bones = boneMap(c);
     const gun = new THREE.Mesh(new THREE.BoxGeometry(.07, .1, .7), MAT.dark); gun.position.set(-.12, 1.22, .38); g.add(gun);
@@ -3342,7 +3652,7 @@ function frame(now) {
     for (const z of R.zombies) z.update(dt);
     if (NET.mode !== 'client') { const zs = R.zombies; for (let i = 0; i < zs.length; i++) { const a = zs[i]; if (a.dying) continue; for (let j = i + 1; j < zs.length; j++) { const b = zs[j]; if (b.dying) continue; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d2 = dx * dx + dz * dz, rr = a.radius + b.radius; if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2), k = (rr - d) / d * .5; a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k; } } } }
     R.zombies = R.zombies.filter(z => !z.removed);
-    updateProjectiles(dt); updateLoot(dt); updateAmbient(dt); updateGore(dt); updateSpurts(dt); carEffects(dt); if (mp) updateAvatars(dt);
+    updateProjectiles(dt); updateLoot(dt); updateAmbient(dt); updateGore(dt); updateSpurts(dt); carEffects(dt); aliUpdate(dt); if (mp) updateAvatars(dt);
     if (state === 'playing') { if (R.driving) updateCarCamera(dt); else updateCamera(dt); updateHUD(); }
   } else if (state === 'menu' || state === 'loading') {
     R.time += dt; updateAmbient(dt);
@@ -3388,7 +3698,7 @@ async function init() {
   if (ASSETS.zombie) ZINFO = prepBones(ASSETS.zombie.scene);
   initGrid(); buildGrid(); placeFires(); spawnBarrels(); buildMerchant(); buildCarObj();
   if (ASSETS.w_m4) setupRig(); else setupFallbackGuns();
-  initPreview(); applyQuality(); Music.init();
+  initPreview(); applyQuality(); Music.init(); setTimeout(() => loadAliAssets().catch(() => { ALI.ready = true; }), 3000);
   $('fps').style.display = settings.showFps ? '' : 'none';
   // Zombies de décor dans le menu
   S = newSave(); computeStats();
