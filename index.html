@@ -93,6 +93,7 @@ body.freemouse #game canvas{cursor:none}
 #deadMsg{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:64px;color:#ff3b30;text-shadow:0 4px 16px #000;display:none}
 #deadMsg small{display:block;font-size:20px;color:#ddd;letter-spacing:2px}
 *{touch-action:manipulation}
+body.touchon input,body.touchon select,body.touchon textarea{font-size:16px!important}
 html,body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .overlay{overflow:auto;-webkit-overflow-scrolling:touch}
 .overlay>*{margin:auto;flex-shrink:0;zoom:var(--uz,1)}
@@ -1938,6 +1939,8 @@ function hitscan(o, d, def, muzzleW) {
 /* =====================================================================
    ENTRÉES (clavier / souris personnalisables)
    ===================================================================== */
+// iPhone / iPad : Safari n'a pas l'API de capture du curseur, on évite que le jeu plante en l'appelant
+if (!document.exitPointerLock) document.exitPointerLock = document.webkitExitPointerLock ? document.webkitExitPointerLock.bind(document) : () => { };
 const down = new Set();
 const normCode = c => ({ ShiftRight: 'ShiftLeft', AltRight: 'AltLeft', ControlRight: 'ControlLeft', MetaRight: 'MetaLeft' })[c] || c;
 const TOUCH = { on: false, mx: 0, mz: 0, held: new Set(), last: 0 };
@@ -2057,6 +2060,9 @@ function uiScale() {
   document.documentElement.style.setProperty('--uz', uz.toFixed(3)); document.documentElement.style.setProperty('--hz', hz.toFixed(3));
 }
 addEventListener('resize', uiScale); uiScale();
+TOUCH.on = touchWanted();
+const GAME_VERSION = 'v2.4';
+try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
   if (!rq || document.fullscreenElement || document.webkitFullscreenElement) return;
