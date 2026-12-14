@@ -1576,7 +1576,7 @@ function removeFaceHead(root) { // pour les avatars des joueurs : on remet la t�
    Se déclenche tout seul au début de la vague 5, ou depuis le panneau admin.
    ===================================================================== */
 const ALI = { on: false, t: 0, phase: '', anchor: new V3(), fwd: new V3(), right: new V3(), obj: null, bones: null, trucks: [], planes: [], missiles: [], wrecks: [], fired: 0, nextFire: 0, spawned: 0, nextPlane: 0, endT: 0,
-  question: 'Hé ! Vous avez déjà vu un vrai spectacle dans le ciel ?', assets: null, PF: null, PS: null, said: false };
+  question: 'Mais madame Mathis mange une crêpe au mazout', assets: null, PF: null, PS: null, said: false };
 const ALI_SCALE = 15, ALI_PLANES = 14, ALI_MISSILES = 8;
 let aliAssetsP = null;
 function loadAliAssets() {
@@ -1592,14 +1592,28 @@ function loadAliAssets() {
   })();
   return aliAssetsP;
 }
+// bulle de dialogue en 3D, au-dessus de la tête d'Ali (pas en plein écran)
 function aliTalk(txt) {
-  let el = $('aliTalk');
-  if (!el) {
-    el = document.createElement('div'); el.id = 'aliTalk';
-    el.style.cssText = 'position:fixed;left:50%;top:15%;transform:translateX(-50%);z-index:15;max-width:min(760px,90vw);background:rgba(255,250,235,.96);color:#1a1208;font:700 26px/1.25 Impact,Arial Black,sans-serif;padding:14px 26px;border-radius:22px;border:4px solid #1a1208;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none';
-    document.body.appendChild(el);
-  }
-  if (txt) { el.innerHTML = '<span style="color:#b3121b">ALI :</span> « ' + txt.replace(/</g, '&lt;') + ' »'; el.style.opacity = 1; } else el.style.opacity = 0;
+  if (ALI.bubble) { if (ALI.bubble.parent) ALI.bubble.parent.remove(ALI.bubble); ALI.bubble.material.map.dispose(); ALI.bubble.material.dispose(); ALI.bubble = null; }
+  if (!txt || !ALI.obj) return;
+  const W = 1024, H = 380;
+  const tex = canvasTex(W, H, (c, w, h) => {
+    c.font = 'bold 68px Impact, Arial Black, sans-serif';
+    // texte sur 3 lignes maximum
+    const words = txt.split(' '), lines = ['']; for (const wd of words) { const t = (lines[lines.length - 1] + ' ' + wd).trim(); if (c.measureText(t).width > w - 110 && lines[lines.length - 1]) lines.push(wd); else lines[lines.length - 1] = t; }
+    const bh = 290, r = 50;
+    c.fillStyle = 'rgba(255,250,235,.97)'; c.strokeStyle = '#1a1208'; c.lineWidth = 10;
+    c.beginPath(); c.moveTo(r + 8, 8); c.arcTo(w - 8, 8, w - 8, bh, r); c.arcTo(w - 8, bh, 8, bh, r);
+    c.lineTo(w / 2 + 50, bh); c.lineTo(w / 2, h - 10); c.lineTo(w / 2 - 50, bh); // pointe vers la tête
+    c.arcTo(8, bh, 8, 8, r); c.arcTo(8, 8, w - 8, 8, r); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#1a1208'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const n = Math.min(3, lines.length), lh = 78, y0 = bh / 2 + 4 - (n - 1) * lh / 2;
+    lines.slice(0, 3).forEach((l, k) => c.fillText(l, w / 2, y0 + k * lh, w - 90));
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, fog: false }));
+  sp.renderOrder = 10; sp.center.set(.5, 0); // la pointe en bas, posée au-dessus de la tête
+  const k = 1 / ALI_SCALE; sp.scale.set(28 * k, 28 * H / W * k, 1); sp.position.set(0, 1.95, 0);
+  ALI.obj.add(sp); ALI.bubble = sp;
 }
 function aliSay(txt) {
   aliTalk(txt);
@@ -1755,7 +1769,7 @@ function aliUpdate(dt) {
   if (g) {
     const H = ALI_SCALE * 1.7;
     if (ALI.phase === 'rise') { g.position.y = Math.min(0, -H + t / 2.4 * H); if (Math.random() < .6) ALI.PS.emit(new V3(g.position.x + rand(-5, 5), .3, g.position.z + rand(-5, 5)), { vy: rand(1, 3), vx: rand(-2, 2), vz: rand(-2, 2), life: 2, s0: 1.5, s1: 4, r: .3, g: .27, b: .24, a: .5, floor: false }); R.shake = Math.max(R.shake, .25); }
-    if (ALI.phase === 'leave') { g.position.y -= dt * H / 3; if (g.position.y < -H) { scene.remove(g); ALI.obj = null; } }
+    if (ALI.phase === 'leave') { g.position.y -= dt * H / 3; if (g.position.y < -H) { aliTalk(''); scene.remove(g); ALI.obj = null; } }
     else g.position.y += Math.sin(t * 2.2) * .02;
     const B = ALI.bones, I = MINFO;
     if (B && I) {
@@ -1852,7 +1866,7 @@ function aliUpdate(dt) {
 }
 function aliClear() {
   aliTalk(''); aliStopDrone(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
-  if (ALI.obj) scene.remove(ALI.obj); ALI.obj = null;
+  if (ALI.obj) scene.remove(ALI.obj); ALI.obj = null; const old = $('aliTalk'); if (old) old.remove();
   for (const a of [ALI.trucks, ALI.planes, ALI.missiles, ALI.wrecks]) for (const o of a) scene.remove(o.g || o.obj);
   ALI.trucks = []; ALI.planes = []; ALI.missiles = []; ALI.wrecks = []; ALI.on = false; ALI.phase = '';
 }
@@ -2413,7 +2427,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.6';
+const GAME_VERSION = 'v2.7';
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
