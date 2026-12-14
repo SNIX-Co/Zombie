@@ -349,7 +349,7 @@ body.tplay #speedo{bottom:auto;top:110px}
 <div id="shop" class="overlay hidden">
   <div class="panel">
     <div class="shop-head">
-      <div class="merchant"><div class="face" style="background:#2a1a12 url(face_pratish.jpg) 50% 48%/185% no-repeat"></div><div>
+      <div class="merchant"><div class="face" style="background:#2a1a12 url(face_pratish.jpg?v=2) 50% 48%/185% no-repeat"></div><div>
         <div class="tf" style="font-size:30px;color:#ffb400">PRATISH LE MARCHAND</div>
         <div class="quote" id="shopQuote"></div></div></div>
       <div class="shop-money tf" id="shopMoney">$0</div>
@@ -1540,14 +1540,14 @@ function animMerchant(t) {
 const FACE_TEX = {};
 function faceTex(name) {
   if (FACE_TEX[name]) return FACE_TEX[name];
-  const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; FACE_TEX[name] = t;
+  const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; FACE_TEX[name] = t; // photo en 2048 px, améliorée par IA
   const img = new Image(); let tries = [`assets/${name}.jpg`, `${name}.jpg`];
   img.onload = () => { t.image = img; t.needsUpdate = true; };
-  img.onerror = () => { tries.shift(); if (tries.length) img.src = tries[0]; };
-  img.src = tries[0]; return t;
+  img.onerror = () => { tries.shift(); if (tries.length) img.src = tries[0] + '?v=2'; };
+  img.src = tries[0] + '?v=2'; return t;
 }
 const FACE_GEO = (() => {
-  const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position, UV = g.attributes.uv;
+  const g = new THREE.SphereGeometry(1, 64, 48), P = g.attributes.position, UV = g.attributes.uv;
   // projection de face : la photo couvre l'avant, l'arrière prend la couleur des cheveux (bord de l'image)
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = z > .2 ? 1 : 1 + (.2 - z) * 3.2; UV.setXY(i, .5 + x * .25 * s, .5 + y * .36 * s); }
   return g;
@@ -2427,7 +2427,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.7';
+const GAME_VERSION = 'v2.8';
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
