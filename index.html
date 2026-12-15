@@ -110,7 +110,7 @@ body.touchon #fps{left:calc(7px + env(safe-area-inset-left,0px))}
 body.touchon .overlay{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #tLook{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #tStickZone{position:absolute;left:0;bottom:0;width:42%;height:72%;pointer-events:auto;touch-action:none}
-#tStick{position:absolute;width:calc(var(--u) * 26);height:calc(var(--u) * 26);margin:calc(var(--u) * -13) 0 0 calc(var(--u) * -13);border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(0,0,0,.18);left:calc(var(--u) * 20);top:calc(100% - var(--u) * 19);opacity:.45;transition:opacity .15s}
+#tStick{position:absolute;width:calc(var(--u) * 26);height:calc(var(--u) * 26);margin:calc(var(--u) * -13) 0 0 calc(var(--u) * -13);border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(0,0,0,.18);left:calc(var(--u) * 22);top:30.5%;opacity:.45;transition:opacity .15s}
 #tStick.on{opacity:1}
 #tStick i{position:absolute;left:50%;top:50%;width:calc(var(--u) * 11);height:calc(var(--u) * 11);margin:calc(var(--u) * -5.5) 0 0 calc(var(--u) * -5.5);border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 10px rgba(0,0,0,.5)}
 #tStick.run i{background:rgba(255,180,0,.85)}
@@ -1572,7 +1572,7 @@ function removeFaceHead(root) { // pour les avatars des joueurs : on remet la t�
 
 /* =====================================================================
    ALI LE GÉANT + BATAILLE AÉRIENNE (2 lanceurs NASAMS × 4 missiles)
-   Se déclenche tout seul au début de la vague 5, ou depuis le panneau admin.
+   Se déclenche tout seul au début de la vague 3, ou depuis le panneau admin.
    ===================================================================== */
 const ALI = { on: false, t: 0, phase: '', anchor: new V3(), fwd: new V3(), right: new V3(), obj: null, bones: null, trucks: [], planes: [], missiles: [], wrecks: [], fired: 0, nextFire: 0, spawned: 0, nextPlane: 0, endT: 0,
   question: 'Mais madame Mathis mange une crêpe au mazout', assets: null, PF: null, PS: null, said: false };
@@ -2426,7 +2426,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.9';
+const GAME_VERSION = 'v2.10';
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -2469,13 +2469,14 @@ function goFullscreen() {
     const sprint = Math.hypot(TOUCH.mx, TOUCH.mz) > .93 && TOUCH.mz < -.6;
     if (sprint) TOUCH.held.add('sprint'); else TOUCH.held.delete('sprint'); stick.classList.toggle('run', sprint);
   };
-  const stickEnd = () => { sid = null; TOUCH.mx = TOUCH.mz = 0; TOUCH.held.delete('sprint'); stick.classList.remove('on', 'run'); knob.style.transform = ''; };
+  const stickEnd = () => { sid = null; TOUCH.mx = TOUCH.mz = 0; TOUCH.held.delete('sprint'); stick.classList.remove('on', 'run'); knob.style.transform = ''; stick.style.left = stick.style.top = ''; }; // revient au centre
   zone.addEventListener('pointerdown', e => {
     e.preventDefault(); TOUCH.last = performance.now(); if (sid !== null) return; sid = e.pointerId; capture(zone, e);
-    const r = R0(); cx = Math.max(e.clientX, r + 10); cy = Math.min(e.clientY, innerHeight - r - 10);
-    stick.style.left = cx + 'px'; stick.style.top = cy + 'px'; stick.classList.add('on'); stickSet(e.clientX, e.clientY);
+    // coordonnées dans la zone (avant, le joystick apparaissait plus bas que le doigt)
+    const r = R0(), zr = zone.getBoundingClientRect(); cx = Math.max(e.clientX - zr.left, r + 10); cy = clamp(e.clientY - zr.top, r + 10, zr.height - r - 10);
+    stick.style.left = cx + 'px'; stick.style.top = cy + 'px'; stick.classList.add('on'); stickSet(e.clientX - zr.left, e.clientY - zr.top);
   });
-  zone.addEventListener('pointermove', e => { if (e.pointerId === sid) stickSet(e.clientX, e.clientY); });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === sid) { const zr = zone.getBoundingClientRect(); stickSet(e.clientX - zr.left, e.clientY - zr.top); } });
   ['pointerup', 'pointercancel'].forEach(t => zone.addEventListener(t, e => { if (e.pointerId === sid) stickEnd(); }));
 
   // --- boutons
@@ -2553,7 +2554,7 @@ function startWave() {
   else if (w === 1 && S.stats.kills === 0) setTimeout(() => { toast(`Déplacement : ${['forward', 'left', 'back', 'right'].map(a => keyLabel(settings.keys[a])).join(' ')} · Sprint ${keyLabel(settings.keys.sprint)} · Sauter ${keyLabel(settings.keys.jump)}`, '#ddd'); toast(`Recharger ${keyLabel(settings.keys.reload)} · Grenade ${keyLabel(settings.keys.grenade)} · Bombe collante ${keyLabel(settings.keys.sticky)} · Téléphone ${keyLabel(settings.keys.phone)}`, '#ddd'); }, 1500);
 }
 function updateWave(dt) {
-  if (R.waveState === 'pre') { R.preT -= dt; if (R.preT <= 0) { R.waveState = 'active'; if (R.wave === 5 && !R.aliDone) { R.aliDone = true; aliStart(); } } return; }
+  if (R.waveState === 'pre') { R.preT -= dt; if (R.preT <= 0) { R.waveState = 'active'; if (R.wave === 3 && !R.aliDone) { R.aliDone = true; aliStart(); } } return; }
   if (R.waveState === 'active') {
     if (ALI.pending && state === 'playing') { ALI.pending = false; aliStart(); }
     R.night = Math.min(.5, (R.night || 0) + dt / nightLen(R.wave)); // la nuit avance un peu, mais plus de lever du jour ni de chrono
@@ -3338,7 +3339,7 @@ function renderAdmin() {
     ${B('k99', '☠ Tuer 99 % (il en reste 1)')}${B('ali', '🧍 Faire venir Ali', 'green')}
   </div>
   <div style="margin-top:12px;padding:10px;border:1px solid #6b4a2a;border-radius:6px;background:rgba(255,180,0,.06)">
-    <div style="font-size:13px;color:#ffb400;margin-bottom:6px">🧍 <b>ALI LE GÉANT</b> · arrive tout seul au début de la vague 5</div>
+    <div style="font-size:13px;color:#ffb400;margin-bottom:6px">🧍 <b>ALI LE GÉANT</b> · arrive tout seul au début de la vague 3</div>
     <div style="display:flex;gap:8px;align-items:center"><input id="admAliQ" type="text" maxlength="120" value="${ALI.question.replace(/"/g, '&quot;')}" placeholder="Question d'Ali" style="flex:1;background:#111;border:1px solid #555;color:#fff;padding:7px;border-radius:4px;font-size:13px">
     ${B('ali', '▶ Déclencher Ali maintenant', 'green')}</div>
   </div>
