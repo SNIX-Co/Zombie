@@ -18,6 +18,7 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 - **Glisser à droite** : regarder autour
 - **Boutons** : TIRER (on peut glisser dessus pour viser en tirant), VISER, RECHARGER, CHANGER D'ARME, SAUTER, ACCROUPIR (en sprintant = glissade), PRATISH (ouvre sa boutique où que tu sois), GRENADE, COLLANTE, TÉLÉPHONE, SOIN, LAMPE, MONTER (près d'une voiture), PAUSE, PLEIN ÉCRAN
 - **En voiture** : FREIN, SORTIR, GYRO, REPLACER ; voiture de police : TIRER = minigun, ROQUETTES
+- Sur iPhone, pour jouer en plein écran : bouton Partager de Safari → « Sur l'écran d'accueil », puis lance le jeu depuis l'icône.
 - Sur téléphone, la qualité graphique démarre en « moyenne » pour rester fluide.
 
 ## Commandes par défaut (modifiables dans Paramètres → Contrôles)
@@ -28,7 +29,7 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 | Tirer / Viser | Clic gauche / Clic droit |
 | Recharger | R |
 | Changer d'arme (pistolet ↔ principale) | E ou molette |
-| Sprint (barre d'endurance) | MAJ |
+| Sprint (illimité) | MAJ |
 | Glissade | sprinter puis ALT |
 | S'accroupir / Sauter | ALT / ESPACE |
 | Grenade / Bombe collante | G / T |
@@ -55,10 +56,10 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 - **Pratish le marchand** (« le marchand de crêpes au mazout ») : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
 - **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma.
 - **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
-  - Lotus Elise : 60 000 $
-  - Vapid Dominator GTX : 95 000 $
-  - Grotti Carbonizzare : 130 000 $
-  - Police Interceptor blindée : 200 000 $ (tourelle minigun + 2 RPG, gyrophares)
+  - Lotus Elise : 30 000 $
+  - Vapid Dominator GTX : 47 500 $
+  - Grotti Carbonizzare : 65 000 $
+  - Police Interceptor blindée : 100 000 $ (tourelle minigun + 2 RPG, gyrophares)
   
   Les véhicules s'abîment : fumée du moteur, carrosserie cabossée, puis explosion. Ils sont réparés gratuitement entre les vagues.
 - **Sauvegarde** automatique dans le navigateur, avec export et import d'un fichier `.json`.
