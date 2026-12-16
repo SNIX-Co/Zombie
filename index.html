@@ -2426,7 +2426,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.11';
+const GAME_VERSION = 'v2.12';
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -3387,6 +3387,7 @@ function adminAction(a) {
    ===================================================================== */
 const NET = { attempt: 0, via: '', mode: null, peer: null, conns: new Map(), conn: null, myId: 0, code: '', nextPid: 2, players: new Map(), zid: 1, puppets: new Map(), sendT: 0, wstate: 'pre', remaining: 0, curKiller: 0, ready: new Set(), status: '', err: '', lastEnraged: false, bossId: 0 };
 const PEER_PREFIX = 'deadwave-v1-';
+const MAX_PLAYERS = 6; // l'hôte + 5 amis
 const ZT_LIST = ['walker', 'runner', 'tank', 'boss'], PARTS = ['head', 'L_arm', 'R_arm', 'L_leg', 'R_leg'];
 const TINTS = [0x4fa3ff, 0xff6a4a, 0x7dff8a, 0xffd040, 0xc070ff, 0x40e0d0];
 const q2 = v => Math.round(v * 100) / 100;
@@ -3598,7 +3599,7 @@ function netSend(m) { if (NET.mode === 'host') broadcast(m); else if (NET.mode =
 /* ---------- Hôte ---------- */
 function onHostConn(conn) {
   conn.on('open', () => {
-    if (NET.conns.size >= 5) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return; }
+    if (NET.conns.size >= 12) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return; } // garde-fou ; la vraie limite (6 joueurs) est vérifiée au « hello »
     const pid = NET.nextPid++; NET.conns.set(pid, { conn, pid });
     conn.on('data', m => hostHandle(pid, m));
     conn.on('close', () => { const pl = NET.players.get(pid); if (pl) { toast(`👋 ${pl.name} est parti`, '#aaa'); removeAvatar(pl); } NET.players.delete(pid); NET.conns.delete(pid); NET.ready.delete(pid); broadcast({ t: 'left', id: pid }); updateMpList(); renderMp(); checkAllDead(); });
@@ -3608,6 +3609,7 @@ function hostHandle(pid, m) {
   const pl = NET.players.get(pid);
   switch (m.t) {
     case 'hello': {
+      if (!NET.players.has(pid) && NET.players.size >= MAX_PLAYERS) { sendTo(pid, { t: 'full' }); const cc = NET.conns.get(pid); setTimeout(() => { try { cc && cc.conn.close(); } catch (e) { } }, 300); break; }
       const p = { id: pid, name: String(m.name || 'Joueur').slice(0, 16), alive: true, pos: new V3(WORLD.spawn.x, 0, WORLD.spawn.z), tgt: new V3(WORLD.spawn.x, 0, WORLD.spawn.z), yaw: 0, f: 0 };
       NET.players.set(pid, p); sendTo(pid, { t: 'welcome', id: pid, code: NET.code, players: [...NET.players.values()].map(x => [x.id, x.name]) });
       broadcast({ t: 'joined', id: pid, name: p.name }, pid); toast(`👥 ${p.name} a rejoint la partie`, '#7dff8a'); updateMpList(); renderMp();
@@ -3651,7 +3653,7 @@ function hostSnapshot() {
 function clientHandle(m) {
   switch (m.t) {
     case 'welcome': if (!S) { S = sanitizeSave(loadJSON(SAVE_KEY) || newSave()); computeStats(); } NET.myId = m.id; NET.status = ''; NET.players = new Map(m.players.map(([id, name]) => [id, { id, name, alive: true }])); toast('✔ Connecté ! En attente de l’hôte…', '#7dff8a'); updateMpList(); renderMp(); break;
-    case 'full': NET.err = 'La partie est pleine (6 joueurs max).'; leaveNet(); renderMp(); break;
+    case 'full': NET.err = 'La partie est pleine (' + MAX_PLAYERS + ' joueurs max).'; leaveNet(); renderMp(); break;
     case 'joined': NET.players.set(m.id, { id: m.id, name: m.name, alive: true }); toast(`👥 ${m.name} a rejoint la partie`, '#7dff8a'); updateMpList(); break;
     case 'left': { const pl = NET.players.get(m.id); if (pl) { removeAvatar(pl); toast(`👋 ${pl.name} est parti`, '#aaa'); } NET.players.delete(m.id); updateMpList(); break; }
     case 'start': startWaveClient(m.wave, m.barrels); break;
@@ -3809,7 +3811,7 @@ function renderMp() {
     h = `<div class="row"><label>Ton pseudo</label><input id="mpName" maxlength="16" value="${(settings.name || '').replace(/"/g, '')}" placeholder="Pseudo" style="background:#111;border:1px solid #555;color:#fff;padding:8px;border-radius:4px;width:220px"></div>
       <button class="btn tf primary" id="mpHost">CRÉER UNE PARTIE</button>
       <div style="display:flex;gap:8px;margin-top:8px"><input id="mpCode" maxlength="6" placeholder="CODE" style="flex:1;min-width:0;background:#111;border:1px solid #555;color:#fff;font-size:24px;padding:8px 12px;border-radius:5px;letter-spacing:6px;text-transform:uppercase"><button class="btn tf" id="mpJoin" style="width:auto;margin:0;flex-shrink:0">REJOINDRE</button></div>
-      <p class="note">Jusqu'à 6 joueurs en pair-à-pair (WebRTC) : pas de serveur à payer, le jeu reste sur GitHub Pages. Le PC de l'hôte calcule les zombies. Certains réseaux (école, entreprise) bloquent les connexions directes.</p>`;
+      <p class="note">Jusqu'à 6 joueurs (l'hôte + 5 amis), chacun avec sa couleur. L'appareil de l'hôte calcule les zombies : il doit garder le jeu ouvert. Si la connexion directe est bloquée, le jeu passe tout seul par un relais internet.</p>`;
   }
   C.innerHTML = h + err;
   const nm = $('mpName'); if (nm) nm.onchange = nm.oninput = () => { settings.name = nm.value.trim(); saveSettings(); };
