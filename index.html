@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <link rel="manifest" href="manifest.webmanifest">
 <title>ZOMBIE MOZAMBIC™ — Survie zombie FPS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2426,7 +2427,19 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.12';
+const GAME_VERSION = 'v2.13';
+// Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
+(function autoUpdate() {
+  if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+  const check = () => fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const m = t.match(/const GAME_VERSION = '([^']+)'/); if (!m || m[1] === GAME_VERSION) return;
+    const key = 'zm_upd_' + m[1]; let tried = false; try { tried = sessionStorage.getItem(key); sessionStorage.setItem(key, '1'); } catch (e) { }
+    if (tried) return;
+    if (typeof state === 'undefined' || state === 'menu') location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+    else toast('🔄 Nouvelle version ' + m[1] + ' disponible : elle se chargera au retour au menu', '#ffb400');
+  }).catch(() => { });
+  setTimeout(check, 1500); setInterval(() => { if (typeof state !== 'undefined' && state === 'menu') check(); }, 120000);
+})();
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -3563,7 +3576,7 @@ async function joinGame(code) {
     if (how === 'relay' && NET.peer) { try { NET.peer.destroy(); } catch (e) { } NET.peer = null; }
     c.on('data', m => { if (m && m.t === 'welcome') clearTimeout(to); clientHandle(m); });
     c.on('close', () => { if (NET.mode === 'client' && NET.conn === c) { toast('Déconnecté de l’hôte', '#ff6a4a'); leaveNet(); if (state !== 'menu') quitToMenu(); else renderMp(); } });
-    c.send({ t: 'hello', name: myName() });
+    c.send({ t: 'hello', name: myName(), v: GAME_VERSION });
   };
   // 1) connexion directe (rapide quand le réseau la permet)
   (async () => {
@@ -3609,6 +3622,7 @@ function hostHandle(pid, m) {
   const pl = NET.players.get(pid);
   switch (m.t) {
     case 'hello': {
+      if (m.v !== GAME_VERSION) { sendTo(pid, { t: 'oldver', v: GAME_VERSION }); const cv = NET.conns.get(pid); setTimeout(() => { try { cv && cv.conn.close(); } catch (e) { } }, 400); toast('⚠ Un joueur a une autre version du jeu (' + (m.v || 'ancienne') + ') : il doit recharger', '#ffb400'); break; }
       if (!NET.players.has(pid) && NET.players.size >= MAX_PLAYERS) { sendTo(pid, { t: 'full' }); const cc = NET.conns.get(pid); setTimeout(() => { try { cc && cc.conn.close(); } catch (e) { } }, 300); break; }
       const p = { id: pid, name: String(m.name || 'Joueur').slice(0, 16), alive: true, pos: new V3(WORLD.spawn.x, 0, WORLD.spawn.z), tgt: new V3(WORLD.spawn.x, 0, WORLD.spawn.z), yaw: 0, f: 0 };
       NET.players.set(pid, p); sendTo(pid, { t: 'welcome', id: pid, code: NET.code, players: [...NET.players.values()].map(x => [x.id, x.name]) });
@@ -3652,6 +3666,7 @@ function hostSnapshot() {
 /* ---------- Client ---------- */
 function clientHandle(m) {
   switch (m.t) {
+    case 'oldver': NET.err = 'Vous n’avez pas la même version du jeu : l’hôte a la ' + m.v + ', toi la ' + GAME_VERSION + '. Fermez le jeu et rouvrez-le tous les deux (la mise à jour se fait toute seule), puis réessayez.'; leaveNet(); renderMp(); break;
     case 'welcome': if (!S) { S = sanitizeSave(loadJSON(SAVE_KEY) || newSave()); computeStats(); } NET.myId = m.id; NET.status = ''; NET.players = new Map(m.players.map(([id, name]) => [id, { id, name, alive: true }])); toast('✔ Connecté ! En attente de l’hôte…', '#7dff8a'); updateMpList(); renderMp(); break;
     case 'full': NET.err = 'La partie est pleine (' + MAX_PLAYERS + ' joueurs max).'; leaveNet(); renderMp(); break;
     case 'joined': NET.players.set(m.id, { id: m.id, name: m.name, alive: true }); toast(`👥 ${m.name} a rejoint la partie`, '#7dff8a'); updateMpList(); break;
@@ -3811,7 +3826,7 @@ function renderMp() {
     h = `<div class="row"><label>Ton pseudo</label><input id="mpName" maxlength="16" value="${(settings.name || '').replace(/"/g, '')}" placeholder="Pseudo" style="background:#111;border:1px solid #555;color:#fff;padding:8px;border-radius:4px;width:220px"></div>
       <button class="btn tf primary" id="mpHost">CRÉER UNE PARTIE</button>
       <div style="display:flex;gap:8px;margin-top:8px"><input id="mpCode" maxlength="6" placeholder="CODE" style="flex:1;min-width:0;background:#111;border:1px solid #555;color:#fff;font-size:24px;padding:8px 12px;border-radius:5px;letter-spacing:6px;text-transform:uppercase"><button class="btn tf" id="mpJoin" style="width:auto;margin:0;flex-shrink:0">REJOINDRE</button></div>
-      <p class="note">Jusqu'à 6 joueurs (l'hôte + 5 amis), chacun avec sa couleur. L'appareil de l'hôte calcule les zombies : il doit garder le jeu ouvert. Si la connexion directe est bloquée, le jeu passe tout seul par un relais internet.</p>`;
+      <p class="note">Version du jeu : <b>${GAME_VERSION}</b> (tout le monde doit avoir la même). Jusqu'à 6 joueurs (l'hôte + 5 amis), chacun avec sa couleur. L'appareil de l'hôte calcule les zombies : il doit garder le jeu ouvert. Si la connexion directe est bloquée, le jeu passe tout seul par un relais internet.</p>`;
   }
   C.innerHTML = h + err;
   const nm = $('mpName'); if (nm) nm.onchange = nm.oninput = () => { settings.name = nm.value.trim(); saveSettings(); };
