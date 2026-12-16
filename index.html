@@ -2426,7 +2426,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.10';
+const GAME_VERSION = 'v2.11';
 try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -3385,7 +3385,7 @@ function adminAction(a) {
 /* =====================================================================
    MULTIJOUEUR (pair-à-pair WebRTC via PeerJS) — l'hôte calcule les zombies
    ===================================================================== */
-const NET = { mode: null, peer: null, conns: new Map(), conn: null, myId: 0, code: '', nextPid: 2, players: new Map(), zid: 1, puppets: new Map(), sendT: 0, wstate: 'pre', remaining: 0, curKiller: 0, ready: new Set(), status: '', err: '', lastEnraged: false, bossId: 0 };
+const NET = { attempt: 0, via: '', mode: null, peer: null, conns: new Map(), conn: null, myId: 0, code: '', nextPid: 2, players: new Map(), zid: 1, puppets: new Map(), sendT: 0, wstate: 'pre', remaining: 0, curKiller: 0, ready: new Set(), status: '', err: '', lastEnraged: false, bossId: 0 };
 const PEER_PREFIX = 'deadwave-v1-';
 const ZT_LIST = ['walker', 'runner', 'tank', 'boss'], PARTS = ['head', 'L_arm', 'R_arm', 'L_leg', 'R_leg'];
 const TINTS = [0x4fa3ff, 0xff6a4a, 0x7dff8a, 0xffd040, 0xc070ff, 0x40e0d0];
@@ -3424,38 +3424,167 @@ async function openPeer(id) {
     p.on('error', e => { if (!done) { done = true; p.destroy(); rej(e); } else netError(e); });
   });
 }
-function netError(e) { console.warn('[NET]', e); const t = e && e.type; if (t === 'peer-unavailable') { NET.err = 'Aucune partie avec ce code. Vérifie le code (et que l’hôte est bien sur l’écran multijoueur).'; leaveNet(); renderMp(); } else if (t === 'network' || t === 'server-error' || t === 'socket-error') { NET.err = 'Serveur de connexion injoignable. Réessaie dans un instant.'; renderMp(); } }
+/* ---------- Relais internet (MQTT sur WebSocket sécurisé) : marche même quand la connexion directe est bloquée ---------- */
+const RELAY_BROKERS = new URLSearchParams(location.search).get('relay') ? [new URLSearchParams(location.search).get('relay')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const RELAY_ROOT = 'zombiemozambic/v3/';
+function mqttClient(url, onMsg) {
+  return new Promise((res, rej) => {
+    let ws; try { ws = new WebSocket(url, ['mqtt']); } catch (e) { rej(e); return; }
+    ws.binaryType = 'arraybuffer'; const enc = new TextEncoder(), dec = new TextDecoder();
+    let buf = new Uint8Array(0), ok = false, ping = 0, pid = 1;
+    const to = setTimeout(() => { if (!ok) { try { ws.close(); } catch (e) { } rej(new Error('délai')); } }, 6000);
+    const len = n => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; };
+    const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const pkt = (h, body) => new Uint8Array([h, ...len(body.length), ...body]);
+    const send = p => { if (ws.readyState === 1) ws.send(p); };
+    const cid = 'zm' + Math.random().toString(36).slice(2, 12);
+    const c = {
+      url, open: false,
+      sub(t) { const id = pid++ & 0xffff || 1; send(pkt(0x82, [id >> 8, id & 255, ...str(t), 0])); },
+      pub(t, s) { const tb = str(t), pb = enc.encode(s); const body = new Uint8Array(tb.length + pb.length); body.set(tb); body.set(pb, tb.length); const l = len(body.length); const p = new Uint8Array(1 + l.length + body.length); p[0] = 0x30; p.set(l, 1); p.set(body, 1 + l.length); send(p); },
+      close() { c.open = false; clearInterval(ping); try { send(new Uint8Array([0xe0, 0])); ws.close(); } catch (e) { } },
+      onclose: null
+    };
+    ws.onopen = () => send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 45, ...str(cid)]));
+    ws.onerror = () => { if (!ok) { clearTimeout(to); rej(new Error('erreur')); } };
+    ws.onclose = () => { clearInterval(ping); const was = c.open; c.open = false; if (!ok) { clearTimeout(to); rej(new Error('fermé')); } else if (was && c.onclose) c.onclose(); };
+    ws.onmessage = ev => {
+      const d = new Uint8Array(ev.data), nb = new Uint8Array(buf.length + d.length); nb.set(buf); nb.set(d, buf.length); buf = nb;
+      for (;;) {
+        if (buf.length < 2) break; let m = 1, v = 0, i = 1, b;
+        do { if (i >= buf.length) return; b = buf[i++]; v += (b & 127) * m; m *= 128; } while (b & 128);
+        if (buf.length < i + v) break;
+        const h0 = buf[0], type = h0 >> 4, body = buf.slice(i, i + v); buf = buf.slice(i + v);
+        if (type === 2) { if (body[1] === 0) { ok = true; c.open = true; clearTimeout(to); ping = setInterval(() => send(new Uint8Array([0xc0, 0])), 20000); res(c); } else { clearTimeout(to); rej(new Error('refusé')); } }
+        else if (type === 3) { const tl = (body[0] << 8) | body[1], topic = dec.decode(body.subarray(2, 2 + tl)); let off = 2 + tl; if ((h0 >> 1 & 3) > 0) off += 2; try { onMsg(topic, dec.decode(body.subarray(off))); } catch (e) { console.warn('[RELAIS]', e); } }
+      }
+    };
+  });
+}
+// Fausse « connexion » au même format que PeerJS : open, send(), close(), on('open'|'data'|'close')
+function relayConn(sendRaw, closeRaw) {
+  const L = {}, c = {
+    open: false, relay: true, last: performance.now(),
+    on(ev, fn) { (L[ev] = L[ev] || []).push(fn); return c; },
+    emit(ev, x) { (L[ev] || []).forEach(f => { try { f(x); } catch (e) { console.warn('[RELAIS]', e); } }); },
+    send(m) { if (c.open) sendRaw('m', m); },
+    close() { if (c.dead) return; c.dead = true; const w = c.open; c.open = false; try { sendRaw('bye'); } catch (e) { } closeRaw && closeRaw(); if (w) c.emit('close'); },
+    drop() { if (c.dead) return; c.dead = true; c.open = false; closeRaw && closeRaw(); c.emit('close'); }
+  };
+  c.ka = setInterval(() => { if (!c.open) return; sendRaw('ka'); if (performance.now() - c.last > 15000) { clearInterval(c.ka); c.drop(); } }, 3000);
+  return c;
+}
+const RELAY = { host: null, client: null };
+async function relayHost(code, onConn) {
+  const base = RELAY_ROOT + code + '/', peers = new Map(), clients = [];
+  const handle = (cl, topic, s) => {
+    let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || !o.f) return;
+    let c = peers.get(o.f);
+    if (o.k === 'hi') {
+      cl.pub(base + 'c/' + o.f, JSON.stringify({ k: 'hiok' }));
+      if (!c) {
+        c = relayConn((k, d) => cl.pub(base + 'c/' + o.f, JSON.stringify({ k, d })), () => peers.delete(o.f)); peers.set(o.f, c);
+        onConn(c); setTimeout(() => { c.open = true; c.emit('open'); }, 0);
+      }
+      return;
+    }
+    if (!c) return; c.last = performance.now();
+    if (o.k === 'm') c.emit('data', o.d); else if (o.k === 'bye') c.drop();
+  };
+  const tries = RELAY_BROKERS.map(u => { let cl; return mqttClient(u, (t, s) => handle(cl, t, s)).then(x => { cl = x; x.sub(base + 'h'); clients.push(x); return x; }).catch(e => { console.warn('[RELAIS] ' + u, e.message); return null; }); });
+  await Promise.all(tries);
+  if (!clients.length) throw new Error('aucun serveur relais joignable');
+  RELAY.host = { clients, peers, close() { for (const c of peers.values()) c.close(); clients.forEach(x => x.close()); } };
+  return clients.length;
+}
+async function relayJoin(code, isCancelled) {
+  const base = RELAY_ROOT + code + '/', me = 'p' + Math.random().toString(36).slice(2, 10);
+  for (const u of RELAY_BROKERS) {
+    if (isCancelled()) return null;
+    let cl, conn = null, answered = false;
+    try {
+      cl = await mqttClient(u, (t, s) => {
+        let o; try { o = JSON.parse(s); } catch (e) { return; }
+        if (!conn) return; conn.last = performance.now();
+        if (o.k === 'hiok') { if (!answered) { answered = true; conn.open = true; conn.emit('open'); } }
+        else if (o.k === 'm') { if (!answered) { answered = true; conn.open = true; conn.emit('open'); } conn.emit('data', o.d); }
+        else if (o.k === 'bye') conn.drop();
+      });
+    } catch (e) { console.warn('[RELAIS] ' + u, e.message); continue; }
+    conn = relayConn((k, d) => cl.pub(base + 'h', JSON.stringify({ f: me, k, d })), () => cl.close());
+    cl.onclose = () => conn.drop();
+    cl.sub(base + 'c/' + me);
+    for (let i = 0; i < 7 && !answered && !isCancelled(); i++) { cl.pub(base + 'h', JSON.stringify({ f: me, k: 'hi' })); await new Promise(r => setTimeout(r, 1000)); }
+    if (answered && !isCancelled()) { RELAY.client = conn; return conn; }
+    clearInterval(conn.ka); cl.close();
+  }
+  return null;
+}
+
+function netError(e) {
+  console.warn('[NET]', e); const t = e && e.type;
+  if (NET.mode === 'host' && RELAY.host) return; // le relais continue de marcher même si le serveur PeerJS tombe
+  if (NET.mode === 'client' && NET.via !== 'direct') return;
+  if (t === 'network' || t === 'server-error' || t === 'socket-error') { NET.err = 'Serveur de connexion injoignable. Réessaie dans un instant.'; renderMp(); }
+}
+const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
 async function hostGame() {
-  NET.err = ''; NET.status = 'Création de la partie…'; renderMp();
-  try {
-    await loadPeerLib();
-    let p = null;
-    for (let i = 0; i < 4 && !p; i++) { const code = genCode(); try { p = await openPeer(PEER_PREFIX + code); NET.code = code; } catch (e) { if (!e || e.type !== 'unavailable-id') throw e; } }
-    NET.peer = p; NET.mode = 'host'; NET.myId = 1; NET.nextPid = 2;
-    NET.players = new Map([[1, { id: 1, name: myName(), alive: true }]]);
-    p.on('connection', c => onHostConn(c));
-    p.on('disconnected', () => { try { p.reconnect(); } catch (e) { } });
-    NET.status = ''; renderMp();
-  } catch (e) { NET.err = 'Impossible de créer la partie : ' + (e.message || e.type || e); NET.status = ''; leaveNet(); renderMp(); }
+  NET.err = ''; NET.status = 'Création de la partie… (quelques secondes)'; renderMp();
+  const code = genCode(), att = ++NET.attempt;
+  Object.assign(NET, { mode: 'host', myId: 1, nextPid: 2, code, players: new Map([[1, { id: 1, name: myName(), alive: true }]]) });
+  let direct = false, relays = 0;
+  const pDirect = (async () => {
+    try {
+      await withTimeout(loadPeerLib(), 6000);
+      const pr = openPeer(PEER_PREFIX + code); const p = await withTimeout(pr, 9000).catch(e => { pr.then(x => x.destroy()).catch(() => { }); throw e; });
+      if (NET.attempt !== att) { p.destroy(); return; }
+      NET.peer = p; direct = true;
+      p.on('connection', c => onHostConn(c));
+      p.on('disconnected', () => { try { p.reconnect(); } catch (e) { } });
+    } catch (e) { console.warn('[NET] direct indisponible', e); }
+  })();
+  const pRelay = relayHost(code, c => { if (NET.attempt === att) onHostConn(c); else c.close(); }).then(n => { relays = n; if (NET.attempt !== att && RELAY.host) { RELAY.host.close(); RELAY.host = null; } }).catch(e => console.warn('[NET] relais indisponible', e));
+  await Promise.all([pDirect, pRelay]);
+  if (NET.attempt !== att) return;
+  if (!direct && !relays) { NET.err = 'Impossible de créer la partie : aucun serveur de connexion n’est joignable. Vérifie ta connexion internet (ou essaie un autre réseau : 4G au lieu du wifi de l’école, par exemple).'; NET.status = ''; leaveNet(); renderMp(); return; }
+  NET.status = ''; renderMp();
 }
 async function joinGame(code) {
   code = (code || '').trim().toUpperCase(); if (code.length < 4) { NET.err = 'Entre le code donné par l’hôte.'; renderMp(); return; }
-  NET.err = ''; NET.status = 'Connexion à la partie ' + code + '…'; renderMp();
-  try {
-    await loadPeerLib(); const p = await openPeer(null); NET.peer = p; NET.mode = 'client'; NET.code = code;
-    p.on('error', netError);
-    const c = p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' }); NET.conn = c;
-    const to = setTimeout(() => { if (!NET.myId) { NET.err = 'L’hôte ne répond pas. Vérifie le code, que l’hôte a bien l’écran MULTIJOUEUR ouvert (appli au premier plan, écran allumé) et que vous avez tous les deux rechargé le jeu (dernière version). Puis réessaie.'; leaveNet(); renderMp(); } }, 30000);
-    c.on('error', e => { console.warn('[NET] conn', e); });
-    c.on('open', () => { c.send({ t: 'hello', name: myName() }); });
-    c.on('data', m => { if (m.t === 'welcome') clearTimeout(to); clientHandle(m); });
-    c.on('close', () => { if (NET.mode === 'client') { toast('Déconnecté de l’hôte', '#ff6a4a'); leaveNet(); if (state !== 'menu') quitToMenu(); else renderMp(); } });
-  } catch (e) { NET.err = 'Connexion impossible : ' + (e.message || e.type || e); NET.status = ''; leaveNet(); renderMp(); }
+  NET.err = ''; NET.status = 'Connexion à la partie ' + code + '… (jusqu’à 30 secondes)'; renderMp();
+  const att = ++NET.attempt; Object.assign(NET, { mode: 'client', code, via: '' });
+  let chosen = null;
+  const cancelled = () => !!chosen || NET.attempt !== att || NET.mode !== 'client';
+  const to = setTimeout(() => { if (NET.attempt === att && !NET.myId) { NET.err = 'Impossible de joindre la partie ' + code + '. Vérifie le code et que l’hôte a bien créé la partie (écran MULTIJOUEUR ouvert, appli au premier plan, écran allumé). Rechargez le jeu tous les deux puis réessayez.'; leaveNet(); renderMp(); } }, 32000);
+  const choose = (c, how) => {
+    if (cancelled()) { try { c.close(); } catch (e) { } return; }
+    chosen = c; NET.conn = c; NET.via = how;
+    if (how === 'relay' && NET.peer) { try { NET.peer.destroy(); } catch (e) { } NET.peer = null; }
+    c.on('data', m => { if (m && m.t === 'welcome') clearTimeout(to); clientHandle(m); });
+    c.on('close', () => { if (NET.mode === 'client' && NET.conn === c) { toast('Déconnecté de l’hôte', '#ff6a4a'); leaveNet(); if (state !== 'menu') quitToMenu(); else renderMp(); } });
+    c.send({ t: 'hello', name: myName() });
+  };
+  // 1) connexion directe (rapide quand le réseau la permet)
+  (async () => {
+    try {
+      await withTimeout(loadPeerLib(), 6000);
+      const p = await withTimeout(openPeer(null), 9000); if (cancelled()) { p.destroy(); return; }
+      NET.peer = p; p.on('error', netError);
+      const c = p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
+      c.on('open', () => choose(c, 'direct'));
+    } catch (e) { console.warn('[NET] direct', e); }
+  })();
+  // 2) relais internet (marche presque partout), lancé un peu après
+  (async () => {
+    await new Promise(r => setTimeout(r, 2500)); if (cancelled()) return;
+    const c = await relayJoin(code, cancelled); if (c) choose(c, 'relay');
+  })();
 }
 function leaveNet() {
   try { for (const { conn } of NET.conns.values()) conn.close(); } catch (e) { }
   try { if (NET.conn) NET.conn.close(); } catch (e) { }
   try { if (NET.peer) NET.peer.destroy(); } catch (e) { }
+  try { if (RELAY.host) RELAY.host.close(); } catch (e) { } RELAY.host = null; RELAY.client = null; NET.attempt = (NET.attempt || 0) + 1; NET.via = '';
   for (const pl of NET.players.values()) removeAvatar(pl);
   for (const z of NET.puppets.values()) z.dispose();
   Object.assign(NET, { mode: null, peer: null, conn: null, myId: 0, code: '', status: '', players: new Map(), puppets: new Map(), ready: new Set() });
