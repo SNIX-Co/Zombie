@@ -683,7 +683,7 @@ const SFX_LIST = {
   hurt: ['p_ough', 'p_ouch'], pistol: ['w_pistol'], empty: ['w_empty'], sniper: ['w_sniper'], explosion: ['w_explosion'],
   mgLoop: ['w_minigun_loop'], mgEnd: ['w_minigun_end'],
   // Ali + bataille aérienne : départ des missiles, crash des avions (et nouveau bruit du sniper)
-  missileA: ['s_missile_a'], missileB: ['s_missile_b'], missileBoom: ['s_missile_boom'], crash: ['s_crash'],
+  martinetti: ['s_martinetti'], missileA: ['s_missile_a'], missileB: ['s_missile_b'], missileBoom: ['s_missile_boom'], crash: ['s_crash'],
 };
 let SFX_BASE = 'assets/sfx/';
 const SFX_DATA = {}; // nom -> ArrayBuffer (puis AudioBuffer)
@@ -1324,7 +1324,7 @@ class Zombie {
     if (this.bleed > 0) { this.bleed -= dt; const n = this.bones && this.bones.neck; if (n) { n.getWorldPosition(tmpV); for (let i = 0; i < 2; i++) PN.emit(tmpV, { vx: rand(-1, 1), vy: rand(2, 4.5), vz: rand(-1, 1), life: rand(.5, .9), s0: .09, s1: .04, r: .5, g: 0, b: 0, a: .95, grav: 12 }); } }
     if (this.dying) return this.updateDeath(dt);
     if (this.riseT > 0) { // émergence depuis le sol
-      this.riseT -= dt; this.pos.y = Math.min(0, -1.9 * this.s * Math.max(0, this.riseT) / 1.3);
+      this.riseT -= dt; this.pos.y = Math.min(0, -1.9 * this.s * Math.max(0, this.riseT) / (this.riseDur || 1.3));
       if (Math.random() < dt * 25) PN.emit(tmpV.set(this.pos.x + rand(-.5, .5), .05, this.pos.z + rand(-.5, .5)), { vx: rand(-1.5, 1.5), vy: rand(1.5, 4), vz: rand(-1.5, 1.5), life: rand(.5, 1), s0: rand(.06, .14), s1: .05, r: .2, g: .16, b: .1, grav: 12 });
       if (this.parts) { this.parts.armL.rotation.x = -2.6 + Math.sin(R.time * 9) * .3; this.parts.armR.rotation.x = -2.6 - Math.sin(R.time * 9) * .3; }
       if (this.bones) animZombieBones(this, 0, dt);
@@ -1400,7 +1400,9 @@ function spawnZombie(type) {
   rise = type !== 'boss' && Math.random() < .55;
   const zb = new Zombie(type, x, z); R.zombies.push(zb);
   if (rise) { zb.riseT = 1.3; zb.pos.y = -1.9 * zb.s; zb.yawSm = zb.group.rotation.y = Math.atan2(P.x - x, P.z - z); }
-  if (type === 'boss') { R.boss = zb; $('bossBox').classList.remove('hidden'); $('bossName').textContent = '☠ ' + ZTYPES.boss.name + ' ☠'; toast('☠ Un boss arrive !', '#ff3b30'); Snd.groan(zb.pos, 2.5); }
+  const mart = type === 'boss' && R.wave === 5 && !R.martDone;
+  if (mart) { R.martDone = true; makeMartinetti(zb); martinettiRise(zb, P); }
+  if (type === 'boss') { R.boss = zb; $('bossBox').classList.remove('hidden'); $('bossName').textContent = '☠ ' + (mart ? 'MR. MARTINETTI' : ZTYPES.boss.name) + ' ☠'; toast(mart ? '☠ Mr. Martinetti sort du sol !' : '☠ Un boss arrive !', '#ff3b30'); if (!mart) Snd.groan(zb.pos, 2.5); }
   return zb;
 }
 function zombieRay(z, o, d) {
@@ -1492,7 +1494,7 @@ function killZombie(z, head, dir) {
   if (NET.mode === 'host' && NET.curKiller > 1) { // tué par un coéquipier : il reçoit la récompense et le butin chez lui
     z.die(dir); R.waveKills++;
     sendTo(NET.curKiller, { t: 'kill', r: Math.round(z.d.reward * (head ? 1.5 : 1)), h: head, ty: ZT_LIST.indexOf(z.type), x: q2(z.pos.x), z: q2(z.pos.z) });
-    if (z === R.boss) { R.boss = null; $('bossBox').classList.add('hidden'); banner('BOSS ABATTU', ''); }
+    if (z === R.boss) { R.boss = null; $('bossBox').classList.add('hidden'); banner(z.mart ? 'MR. MARTINETTI ABATTU' : 'BOSS ABATTU', ''); }
     for (const p of R.projectiles) if (p.attach === z) { p.attach = null; p.pos.y = .08; }
     return;
   }
@@ -1500,7 +1502,7 @@ function killZombie(z, head, dir) {
   const reward = Math.round(z.d.reward * (head ? 1.5 : 1)); addMoney(reward, false);
   killPop(`+${cash(reward)}${head ? '  TÊTE' : ''}`); Snd.kill();
   dropLoot(z);
-  if (z === R.boss) { R.boss = null; $('bossBox').classList.add('hidden'); banner('BOSS ABATTU', 'Butin légendaire au sol'); }
+  if (z === R.boss) { R.boss = null; $('bossBox').classList.add('hidden'); banner(z.mart ? 'MR. MARTINETTI ABATTU' : 'BOSS ABATTU', 'Butin légendaire au sol'); }
   for (const p of R.projectiles) if (p.attach === z) { p.attach = null; p.pos.y = .08; }
 }
 
@@ -1538,10 +1540,10 @@ function animMerchant(t) {
 /* ---------- Têtes en photo (Pratish, Ali) ---------- */
 // La tête d'origine est cachée et remplacée par un ovale texturé avec la photo, accroché à l'os de la tête.
 const FACE_TEX = {};
-function faceTex(name) {
+function faceTex(name, ext = 'jpg') {
   if (FACE_TEX[name]) return FACE_TEX[name];
   const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; FACE_TEX[name] = t; // photo en 2048 px, améliorée par IA
-  const img = new Image(); let tries = [`assets/${name}.jpg`, `${name}.jpg`];
+  const img = new Image(); let tries = [`assets/${name}.${ext}`, `${name}.${ext}`];
   img.onload = () => { t.image = img; t.needsUpdate = true; };
   img.onerror = () => { tries.shift(); if (tries.length) img.src = tries[0] + '?v=2'; };
   img.src = tries[0] + '?v=2'; return t;
@@ -1565,6 +1567,27 @@ function attachFaceHead(root, name, k = 1) {
   const boneInRoot = new THREE.Matrix4().multiplyMatrices(rootInv, bone.matrixWorld);
   new THREE.Matrix4().copy(boneInRoot).invert().multiply(want).decompose(m.position, m.quaternion, m.scale);
   bone.add(m); return m;
+}
+// ---------- Mr. Martinetti : le boss de la vague 5 (zombie avec sa tête, sort du sol) ----------
+function makeMartinetti(z) {
+  if (z.mart) return; z.mart = true;
+  const m = new THREE.Mesh(FACE_GEO, new THREE.MeshStandardMaterial({ map: faceTex('face_martinetti', 'png'), roughness: .85, emissive: new THREE.Color(.18, .18, .18) }));
+  m.material.emissiveMap = m.material.map; m.name = 'faceHead'; m.castShadow = true; m.frustumCulled = false;
+  const clone = z.inner.children[0];
+  if (z.bones && z.bones.head && clone) {
+    z.group.updateMatrixWorld(true);
+    const rootInv = new THREE.Matrix4().copy(clone.matrixWorld).invert();
+    const want = new THREE.Matrix4().compose(new V3(0, 1.79, .15), new THREE.Quaternion(), new V3(.145, .185, .16)); // couvre la tête du zombie
+    const boneInRoot = new THREE.Matrix4().multiplyMatrices(rootInv, z.bones.head.matrixWorld);
+    new THREE.Matrix4().copy(boneInRoot).invert().multiply(want).decompose(m.position, m.quaternion, m.scale);
+    z.bones.head.add(m);
+  } else if (z.parts) { m.scale.set(.2, .25, .2); z.parts.head.add(m); }
+}
+function martinettiRise(z, P) {
+  z.riseT = z.riseDur = 3.2; z.pos.y = -1.9 * z.s; if (P) z.yawSm = z.group.rotation.y = Math.atan2(P.x - z.pos.x, P.z - z.pos.z);
+  const a = Snd.at ? Snd.at(z.pos) : { gain: 1, pan: 0 };
+  Snd.play('martinetti', { gain: Math.max(.75, a.gain) * 1.15, pan: a.pan * .6 });
+  R.shake = Math.max(R.shake, .8);
 }
 function removeFaceHead(root) { // pour les avatars des joueurs : on remet la tête d'origine
   const rm = []; root.traverse(o => { if (o.name === 'faceHead') rm.push(o); else if (o.isMesh && /Head|Eye/.test(o.material && o.material.name || '')) o.visible = true; });
@@ -1596,20 +1619,21 @@ function loadAliAssets() {
 function aliTalk(txt) {
   if (ALI.bubble) { if (ALI.bubble.parent) ALI.bubble.parent.remove(ALI.bubble); ALI.bubble.material.map.dispose(); ALI.bubble.material.dispose(); ALI.bubble = null; }
   if (!txt || !ALI.obj) return;
-  const W = 1024, H = 380;
+  const W = 2048, H = 760; // haute résolution : lettres nettes
   const tex = canvasTex(W, H, (c, w, h) => {
-    c.font = 'bold 68px Impact, Arial Black, sans-serif';
+    c.font = '900 136px Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif';
     // texte sur 3 lignes maximum
-    const words = txt.split(' '), lines = ['']; for (const wd of words) { const t = (lines[lines.length - 1] + ' ' + wd).trim(); if (c.measureText(t).width > w - 110 && lines[lines.length - 1]) lines.push(wd); else lines[lines.length - 1] = t; }
-    const bh = 290, r = 50;
-    c.fillStyle = 'rgba(255,250,235,.97)'; c.strokeStyle = '#1a1208'; c.lineWidth = 10;
-    c.beginPath(); c.moveTo(r + 8, 8); c.arcTo(w - 8, 8, w - 8, bh, r); c.arcTo(w - 8, bh, 8, bh, r);
-    c.lineTo(w / 2 + 50, bh); c.lineTo(w / 2, h - 10); c.lineTo(w / 2 - 50, bh); // pointe vers la tête
-    c.arcTo(8, bh, 8, 8, r); c.arcTo(8, 8, w - 8, 8, r); c.closePath(); c.fill(); c.stroke();
+    const words = txt.split(' '), lines = ['']; for (const wd of words) { const t = (lines[lines.length - 1] + ' ' + wd).trim(); if (c.measureText(t).width > w - 220 && lines[lines.length - 1]) lines.push(wd); else lines[lines.length - 1] = t; }
+    const bh = 580, r = 100;
+    c.fillStyle = 'rgba(255,250,235,.97)'; c.strokeStyle = '#1a1208'; c.lineWidth = 20;
+    c.beginPath(); c.moveTo(r + 16, 16); c.arcTo(w - 16, 16, w - 16, bh, r); c.arcTo(w - 16, bh, 16, bh, r);
+    c.lineTo(w / 2 + 100, bh); c.lineTo(w / 2, h - 20); c.lineTo(w / 2 - 100, bh); // pointe vers la tête
+    c.arcTo(16, bh, 16, 16, r); c.arcTo(16, 16, w - 16, 16, r); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#1a1208'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const n = Math.min(3, lines.length), lh = 78, y0 = bh / 2 + 4 - (n - 1) * lh / 2;
-    lines.slice(0, 3).forEach((l, k) => c.fillText(l, w / 2, y0 + k * lh, w - 90));
+    const n = Math.min(3, lines.length), lh = 156, y0 = bh / 2 + 8 - (n - 1) * lh / 2;
+    lines.slice(0, 3).forEach((l, k) => c.fillText(l, w / 2, y0 + k * lh, w - 180));
   });
+  tex.anisotropy = MAX_ANISO; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.needsUpdate = true;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, fog: false }));
   sp.renderOrder = 10; sp.center.set(.5, 0); // la pointe en bas, posée au-dessus de la tête
   const k = 1 / ALI_SCALE; sp.scale.set(28 * k, 28 * H / W * k, 1); sp.position.set(0, 1.95, 0);
@@ -2427,7 +2451,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v2.13';
+const GAME_VERSION = 'v2.14';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -2552,7 +2576,7 @@ function resetRuntime() {
 function startWave() {
   Snd.init(); computeStats(); resetRuntime(); spawnBarrels();
   R.wave = S.wave; R.waveState = 'pre'; R.preT = 3; R.spawned = 0; R.waveKills = 0; R.waveEarned = 0;
-  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false; R.night = 0; R.dawnFail = false; R.dawnWarn = false; R.aliDone = false;
+  const w = R.wave; R.toSpawn = 14 + w * 6 + Math.floor(w * w * .25); R.maxAlive = Math.min(18 + w * 3, 60); R.spawnT = 0; R.enraged = false; R.midWave = false; R.night = 0; R.dawnFail = false; R.dawnWarn = false; R.aliDone = false; R.martDone = false;
   R.bossesLeft = w % 5 === 0 ? Math.floor(w / 5) : 0;
   Object.assign(player, { hp: ST.maxHp, armor: S.armor || 0, stamina: ST.maxSta, staLock: false, dead: false, crouch: 0 });
   player.pos.copy(WORLD.spawn); player.vel.set(0, 0, 0); player.yaw = WORLD.spawnYaw; player.pitch = 0; prepareCarForWave(); vmRoot.visible = true; R.carCam = null; R.crouchToggled = false; R.adsToggled = false;
@@ -3655,7 +3679,7 @@ function hostSnapshot() {
   for (const o of R.zombies) {
     if (o.removed) continue;
     let f = (o.dying ? 1 : 0) | (o.crawl ? 2 : 0) | (o.enraged ? 4 : 0) | (o.attackT >= 0 ? 8 : 0) | (o.riseT > 0 ? 16 : 0);
-    PARTS.forEach((p, i) => { if (o.lost[p]) f |= 32 << i; });
+    PARTS.forEach((p, i) => { if (o.lost[p]) f |= 32 << i; }); if (o.mart) f |= 1024;
     z.push([o.nid, ZT_LIST.indexOf(o.type), q2(o.pos.x), q2(o.pos.y), q2(o.pos.z), q2(o.yawSm), f, q2(Math.max(0, o.hp / o.maxHp))]);
   }
   const p = [[1, q2(player.pos.x), q2(player.pos.y), q2(player.pos.z), q2(player.yaw), (R.driving ? 1 : 0) | (player.dead ? 2 : 0), q2(CAR.yaw), curId(), CAR.id]];
@@ -3707,18 +3731,19 @@ function applySnapshot(m) {
   const seen = new Set();
   for (const [id, ti, x, y, zz, yaw, f, hp] of m.z) {
     seen.add(id); let z = NET.puppets.get(id);
-    if (!z) { if (f & 1) continue; z = new Zombie(ZT_LIST[ti], x, zz); z.puppet = true; z.nid = id; z.pos.y = y; z.yawSm = z.group.rotation.y = yaw; z.tgt = new V3(x, y, zz); z.tyaw = yaw; NET.puppets.set(id, z); R.zombies.push(z); }
+    if (!z) { if (f & 1) continue; z = new Zombie(ZT_LIST[ti], x, zz); z.puppet = true; z.nid = id; z.pos.y = y; z.yawSm = z.group.rotation.y = yaw; z.tgt = new V3(x, y, zz); z.tyaw = yaw; NET.puppets.set(id, z); R.zombies.push(z); if (f & 1024) { makeMartinetti(z); if (f & 16) martinettiRise(z); } }
     z.tgt.set(x, y, zz); z.tyaw = yaw; z.hp = hp; z.maxHp = 1;
     if (f & 4) enrageZombie(z);
     const dir = tmpV2.set(-Math.sin(yaw), 0, -Math.cos(yaw));
     PARTS.forEach((p, i) => { if ((f & (32 << i)) && !z.lost[p]) dismember(z, p, dir); });
     if ((f & 2) && !z.crawl) startCrawl(z);
     if ((f & 8) && z.attackT < 0 && !z.dying) { z.attackT = 0; Snd.zAttack(z.pos); }
-    if (f & 16) z.riseT = 1;
+    if ((f & 16) && !z.mart) z.riseT = 1;
     if ((f & 1) && !z.dying) { z.die(dir); }
   }
   for (const [id, z] of NET.puppets) if (!seen.has(id)) { if (!z.dying) { z.dispose(); z.removed = true; } NET.puppets.delete(id); }
   R.boss = boss ? NET.puppets.get(boss) || null : null; $('bossBox').classList.toggle('hidden', !R.boss);
+  if (R.boss) $('bossName').textContent = '☠ ' + (R.boss.mart ? 'MR. MARTINETTI' : ZTYPES.boss.name) + ' ☠';
   for (const [id, x, y, z, yaw, f, cy, w, cid] of m.p) {
     if (id === NET.myId) continue; let pl = NET.players.get(id); if (!pl) { pl = { id, name: 'Joueur ' + id, alive: true }; NET.players.set(id, pl); }
     if (!pl.tgt) pl.tgt = new V3(x, y, z); pl.tgt.set(x, y, z); if (!pl.pos) pl.pos = pl.tgt.clone(); pl.yaw = yaw; pl.f = f; pl.cy = cy; pl.alive = !(f & 2); pl.w = w; pl.cid = cid;
