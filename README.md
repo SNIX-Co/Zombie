@@ -1,4 +1,4 @@
-# ZOMBIE MOZAMBIC™ — FPS zombie en HTML
+# ZOMBIE MAZOUTBIC™ — FPS zombie en HTML
 
 Survie contre des vagues de zombies dans une ville, en solo ou en multijoueur jusqu'à 6 joueurs. Objectif de chaque vague : tuer tous les zombies (il n'y a plus de chrono). Tout tourne dans le navigateur (three.js), sans installation.
 
@@ -16,8 +16,9 @@ La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serv
 Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. Les commandes tactiles s'activent toutes seules (réglable dans Paramètres → Graphismes → Commandes tactiles).
 - **Pouce gauche** : joystick pour marcher (pousse à fond vers le haut = sprint) ; en voiture, il sert à conduire
 - **Glisser à droite** : regarder autour
+- **CONSTRUIRE** : mode barricades (TIRER devient POSER, RECHARGER devient TOURNER)
 - **Boutons** : TIRER (on peut glisser dessus pour viser en tirant), VISER, RECHARGER, CHANGER D'ARME, SAUTER, ACCROUPIR (en sprintant = glissade), PRATISH (ouvre sa boutique où que tu sois), GRENADE, COLLANTE, TÉLÉPHONE, SOIN, LAMPE, MONTER (près d'une voiture), PAUSE, PLEIN ÉCRAN
-- **En voiture** : FREIN, SORTIR, GYRO, REPLACER ; voiture de police : TIRER = minigun, ROQUETTES
+- **En voiture** : FREIN, SORTIR, GYRO, REPLACER ; Mazoutmobile : TIRER = minigun, ROQUETTES
 - Sur iPhone, pour jouer en plein écran : bouton Partager de Safari → « Sur l'écran d'accueil », puis lance le jeu depuis l'icône.
 - Sur téléphone, la qualité graphique démarre en « moyenne » pour rester fluide.
 
@@ -37,17 +38,20 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 | Trousse de soins | H |
 | Parler à Pratish (boutique) / Voiture | F |
 | Lampe torche | L |
-| Gyrophares (police) | K |
+| Gyrophares (Mazoutmobile) | K |
+| Mode construction (barricades) | B |
 | Remettre le véhicule à sa place (près de Pratish) | N |
-| Tourelle de la police : minigun / RPG | clic gauche / clic droit (en conduisant) |
+| Tourelle de la Mazoutmobile : minigun / RPG | clic gauche / clic droit (en conduisant) |
 | Panneau admin | F2 |
 | Pause | ÉCHAP |
 
 ## Contenu
 
-- **Ville** : toute la ville est accessible, et les zombies apparaissent autour de toi où que tu sois.
+- **Ville** (`city.glb`, quartier low poly) : tu commences au milieu, au grand carrefour, avec Pratish et la voiture. Les zombies arrivent de l'extérieur de la ville et traversent la bande vide qui l'entoure.
+- **Barricades** (touche B, ou bouton CONSTRUIRE sur téléphone) : se posent uniquement sur la bande autour de la ville. Clic pour poser (150 $), R pour tourner. Chaque barricade a une barre de vie ; les zombies s'arrêtent pour la casser. Vise une barricade et clique pour la réparer ou l'améliorer : Bois (450 PV) → Renforcée (1 000 PV, 300 $) → Blindée à pointes (2 200 PV, 550 $, les pointes blessent les zombies qui la frappent). 40 barricades maximum, gardées d'une vague à l'autre.
+- **Livraison par avion** : à chaque vague, un avion cargo largue en parachute la cargaison de Pratish. Il ne reçoit que 150 balles de minigun et 4 roquettes par vague : après, c'est la rupture de stock jusqu'au prochain avion.
 - **Nuit** : les vagues se jouent de nuit, sans limite de temps.
-- **Zombies** : rôdeurs, coureurs, colosses, et un boss toutes les 5 vagues. Certains sortent de terre.
+- **Zombies** : rôdeurs, coureurs, colosses, et un boss toutes les 5 vagues. Ils courent plus vite tant qu'ils sont loin de vous.
   - **Démembrement** : selon l'endroit touché, un bras, une jambe ou la tête peut sauter.
   - Un zombie qui perd une jambe, ou presque toute sa vie, se met à **ramper**.
   - En fin de vague, un cri retentit et les derniers zombies deviennent **enragés**.
@@ -55,12 +59,12 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 - **Panneau admin** : en plus des commandes habituelles, « Tuer 99 % » élimine tous les zombies sauf un.
 - **Mr. Martinetti** : le boss de la vague 5. Il sort du sol avec son propre son (`s_martinetti.mp3`) ; sa tête est `face_martinetti.png`.
 - **Pratish le marchand** (« le marchand de crêpes au mazout ») : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
-- **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma.
+- **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma, et la **Mazout Machine** (3 000 $, `w_mazout.glb`) : un extincteur rempli de mazout, tenu par le réservoir rouge, le flexible vers l'avant. Il arrose les zombies sur 9 m, plusieurs à la fois, et les englue (ralentis).
 - **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
   - Lotus Elise : 30 000 $
   - Vapid Dominator GTX : 47 500 $
   - Grotti Carbonizzare : 65 000 $
-  - Police Interceptor blindée : 100 000 $ (tourelle minigun + 2 RPG, gyrophares)
+  - Mazoutmobile (blindée) : 100 000 $ (tourelle minigun + 2 RPG, gyrophares)
   
   Les véhicules s'abîment : fumée du moteur, carrosserie cabossée, puis explosion. Ils sont réparés gratuitement entre les vagues.
 - **Sauvegarde** automatique dans le navigateur, avec export et import d'un fichier `.json`.
