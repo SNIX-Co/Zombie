@@ -254,12 +254,12 @@ body.tplay #speedo{bottom:auto;top:calc(var(--u) * 17 / var(--hz,1))}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#444;border-radius:4px}
 #shopTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#shopTabs .tab{padding:8px 13px;letter-spacing:1px;font-size:15px;white-space:nowrap;flex-shrink:0}
 /* ---------- LIQUID GLASS ---------- */
-:root{--gl-bg:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.09));--gl-rim:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.08);--gl-border:1px solid rgba(255,255,255,.24)}
-.overlay{background:radial-gradient(ellipse at 30% 20%,rgba(90,120,255,.10),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(255,70,60,.10),transparent 55%),rgba(6,8,14,.38);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
-.panel{background:var(--gl-bg),rgba(18,20,30,.42);border:var(--gl-border);border-radius:28px;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 30px 80px rgba(0,0,0,.5),var(--gl-rim),inset 0 0 40px rgba(255,255,255,.04);position:relative}
-#mainMenu{background:radial-gradient(ellipse at 25% 45%,rgba(255,60,40,.14),transparent 60%),rgba(4,5,10,.30)}
-#mainMenu .wrap{background:var(--gl-bg),rgba(16,18,28,.40);border:var(--gl-border);border-radius:32px;padding:26px 28px;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 30px 80px rgba(0,0,0,.45),var(--gl-rim)}
-.btn,.sbtn,.tab,.keybtn,.row select{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);color:#fff;transition:background .18s,transform .18s,box-shadow .18s}
+:root{--gl-bg:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(255,255,255,.05));--gl-rim:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.08);--gl-border:1px solid rgba(255,255,255,.24)}
+.overlay{background:radial-gradient(ellipse at 30% 20%,rgba(90,120,255,.10),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(255,70,60,.10),transparent 55%),rgba(6,8,14,.10);-webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+.panel{background:var(--gl-bg),rgba(18,20,30,.10);text-shadow:0 1px 3px rgba(0,0,0,.7);border:var(--gl-border);border-radius:28px;-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);box-shadow:0 30px 80px rgba(0,0,0,.25),var(--gl-rim),inset 0 0 40px rgba(255,255,255,.04);position:relative}
+#mainMenu{background:radial-gradient(ellipse at 25% 45%,rgba(255,60,40,.14),transparent 60%),rgba(4,5,10,.06)}
+#mainMenu .wrap{background:var(--gl-bg),rgba(16,18,28,.08);text-shadow:0 1px 3px rgba(0,0,0,.7);border:var(--gl-border);border-radius:32px;padding:26px 28px;-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);box-shadow:0 30px 80px rgba(0,0,0,.2),var(--gl-rim)}
+.btn,.sbtn,.tab,.keybtn,.row select{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(6px) saturate(160%);backdrop-filter:blur(6px) saturate(160%);color:#fff;transition:background .18s,transform .18s,box-shadow .18s}
 .btn{border-radius:18px}
 .btn:hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.09));border-color:rgba(255,255,255,.4);transform:translateY(-1px) scale(1.01)}
 .btn.primary{background:linear-gradient(135deg,rgba(255,95,80,.70),rgba(200,25,35,.55));border-color:rgba(255,170,160,.55)}
@@ -271,13 +271,13 @@ body.tplay #speedo{bottom:auto;top:calc(var(--u) * 17 / var(--hz,1))}
 .tab{border-radius:16px;color:#ddd}
 .tab.active{background:linear-gradient(135deg,rgba(255,95,80,.70),rgba(200,25,35,.55));border-color:rgba(255,170,160,.6);color:#fff}
 .keybtn{border-radius:12px}.row select{border-radius:12px}
-.item,.witem,.pvbox{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(0,0,0,.18)}
+.item,.witem,.pvbox{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(0,0,0,.08)}
 .witem:hover{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05))}
 .witem.sel{border-color:rgba(255,200,90,.75);background:linear-gradient(135deg,rgba(255,190,60,.22),rgba(255,255,255,.04))}
 .merchant .face{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .row{border-bottom:1px solid rgba(255,255,255,.08)}
 /* HUD en verre léger (flou modéré : reste fluide sur téléphone) */
-.toast,#prompt,#mpList,#clickResume,#waveBox,#moneyHud,#weaponBox,#speedo{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(12,14,22,.32);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px) saturate(160%);backdrop-filter:blur(8px) saturate(160%)}
+.toast,#prompt,#mpList,#clickResume,#waveBox,#moneyHud,#weaponBox,#speedo{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.01)),rgba(12,14,22,.08);text-shadow:0 1px 3px rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(3px) saturate(150%);backdrop-filter:blur(3px) saturate(150%)}
 .toast{border-radius:16px;border-left:1px solid rgba(255,255,255,.2);padding:8px 14px}
 #prompt{border-radius:18px;padding:7px 16px}
 #waveBox{padding:6px 18px 8px;border-radius:22px}
@@ -285,11 +285,11 @@ body.tplay #speedo{bottom:auto;top:calc(var(--u) * 17 / var(--hz,1))}
 #weaponBox{padding:8px 16px;border-radius:22px}
 #speedo{padding:2px 18px;border-radius:22px}
 #mpList,#clickResume{border-radius:14px}
-.bar{border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(10,12,20,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.bar{border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(10,12,20,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .bar>i{border-radius:10px}
 #bossBar{border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
-.tb{background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.06) 55%,rgba(255,255,255,.12)),rgba(14,16,26,.28)!important;border:1px solid rgba(255,255,255,.38)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:blur(5px) saturate(160%);backdrop-filter:blur(5px) saturate(160%)}
-.tb.big{background:linear-gradient(160deg,rgba(255,140,120,.55),rgba(220,40,40,.35) 60%,rgba(255,120,100,.4))!important;border-color:rgba(255,190,180,.65)!important}
+.tb{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%,rgba(255,255,255,.07)),rgba(14,16,26,.06)!important;border:1px solid rgba(255,255,255,.38)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:blur(2px) saturate(150%);backdrop-filter:blur(2px) saturate(150%)}
+.tb.big{background:linear-gradient(160deg,rgba(255,140,120,.32),rgba(220,40,40,.16) 60%,rgba(255,120,100,.24))!important;border-color:rgba(255,190,180,.65)!important}
 .tb.down,body.tads .tb[data-act=aim].foot,body.tcrouch .tb[data-act=crouch],body.tbuild .tb.buildb{background:linear-gradient(160deg,rgba(255,215,120,.65),rgba(255,170,30,.45))!important;border-color:rgba(255,230,170,.85)!important}
 .tb.shopb,.tb.buildb{border-color:rgba(255,205,110,.8)!important}
 #tStick{background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.18),rgba(255,255,255,.04) 70%)!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
@@ -2508,7 +2508,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.3';
+const GAME_VERSION = 'v3.4';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
