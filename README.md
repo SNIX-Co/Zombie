@@ -60,7 +60,7 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 - **Panneau admin** : en plus des commandes habituelles, « Tuer 99 % » élimine tous les zombies sauf un.
 - **Mr. Martinetti** : le boss de la vague 5. Il sort du sol avec son propre son (`s_martinetti.mp3`) ; sa tête est `face_martinetti.png`.
 - **Pratish le marchand** (« le marchand de crêpes au mazout ») : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
-- **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma, et la **Mazout Machine** (7 500 $, `w_mazout.glb`) : un extincteur rempli de mazout, tenu par le réservoir rouge, le flexible vers l'avant. Il crache un jet de liquide noir à courte portée (5 m) mais très puissant, sur plusieurs zombies à la fois, et les englue (ralentis).
+- **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma, et la **Mazout Machine** (6 967 $, `w_mazout.glb`) : un extincteur rempli de mazout, tenu par le réservoir rouge, le flexible vers l'avant. Il crache un jet de liquide noir à courte portée (7 m) mais très puissant, sur plusieurs zombies à la fois, et les englue (ralentis).
 - **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
   - Lotus Elise : 30 000 $
   - Vapid Dominator GTX : 47 500 $

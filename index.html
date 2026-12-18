@@ -493,7 +493,7 @@ const WEAPONS = {
   sniper:  { name: 'Sniper .50 Cal', slot: 'primary', price: 3500, dmg: 260, pellets: 1, rpm: 48, auto: false, mag: 5, reserve: 40, reload: 2.8, spread: 0.0015, hipSpread: 0.035, recoil: 4.2, pierce: 5, scope: true, model: 'sniper', fb: 'sniper', sound: 'sniper', ammoPrice: 350, desc: 'Lunette (clic droit). Traverse 5 zombies.' },
   minigun: { name: 'Minigun de récup', slot: 'primary', price: 4750, dmg: 30, pellets: 1, rpm: 1100, auto: true, mag: 150, reserve: 450, reload: 4.2, spread: 0.028, recoil: 0.7, model: 'gatling', fb: 'lmg', sound: 'minigun', ammoPrice: 450, moveMul: 0.85, desc: '150 balles. Les canons tournent quand tu tires.' },
   rpg:     { name: 'Lance-roquettes RPG', slot: 'primary', price: 6000, dmg: 520, pellets: 1, rpm: 40, auto: false, mag: 1, reserve: 8, reload: 2.4, spread: 0.004, recoil: 3.5, rocket: true, model: 'rpg', fb: 'lmg', sound: 'rocket', ammoPrice: 900, moveMul: 0.9, desc: 'Roquette explosive (rayon 6 m).' },
-  mazout:  { name: 'Mazout Machine', slot: 'primary', price: 7500, dmg: 30, pellets: 1, rpm: 900, auto: true, mag: 120, reserve: 360, reload: 2.4, spread: 0.02, recoil: 0.08, spray: true, model: 'mazout', fb: 'smg', sound: 'spray', ammoPrice: 300, moveMul: 0.92, desc: 'Extincteur rempli de mazout : crache un jet de liquide noir à courte portée (5 m) mais dévastateur, sur plusieurs zombies à la fois, et les englue.' },
+  mazout:  { name: 'Mazout Machine', slot: 'primary', price: 6967, dmg: 42, pellets: 1, rpm: 900, auto: true, mag: 120, reserve: 360, reload: 2.4, spread: 0.02, recoil: 0.08, spray: true, model: 'mazout', fb: 'smg', sound: 'spray', ammoPrice: 300, moveMul: 0.92, desc: 'Extincteur rempli de mazout : crache un jet de liquide noir à courte portée (7 m) mais dévastateur, sur plusieurs zombies à la fois, et les englue.' },
   ray:     { name: 'SMG Plasma X-9', slot: 'primary', price: 8000, dmg: 95, pellets: 1, rpm: 300, auto: true, mag: 24, reserve: 168, reload: 2.0, spread: 0.006, recoil: 0.8, splash: 2.8, model: 'scifi', fb: 'ray', color: 'ray', sound: 'ray', ammoPrice: 600, desc: 'Tirs plasma explosifs. Arme ultime.' },
 };
 const OLD_IDS = { m9: 'pistol', revolver: 'deagle', smg: 'mp5', ar: 'm4', lmg: 'minigun' };
@@ -2508,7 +2508,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.2';
+const GAME_VERSION = 'v3.3';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -3572,15 +3572,15 @@ function ammoRow(id) {
 /* ---------- MAZOUT MACHINE (extincteur rempli de mazout) ---------- */
 function mazoutSpray(o, f, muzzle, def) {
   for (let i = 0; i < 12; i++) { // jet épais de liquide noir, qui retombe vite (courte portée)
-    const sp = rand(7, 10.5), s = .09;
+    const sp = rand(8.5, 12.5), s = .11;
     PN.emit(tmpV.copy(muzzle).addScaledVector(f, rand(0, .3)), { vx: f.x * sp + rand(-s, s) * sp, vy: f.y * sp + rand(-.2, 1.4), vz: f.z * sp + rand(-s, s) * sp, life: rand(.35, .6), s0: rand(.07, .12), s1: rand(.16, .26), r: .02, g: .018, b: .015, a: 1, grav: 14 });
   }
   let n = 0;
   for (const z of R.zombies) {
     if (z.dying) continue;
     z.headCenter(tmpV); tmpV.y -= .5 * z.s; const dx = tmpV.x - o.x, dy = tmpV.y - o.y, dz = tmpV.z - o.z, d = Math.hypot(dx, dy, dz);
-    if (d > 5.5 + z.radius) continue;
-    const c = (dx * f.x + dy * f.y + dz * f.z) / Math.max(d, .01); if (c < (d < 2 ? .65 : .93)) continue;
+    if (d > 7 + z.radius) continue;
+    const c = (dx * f.x + dy * f.y + dz * f.z) / Math.max(d, .01); if (c < (d < 2 ? .6 : .9)) continue;
     const w = rayWorld(o, tmpV.set(dx / d, dy / d, dz / d), d); if (w.c) continue;
     z.oily = 3; damageZombie(z, def.dmg * ST.dmgMul * (d < 2.5 ? 1.3 : 1), false, tmpV, 'mazout'); n++;
   }
