@@ -139,7 +139,7 @@ body.tplay.tdrive .tb.drive{display:flex}
 body.tplay.tdrive.tturret .tb.drive-t{display:flex}
 body.tplay.tdrive:not(.tturret) .tb.fire{display:none}
 body.tplay.tdrive:not(.tsiren) .tb.siren{display:none}
-body.tbuild .tb.big span,body.tbuild .tb[data-act=reload] span{font-size:0}body.tbuild .tb.big span::after{content:'POSER';font-size:max(13px,calc(var(--u) * 4.4))}body.tbuild .tb[data-act=reload] span::after{content:'TOURNER';font-size:max(9px,calc(var(--u) * 2.5))}
+body.tbuild .tb.big span,body.tbuild .tb[data-act=reload] span,body.tbuild .tb[data-act=swap] span{font-size:0}body.tbuild .tb[data-act=swap] span::after{content:'MATÉRIAU';font-size:max(9px,calc(var(--u) * 2.4))}body.tbuild .tb.big span::after{content:'POSER';font-size:max(13px,calc(var(--u) * 4.4))}body.tbuild .tb[data-act=reload] span::after{content:'TOURNER';font-size:max(9px,calc(var(--u) * 2.5))}
 body.tbuild .tb.buildb,.tb.buildb.down{background:rgba(255,180,0,.45);border-color:#ffb400}
 .tb.buildb{border-color:#ffb400!important;color:#ffcf5a}
 body.tphone .tb.big span{font-size:0}body.tphone .tb.big span::after{content:'BOOM';font-size:max(13px,calc(var(--u) * 4.4))}
@@ -252,6 +252,7 @@ body.tplay #speedo{bottom:auto;top:calc(var(--u) * 17 / var(--hz,1))}
 #loading{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:40px;color:#ff3b30}
 #loading small{font-size:14px;color:#888;font-family:'Segoe UI',sans-serif;letter-spacing:0}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#444;border-radius:4px}
+#shopTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#shopTabs .tab{padding:8px 13px;letter-spacing:1px;font-size:15px;white-space:nowrap;flex-shrink:0}
 /* ---------- LIQUID GLASS ---------- */
 :root{--gl-bg:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.09));--gl-rim:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.08);--gl-border:1px solid rgba(255,255,255,.24)}
 .overlay{background:radial-gradient(ellipse at 30% 20%,rgba(90,120,255,.10),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(255,70,60,.10),transparent 55%),rgba(6,8,14,.38);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
@@ -404,6 +405,7 @@ body.tplay #speedo{bottom:auto;top:calc(var(--u) * 17 / var(--hz,1))}
       <button class="tab tf" data-t="gear">MUNITIONS & EXPLOSIFS</button>
       <button class="tab tf" data-t="upgrades">AMÉLIORATIONS</button>
       <button class="tab tf" data-t="sell">REVENDRE</button>
+      <button class="tab tf" data-t="build">CONSTRUCTIONS</button>
       <button class="tab tf" data-t="car">VÉHICULES</button>
       <button class="tab tf" data-t="album">COLLECTION</button>
     </div>
@@ -491,7 +493,7 @@ const WEAPONS = {
   sniper:  { name: 'Sniper .50 Cal', slot: 'primary', price: 3500, dmg: 260, pellets: 1, rpm: 48, auto: false, mag: 5, reserve: 40, reload: 2.8, spread: 0.0015, hipSpread: 0.035, recoil: 4.2, pierce: 5, scope: true, model: 'sniper', fb: 'sniper', sound: 'sniper', ammoPrice: 350, desc: 'Lunette (clic droit). Traverse 5 zombies.' },
   minigun: { name: 'Minigun de récup', slot: 'primary', price: 4750, dmg: 30, pellets: 1, rpm: 1100, auto: true, mag: 150, reserve: 450, reload: 4.2, spread: 0.028, recoil: 0.7, model: 'gatling', fb: 'lmg', sound: 'minigun', ammoPrice: 450, moveMul: 0.85, desc: '150 balles. Les canons tournent quand tu tires.' },
   rpg:     { name: 'Lance-roquettes RPG', slot: 'primary', price: 6000, dmg: 520, pellets: 1, rpm: 40, auto: false, mag: 1, reserve: 8, reload: 2.4, spread: 0.004, recoil: 3.5, rocket: true, model: 'rpg', fb: 'lmg', sound: 'rocket', ammoPrice: 900, moveMul: 0.9, desc: 'Roquette explosive (rayon 6 m).' },
-  mazout:  { name: 'Mazout Machine', slot: 'primary', price: 3000, dmg: 8, pellets: 1, rpm: 900, auto: true, mag: 120, reserve: 360, reload: 2.4, spread: 0.02, recoil: 0.08, spray: true, model: 'mazout', fb: 'smg', sound: 'spray', ammoPrice: 300, moveMul: 0.92, desc: 'Extincteur rempli de mazout : arrose les zombies devant toi (9 m), plusieurs à la fois, et les englue (ralentis).' },
+  mazout:  { name: 'Mazout Machine', slot: 'primary', price: 7500, dmg: 30, pellets: 1, rpm: 900, auto: true, mag: 120, reserve: 360, reload: 2.4, spread: 0.02, recoil: 0.08, spray: true, model: 'mazout', fb: 'smg', sound: 'spray', ammoPrice: 300, moveMul: 0.92, desc: 'Extincteur rempli de mazout : crache un jet de liquide noir à courte portée (5 m) mais dévastateur, sur plusieurs zombies à la fois, et les englue.' },
   ray:     { name: 'SMG Plasma X-9', slot: 'primary', price: 8000, dmg: 95, pellets: 1, rpm: 300, auto: true, mag: 24, reserve: 168, reload: 2.0, spread: 0.006, recoil: 0.8, splash: 2.8, model: 'scifi', fb: 'ray', color: 'ray', sound: 'ray', ammoPrice: 600, desc: 'Tirs plasma explosifs. Arme ultime.' },
 };
 const OLD_IDS = { m9: 'pistol', revolver: 'deagle', smg: 'mp5', ar: 'm4', lmg: 'minigun' };
@@ -578,7 +580,7 @@ function newSave() {
   return {
     version: 2, wave: 1, money: 500, owned: ['pistol'], secondary: 'pistol', primary: null, cars: {}, car: 'lotus',
     ammo: { pistol: { mag: 12, reserve: 0 } }, grenades: 2, sticky: 1, medkits: 1, armor: 0,
-    upgrades: {}, inv: { cards: {}, jewels: {} }, album: { cards: {}, jewels: {} },
+    upgrades: {}, build: { 1: 2, 2: 0, 3: 0 }, inv: { cards: {}, jewels: {} }, album: { cards: {}, jewels: {} },
     stats: { kills: 0, headshots: 0, bestWave: 0, earned: 0, wavesCleared: 0 },
   };
 }
@@ -587,7 +589,7 @@ function sanitizeSave(s) {
   const o = Object.assign(d, s);
   for (const k of ['inv', 'album']) { o[k] = Object.assign({ cards: {}, jewels: {} }, o[k] || {}); }
   o.stats = Object.assign(newSave().stats, o.stats || {});
-  o.upgrades = o.upgrades || {}; o.ammo = o.ammo || {};
+  o.upgrades = o.upgrades || {}; o.ammo = o.ammo || {}; o.build = Object.assign({ 1: 0, 2: 0, 3: 0 }, o.build || {});
   const mig = id => OLD_IDS[id] || id;
   o.owned = [...new Set((o.owned || []).map(mig))].filter(id => WEAPONS[id]); if (!o.owned.includes('pistol')) o.owned.push('pistol');
   o.secondary = mig(o.secondary); o.primary = o.primary ? mig(o.primary) : null;
@@ -2413,7 +2415,7 @@ function startSlide() {
 }
 function handleAction(act) {
   if (player.dead) return;
-  if (R.build && (act === 'fire' || act === 'reload')) { if (act === 'fire') buildClick(); else BAR.rotFlip = !BAR.rotFlip; return; }
+  if (R.build && (act === 'fire' || act === 'reload' || act === 'swap')) { if (act === 'fire') buildClick(); else if (act === 'swap') barCycleMat(); else BAR.rotFlip = !BAR.rotFlip; return; }
   if (R.driving && !CAR_OK.has(act)) return;
   switch (act) {
     case 'fire': tryFire(); break;
@@ -2506,7 +2508,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.1';
+const GAME_VERSION = 'v3.2';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -2913,7 +2915,7 @@ function openHelp(from) {
   <div class="row"><label>Glissade : sprinter puis s'accroupir</label><div>${K('sprint')} + ${K('crouch')}</div></div>
   <div class="row"><label>Gyrophares (Mazoutmobile)</label><div>${K('siren')}</div></div>
   <div class="row"><label>Remettre le véhicule à sa place (près de Pratish)</label><div>${K('carReset')}</div></div>
-  <div class="row"><label>Mode construction : barricades autour de la ville (clic poser / réparer / améliorer, R tourner)</label><div>${K('build')}</div></div>
+  <div class="row"><label>Mode construction : poser les constructions achetées chez Pratish (clic poser / réparer / remplacer, R tourner, E matériau)</label><div>${K('build')}</div></div>
   <div class="row"><label>Lampe torche</label><div>${K('flashlight')}</div></div>
   <div class="row"><label>Panneau admin (code requis)</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">F2</span></div></div>
   <div class="row"><label>Pause</label><div><span class="keybtn" style="display:inline-block;min-width:0;padding:2px 8px">ÉCHAP</span></div></div>
@@ -3055,6 +3057,11 @@ function renderShop() {
     for (const [k, g] of Object.entries(GEAR)) { const n = S[k]; h += `<div class="item"><h4 class="tf">${g.ico} ${g.name}<em>${cash(g.price)}</em></h4><p>${g.desc}</p><p>Possédé : <b style="color:#fff">${n} / ${g.max}</b></p><div class="acts"><button class="sbtn green" data-gear="${k}" ${n >= g.max || S.money < g.price ? 'disabled' : ''}>Acheter 1</button><button class="sbtn" data-gearmax="${k}" ${n >= g.max || S.money < g.price ? 'disabled' : ''}>Remplir (${cash(g.price * Math.max(0, Math.min(g.max - n, Math.floor(S.money / g.price))))})</button></div></div>`; }
     const armorPrice = Math.round((100 - (S.armor || 0)) * 8 / 10) * 10;
     h += `<div class="item"><h4 class="tf">🦺 Gilet pare-balles<em>${cash(armorPrice)}</em></h4><p>Absorbe 60% des dégâts. Actuel : <b style="color:#fff">${Math.round(S.armor || 0)} / 100</b></p><div class="acts"><button class="sbtn green" data-armor="1" ${(S.armor || 0) >= 100 || S.money < armorPrice ? 'disabled' : ''}>${(S.armor || 0) >= 100 ? 'Plein' : 'Réparer / Acheter'}</button></div></div></div>`;
+  } else if (shopTab === 'build') {
+    const iv = barInv();
+    h += `<div class="section-t tf">CONSTRUCTIONS</div><p style="color:#bbb;margin:-4px 0 12px;font-size:14px">Pose-les avec <b style="color:#fff">${TOUCH.on ? 'CONSTRUIRE' : keyLabel(settings.keys.build)}</b>, uniquement sur la bande autour de la ville. ${TOUCH.on ? 'MATÉRIAU' : keyLabel(settings.keys.swap)} change de matériau ; vise une barricade pour la réparer (en $) ou la remplacer par un matériau plus solide.</p><div class="grid">`;
+    for (const k of [1, 2, 3]) { const L = BAR_LV[k]; h += `<div class="item"><h4 class="tf">${L.ico} ${L.name}<em>${cash(L.cost)}</em></h4><p>${L.desc}</p><p>Solidité : <b style="color:#fff">${L.hp} PV</b>${L.spikes ? ' · pointes' : ''}</p><p>Possédé : <b style="color:#fff">${iv[k] || 0}</b></p><div class="acts"><button class="sbtn green" data-bbuy="${k}" data-n="1" ${S.money < L.cost ? 'disabled' : ''}>Acheter 1</button><button class="sbtn" data-bbuy="${k}" data-n="5" ${S.money < L.cost * 5 ? 'disabled' : ''}>Acheter 5 (${cash(L.cost * 5)})</button></div></div>`; }
+    h += `</div><p style="color:#999;font-size:13px;margin-top:10px">Barricades posées : ${BAR.list.length} / ${BAR_MAX}</p>`;
   } else if (shopTab === 'upgrades') {
     h += `<div class="grid">`;
     for (const u of UPGRADES) { const l = S.upgrades[u.id] || 0, maxed = l >= u.max, c = upgCost(u, l); h += `<div class="item"><h4 class="tf">${u.ico} ${u.name}<em>${maxed ? 'MAX' : cash(c)}</em></h4><p>${u.desc}</p><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><div class="acts"><button class="sbtn green" data-upg="${u.id}" ${maxed || S.money < c ? 'disabled' : ''}>${maxed ? 'Niveau max' : 'Améliorer'}</button></div></div>`; }
@@ -3089,6 +3096,7 @@ function renderShop() {
   C.querySelectorAll('[data-buyw]').forEach(b => b.onclick = () => { const id = b.dataset.buyw, d = WEAPONS[id]; buy(d.price, () => { S.owned.push(id); S.ammo[id] = { mag: magSize(id), reserve: isFinite(d.reserve) ? d.reserve : 0 }; S[d.slot] = id; toastShop(`${d.name} : excellent choix.`); }); });
   C.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const d = WEAPONS[b.dataset.eq]; S[d.slot] = b.dataset.eq; writeSave(); renderShop(); });
   C.querySelectorAll('[data-ammo]').forEach(b => b.onclick = () => buyAmmo(b.dataset.ammo));
+  C.querySelectorAll('[data-bbuy]').forEach(b => b.onclick = () => { const k = +b.dataset.bbuy, n = +b.dataset.n; buy(BAR_LV[k].cost * n, () => { barInv()[k] = (barInv()[k] || 0) + n; }); });
   C.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => { const k = b.dataset.gear; buy(GEAR[k].price, () => { S[k]++; }); });
   C.querySelectorAll('[data-gearmax]').forEach(b => b.onclick = () => { const k = b.dataset.gearmax, g = GEAR[k], n = Math.min(g.max - S[k], Math.floor(S.money / g.price)); if (n > 0) buy(g.price * n, () => { S[k] += n; }); });
   C.querySelectorAll('[data-armor]').forEach(b => b.onclick = () => { const p = Math.round((100 - (S.armor || 0)) * 8 / 10) * 10; buy(p, () => { S.armor = 100; }); });
@@ -3563,18 +3571,18 @@ function ammoRow(id) {
 
 /* ---------- MAZOUT MACHINE (extincteur rempli de mazout) ---------- */
 function mazoutSpray(o, f, muzzle, def) {
-  for (let i = 0; i < 7; i++) {
-    const sp = rand(12, 17), s = .06;
-    PN.emit(tmpV.copy(muzzle).addScaledVector(f, rand(0, .3)), { vx: f.x * sp + rand(-s, s) * sp, vy: f.y * sp + rand(-.4, 1.2), vz: f.z * sp + rand(-s, s) * sp, life: rand(.45, .75), s0: rand(.05, .09), s1: rand(.12, .2), r: .05, g: .045, b: .035, a: .95, grav: 9 });
+  for (let i = 0; i < 12; i++) { // jet épais de liquide noir, qui retombe vite (courte portée)
+    const sp = rand(7, 10.5), s = .09;
+    PN.emit(tmpV.copy(muzzle).addScaledVector(f, rand(0, .3)), { vx: f.x * sp + rand(-s, s) * sp, vy: f.y * sp + rand(-.2, 1.4), vz: f.z * sp + rand(-s, s) * sp, life: rand(.35, .6), s0: rand(.07, .12), s1: rand(.16, .26), r: .02, g: .018, b: .015, a: 1, grav: 14 });
   }
   let n = 0;
   for (const z of R.zombies) {
     if (z.dying) continue;
     z.headCenter(tmpV); tmpV.y -= .5 * z.s; const dx = tmpV.x - o.x, dy = tmpV.y - o.y, dz = tmpV.z - o.z, d = Math.hypot(dx, dy, dz);
-    if (d > 9.5 + z.radius) continue;
-    const c = (dx * f.x + dy * f.y + dz * f.z) / Math.max(d, .01); if (c < (d < 2 ? .7 : .955)) continue;
+    if (d > 5.5 + z.radius) continue;
+    const c = (dx * f.x + dy * f.y + dz * f.z) / Math.max(d, .01); if (c < (d < 2 ? .65 : .93)) continue;
     const w = rayWorld(o, tmpV.set(dx / d, dy / d, dz / d), d); if (w.c) continue;
-    z.oily = 2.5; damageZombie(z, def.dmg * ST.dmgMul, false, tmpV, 'mazout'); n++;
+    z.oily = 3; damageZombie(z, def.dmg * ST.dmgMul * (d < 2.5 ? 1.3 : 1), false, tmpV, 'mazout'); n++;
   }
   return n > 0;
 }
@@ -3596,11 +3604,13 @@ function mazoutSound(on) {
 /* =====================================================================
    BARRICADES : mode construction (B), uniquement sur la bande autour de la ville
    ===================================================================== */
-const BAR = { list: [], nid: 1, ghost: null, rotFlip: false, target: null, pos: new V3(), rot: 0, valid: false, syncT: 0, dirty: false, reason: '' };
+const BAR = { mat: 1, list: [], nid: 1, ghost: null, rotFlip: false, target: null, pos: new V3(), rot: 0, valid: false, syncT: 0, dirty: false, reason: '' };
+// 3 matériaux achetés chez Pratish (onglet CONSTRUCTIONS) : 1 = bois, 2 = brique, 3 = métal
 const BAR_LV = [null,
-  { name: 'Bois', hp: 450, cost: 150 },
-  { name: 'Renforcée', hp: 1000, cost: 300 },
-  { name: 'Blindée à pointes', hp: 2200, cost: 550, spikes: 30 }];
+  { name: 'Bois', ico: '🪵', hp: 450, cost: 150, desc: 'Planches clouées. Pas chère, mais elle casse vite.' },
+  { name: 'Brique', ico: '🧱', hp: 1300, cost: 350, desc: 'Mur de briques bien solide.' },
+  { name: 'Métal', ico: '🔩', hp: 2800, cost: 650, spikes: 30, desc: 'Plaque d’acier à pointes : très solide, et blesse les zombies qui la frappent.' }];
+const barInv = () => (S.build = S.build || { 1: 0, 2: 0, 3: 0 });
 const BAR_W = 3.2, BAR_D = .6, BAR_H = 1.4, BAR_MAX = 40;
 const barCore = () => WORLD.city ? 89 : 30;
 function inBuildRing(x, z) {
@@ -3618,17 +3628,38 @@ const BARM = {
 };
 const BARG = { box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(.07, .35, 6) };
 function barPiece(g, mat, w, h, d, x, y, z, rz = 0) { const m = new THREE.Mesh(BARG.box, mat); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
+let BRICK_TEX = null;
+function brickTex() {
+  if (BRICK_TEX) return BRICK_TEX;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#cfc6b8'; g.fillRect(0, 0, 256, 128);
+  for (let r = 0; r < 8; r++) for (let k = -1; k < 5; k++) {
+    const x = k * 64 + (r % 2 ? 32 : 0) + 2, y = r * 16 + 2, h = 20 + Math.random() * 25;
+    g.fillStyle = `hsl(${h * .6 + 2},${45 + Math.random() * 15}%,${30 + Math.random() * 12}%)`; g.fillRect(x, y, 60, 12);
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, y + 9, 60, 3);
+  }
+  BRICK_TEX = new THREE.CanvasTexture(c); BRICK_TEX.colorSpace = THREE.SRGBColorSpace; BRICK_TEX.wrapS = BRICK_TEX.wrapT = THREE.RepeatWrapping; BRICK_TEX.repeat.set(2.2, 1.6); BRICK_TEX.anisotropy = 4;
+  return BRICK_TEX;
+}
 function barModel(lvl) {
   const g = new THREE.Group(), W = BAR_W, H = BAR_H;
-  for (const s of [-1, 1]) barPiece(g, BARM.dark, .16, H + .15, .16, s * (W / 2 - .12), (H + .15) / 2, 0);   // poteaux
-  for (let i = 0; i < 3; i++) barPiece(g, BARM.wood, W, .22, .07, 0, .3 + i * .45, .1 * (i % 2 ? 1 : -1) + .05, (i - 1) * .03); // planches
-  const diag = Math.atan2(H * .8, W * .9), len = Math.hypot(W * .9, H * .8);
-  barPiece(g, BARM.wood, len, .16, .06, 0, H * .5, -.12, diag); barPiece(g, BARM.wood, len, .16, .06, 0, H * .5, -.12, -diag); // croix
-  if (lvl >= 2) { for (let i = 0; i < 2; i++) barPiece(g, BARM.dark, W + .1, .16, .1, 0, .52 + i * .5, .17); for (const s of [-1, 1]) barPiece(g, BARM.metal, .06, H, .14, s * W * .25, H / 2, .2); }
-  if (lvl >= 3) {
-    barPiece(g, BARM.metal, W - .3, H * .7, .05, 0, H * .45, .26);
-    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { const c = new THREE.Mesh(BARG.cone, BARM.spike); c.position.set(-W / 2 + .3 + i * (W - .6) / 6, .35 + (s > 0 ? .55 : 0), .42); c.rotation.x = Math.PI / 2; c.castShadow = true; g.add(c); }
-    for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(BARG.cone, BARM.spike); c.position.set(-W / 2 + .35 + i * (W - .7) / 5, H + .2, 0); g.add(c); }
+  if (lvl === 1) {
+    for (const s of [-1, 1]) barPiece(g, BARM.dark, .16, H + .15, .16, s * (W / 2 - .12), (H + .15) / 2, 0);   // poteaux
+    for (let i = 0; i < 3; i++) barPiece(g, BARM.wood, W, .22, .07, 0, .3 + i * .45, .1 * (i % 2 ? 1 : -1) + .05, (i - 1) * .03); // planches
+    const diag = Math.atan2(H * .8, W * .9), len = Math.hypot(W * .9, H * .8);
+    barPiece(g, BARM.wood, len, .16, .06, 0, H * .5, -.12, diag); barPiece(g, BARM.wood, len, .16, .06, 0, H * .5, -.12, -diag); // croix
+  } else if (lvl === 2) {
+    BARM.brick = BARM.brick || new THREE.MeshStandardMaterial({ map: brickTex(), roughness: .95 });
+    BARM.cap = BARM.cap || new THREE.MeshStandardMaterial({ color: 0x9a9690, roughness: .9 });
+    barPiece(g, BARM.brick, W, H, BAR_D * .85, 0, H / 2, 0);
+    barPiece(g, BARM.cap, W + .08, .1, BAR_D, 0, H + .05, 0);
+  } else {
+    BARM.steel = BARM.steel || new THREE.MeshStandardMaterial({ color: 0x6f777e, roughness: .38, metalness: .85 });
+    barPiece(g, BARM.steel, W, H, .12, 0, H / 2, 0);
+    for (const s of [-1, 1]) { barPiece(g, BARM.dark, .14, H + .1, .3, s * (W / 2 - .07), (H + .1) / 2, 0); barPiece(g, BARM.metal, W, .1, .18, 0, s > 0 ? H - .05 : .05, 0); }
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) barPiece(g, BARM.metal, .05, .05, .2, -W / 2 + .35 + i * (W - .7) / 5, s > 0 ? H - .2 : .2, 0);
+    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) for (const f of [-1, 1]) { const c = new THREE.Mesh(BARG.cone, BARM.spike); c.position.set(-W / 2 + .3 + i * (W - .6) / 6, .4 + (s > 0 ? .55 : 0), f * .24); c.rotation.x = f * Math.PI / 2; c.castShadow = true; g.add(c); }
+    for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(BARG.cone, BARM.spike); c.position.set(-W / 2 + .35 + i * (W - .7) / 5, H + .18, 0); g.add(c); }
   }
   return g;
 }
@@ -3691,10 +3722,10 @@ function toggleBuild() { if (R.build) exitBuild(); else enterBuild(); }
 function enterBuild() {
   if (R.driving || player.dead || state !== 'playing') return;
   if (R.phoneOpen) togglePhone(false);
-  R.build = true; BAR.rotFlip = false;
+  R.build = true; BAR.rotFlip = false; const inv = barInv(); if (!(inv[BAR.mat] > 0)) BAR.mat = [1, 2, 3].find(k => inv[k] > 0) || BAR.mat;
   if (!BAR.ghost) { BAR.ghost = new THREE.Mesh(BARG.box, BARM.ghostOk); BAR.ghost.renderOrder = 4; scene.add(BAR.ghost); }
   BAR.ghost.visible = false; vmRoot.visible = false;
-  toast(`🔨 Mode construction : vise la bande autour de la ville · ${TOUCH.on ? 'POSER' : 'clic'} pour poser (${BAR_LV[1].cost} $) · ${TOUCH.on ? 'TOURNER' : keyLabel(settings.keys.reload)} pour tourner`, '#ffb400');
+  const iv = barInv(); toast(`🔨 Mode construction — tes constructions : 🪵 ${iv[1] || 0} bois · 🧱 ${iv[2] || 0} brique · 🔩 ${iv[3] || 0} métal. ${TOUCH.on ? 'MATÉRIAU' : keyLabel(settings.keys.swap)} pour changer de matériau. Achète-en chez Pratish (onglet CONSTRUCTIONS).`, '#ffb400');
 }
 function exitBuild() {
   if (!R.build) return; R.build = false; if (BAR.ghost) BAR.ghost.visible = false;
@@ -3721,38 +3752,41 @@ function updateBuild() {
   if (ok && BAR.list.length >= BAR_MAX) { ok = false; BAR.reason = `Maximum ${BAR_MAX} barricades`; }
   if (ok) for (const c of colliders) { if (c.max.y - c.min.y > 25 || c.max.y < .2) continue; if (x + sx / 2 > c.min.x + .05 && x - sx / 2 < c.max.x - .05 && z + sz / 2 > c.min.z + .05 && z - sz / 2 < c.max.z - .05) { ok = false; BAR.reason = 'Place occupée'; break; } }
   if (ok && Math.abs(player.pos.x - x) < sx / 2 + .5 && Math.abs(player.pos.z - z) < sz / 2 + .5) { ok = false; BAR.reason = 'Tu es dessus'; }
-  if (ok && S.money < BAR_LV[1].cost) { ok = false; BAR.reason = 'Pas assez d’argent'; }
+  if (ok && !(barInv()[BAR.mat] > 0)) { ok = false; BAR.reason = `Plus de ${BAR_LV[BAR.mat].name.toLowerCase()} — achètes-en chez Pratish (onglet CONSTRUCTIONS)`; }
   BAR.valid = ok; BAR.ghost.material = ok ? BARM.ghostOk : BARM.ghostBad;
 }
+function barCycleMat() { BAR.mat = BAR.mat % 3 + 1; const L = BAR_LV[BAR.mat]; toast(`${L.ico} ${L.name} sélectionné (${barInv()[BAR.mat] || 0} en stock)`, '#ffb400'); Snd.beep(900); }
 function buildPrompt() {
-  const k = TOUCH.on ? 'POSER' : 'clic', b = BAR.target;
+  const k = TOUCH.on ? 'POSER' : 'clic', b = BAR.target, M = BAR_LV[BAR.mat], n = barInv()[BAR.mat] || 0;
+  const mk = TOUCH.on ? 'MATÉRIAU' : keyLabel(settings.keys.swap), sel = `${M.ico} <b>${M.name}</b> ×${n}`;
   if (b) {
     const L = BAR_LV[b.lvl], hp = `${Math.ceil(b.hp)}/${b.maxHp} PV`;
-    if (b.hp < b.maxHp - 1) return `🔨 ${L.name} · ${hp} — <b>${k}</b> réparer (${barCostRepair(b)} $)`;
-    if (b.lvl < 3) return `🔨 ${L.name} · ${hp} — <b>${k}</b> améliorer en ${BAR_LV[b.lvl + 1].name} (${BAR_LV[b.lvl + 1].cost} $, ${BAR_LV[b.lvl + 1].hp} PV)`;
-    return `🔨 ${L.name} · ${hp} — niveau maximum`;
+    if (b.hp < b.maxHp - 1) return `${L.ico} ${L.name} · ${hp} — <b>${k}</b> réparer (${barCostRepair(b)} $)`;
+    if (BAR.mat > b.lvl) return n > 0 ? `${L.ico} ${L.name} · ${hp} — <b>${k}</b> remplacer par ${M.ico} ${M.name} (utilise 1 ${M.name.toLowerCase()})` : `${L.ico} ${L.name} · ${hp} — plus de ${M.name.toLowerCase()} : achètes-en chez Pratish`;
+    return `${L.ico} ${L.name} · ${hp} — <b>${mk}</b> choisis un matériau plus solide pour la remplacer`;
   }
-  if (BAR.valid) return `🔨 <b>${k}</b> poser une barricade (${BAR_LV[1].cost} $) · <b>${TOUCH.on ? 'TOURNER' : keyLabel(settings.keys.reload)}</b> tourner · <b>${TOUCH.on ? 'CONSTRUIRE' : keyLabel(settings.keys.build)}</b> quitter`;
-  return `🔨 ${BAR.reason || 'Vise la bande autour de la ville'} · ${BAR.list.length}/${BAR_MAX} barricades`;
+  if (BAR.valid) return `🔨 ${sel} — <b>${k}</b> poser · <b>${TOUCH.on ? 'TOURNER' : keyLabel(settings.keys.reload)}</b> tourner · <b>${mk}</b> matériau · <b>${TOUCH.on ? 'CONSTRUIRE' : keyLabel(settings.keys.build)}</b> quitter`;
+  return `🔨 ${sel} — ${BAR.reason || 'Vise la bande autour de la ville'} · ${BAR.list.length}/${BAR_MAX}`;
 }
 function buildClick() {
-  const b = BAR.target;
+  const b = BAR.target, inv = barInv();
   if (b) {
     if (b.hp < b.maxHp - 1) { const c = barCostRepair(b); if (S.money < c) { Snd.deny(); toast('Pas assez d’argent', '#ff6a4a'); return; } S.money -= c; writeSave(); barAct('rep', b.id); Snd.buy(); return; }
-    if (b.lvl < 3) { const c = BAR_LV[b.lvl + 1].cost; if (S.money < c) { Snd.deny(); toast('Pas assez d’argent', '#ff6a4a'); return; } S.money -= c; writeSave(); barAct('up', b.id); Snd.buy(); toast(`🔨 Barricade améliorée : ${BAR_LV[b.lvl + 1 > 3 ? 3 : b.lvl + 1].name}`, '#7dff8a'); return; }
+    if (BAR.mat > b.lvl && inv[BAR.mat] > 0) { inv[BAR.mat]--; writeSave(); barAct('up', b.id, 0, 0, 0, BAR.mat); Snd.buy(); toast(`${BAR_LV[BAR.mat].ico} Barricade remplacée par du ${BAR_LV[BAR.mat].name.toLowerCase()}`, '#7dff8a'); return; }
     Snd.deny(); return;
   }
   if (!BAR.valid) { Snd.deny(); if (BAR.reason) toast(BAR.reason, '#ff6a4a'); return; }
-  S.money -= BAR_LV[1].cost; writeSave(); Snd.buy();
-  barAct('place', 0, BAR.pos.x, BAR.pos.z, BAR.rot);
+  inv[BAR.mat]--; writeSave(); Snd.buy();
+  barAct('place', 0, BAR.pos.x, BAR.pos.z, BAR.rot, BAR.mat);
 }
-function barAct(a, id, x, z, r) {
-  if (NET.mode === 'client') { toHost({ t: 'bact', a, id, x, z, r }); return; }
-  barApply(a, id, x, z, r);
+function barAct(a, id, x, z, r, l) {
+  if (NET.mode === 'client') { toHost({ t: 'bact', a, id, x, z, r, l }); return; }
+  barApply(a, id, x, z, r, l);
 }
-function barApply(a, id, x, z, r) {
-  if (a === 'place') { if (BAR.list.length < BAR_MAX && inBuildRing(x, z)) makeBarricade(BAR.nid++, x, z, r ? 1 : 0, 1); }
-  else { const b = BAR.list.find(o => o.id === id); if (!b) return; if (a === 'rep') b.hp = b.maxHp; else if (a === 'up' && b.lvl < 3) { setBarLevel(b, b.lvl + 1); b.hp = b.maxHp; } }
+function barApply(a, id, x, z, r, l) {
+  const lv = clamp(Math.round(+l || 1), 1, 3);
+  if (a === 'place') { if (BAR.list.length < BAR_MAX && inBuildRing(x, z)) makeBarricade(BAR.nid++, x, z, r ? 1 : 0, lv); }
+  else { const b = BAR.list.find(o => o.id === id); if (!b) return; if (a === 'rep') b.hp = b.maxHp; else if (a === 'up' && lv > b.lvl) { setBarLevel(b, lv); b.hp = b.maxHp; } }
   BAR.dirty = true;
 }
 // réseau : l'hôte envoie la liste, le client la recopie
@@ -4004,7 +4038,7 @@ function onHostConn(conn) {
 function hostHandle(pid, m) {
   const pl = NET.players.get(pid);
   switch (m.t) {
-    case 'bact': barApply(m.a, m.id, +m.x, +m.z, m.r); break;
+    case 'bact': barApply(m.a, m.id, +m.x, +m.z, m.r, m.l); break;
     case 'hello': {
       if (m.v !== GAME_VERSION) { sendTo(pid, { t: 'oldver', v: GAME_VERSION }); const cv = NET.conns.get(pid); setTimeout(() => { try { cv && cv.conn.close(); } catch (e) { } }, 400); toast('⚠ Un joueur a une autre version du jeu (' + (m.v || 'ancienne') + ') : il doit recharger', '#ffb400'); break; }
       if (!NET.players.has(pid) && NET.players.size >= MAX_PLAYERS) { sendTo(pid, { t: 'full' }); const cc = NET.conns.get(pid); setTimeout(() => { try { cc && cc.conn.close(); } catch (e) { } }, 300); break; }
