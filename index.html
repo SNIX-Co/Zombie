@@ -996,7 +996,7 @@ function buildCity(gltf, data) {
   for (const b of data.boxes) colliders.push({ min: new V3(b[0], b[1], b[2]), max: new V3(b[3], b[4], b[5]) });
   const [x0, , z0, x1, , z1] = data.bounds;
   Object.assign(WORLD, { minX: x0 + 2, maxX: x1 - 2, minZ: z0 + 2, maxZ: z1 - 2, city: true,
-    spawn: new V3(0, 0, 0), spawnYaw: Math.PI * .75, merchant: new V3(4.3, 0, 4.3), merchantYaw: -Math.PI * .75, car: new V3(-14, 0, 1.4), carYaw: Math.PI / 2 }); // au milieu de la ville
+    spawn: new V3(0, 0, 0), spawnYaw: Math.PI * .75, merchant: new V3(5.4, 0, 5.4), merchantYaw: -Math.PI * .75, car: new V3(-17.5, 0, 1.75), carYaw: Math.PI / 2 }); // au milieu de la ville
   // sol sombre au-delà de la ville
   const g = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 1 }));
   g.rotation.x = -Math.PI / 2; g.position.set((x0 + x1) / 2, -0.16, (z0 + z1) / 2); g.receiveShadow = true; scene.add(g);
@@ -2506,7 +2506,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.0';
+const GAME_VERSION = 'v3.1';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -3602,7 +3602,7 @@ const BAR_LV = [null,
   { name: 'Renforcée', hp: 1000, cost: 300 },
   { name: 'Blindée à pointes', hp: 2200, cost: 550, spikes: 30 }];
 const BAR_W = 3.2, BAR_D = .6, BAR_H = 1.4, BAR_MAX = 40;
-const barCore = () => WORLD.city ? 71 : 30;
+const barCore = () => WORLD.city ? 89 : 30;
 function inBuildRing(x, z) {
   const c = barCore();
   return (Math.abs(x) > c || Math.abs(z) > c) && x > WORLD.minX + 1.2 && x < WORLD.maxX - 1.2 && z > WORLD.minZ + 1.2 && z < WORLD.maxZ - 1.2;
