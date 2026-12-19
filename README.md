@@ -18,7 +18,8 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 - **Glisser à droite** : regarder autour
 - **CONSTRUIRE** : mode barricades (TIRER devient POSER, RECHARGER devient TOURNER, CHANGER D'ARME devient MATÉRIAU)
 - **Boutons** : TIRER (on peut glisser dessus pour viser en tirant), VISER, RECHARGER, CHANGER D'ARME, SAUTER, ACCROUPIR (en sprintant = glissade), PRATISH (ouvre sa boutique où que tu sois), GRENADE, COLLANTE, TÉLÉPHONE, SOIN, LAMPE, MONTER (près d'une voiture), PAUSE, PLEIN ÉCRAN
-- **En voiture** : FREIN, SORTIR, GYRO, REPLACER ; Mazoutmobile : TIRER = minigun, ROQUETTES
+- **En voiture** : FREIN, SORTIR, GYRO, REPLACER ; Mazoutmobile : TIRER = minigun, ROQUETTES ; MazoutX : maintiens **PROPULSEURS** pour décoller
+- **TÉLÉPHONE** devient **BOOM** dès qu'une bombe collante est posée
 - Sur iPhone, pour jouer en plein écran : bouton Partager de Safari → « Sur l'écran d'accueil », puis lance le jeu depuis l'icône.
 - Sur téléphone, la qualité graphique démarre en « moyenne » pour rester fluide.
 
@@ -39,6 +40,7 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 | Parler à Pratish (boutique) / Voiture | F |
 | Lampe torche | L |
 | Gyrophares (Mazoutmobile) | K |
+| Propulseurs de la MazoutX (maintenir) | X |
 | Mode construction (barricades) | B |
 | Remettre le véhicule à sa place (près de Pratish) | N |
 | Tourelle de la Mazoutmobile : minigun / RPG | clic gauche / clic droit (en conduisant) |
@@ -47,7 +49,8 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 
 ## Contenu
 
-- **Ville** (`city.glb`, quartier low poly) : tu commences au milieu, au grand carrefour, avec Pratish et la voiture. Les zombies arrivent de l'extérieur de la ville et traversent la bande vide qui l'entoure.
+- **Ville** (`city.glb`, « Mazoutbic City » de Snix, réduite de 54 Mo à 7,7 Mo) : tu commences au centre, au pied de la **tour d'énergie**. On est à taille humaine : on peut entrer dans les bâtiments (portes ouvertes, marches et étages). Des murs invisibles entourent la ville ; les zombies arrivent de l'extérieur et traversent la bande vide qui l'entoure.
+- **Cinématique** : à chaque début de vague 1, un avion s'écrase sur la tour d'énergie. Il faut survivre avec Pratish aux monstres qui règnent sur ce monde (ESPACE ou PASSER pour la sauter).
 - **Constructions** (onglet CONSTRUCTIONS chez Pratish) : 🪵 Bois (150 $, 450 PV), 🧱 Brique (350 $, 1 300 PV), 🔩 Métal (650 $, 2 800 PV, à pointes qui blessent les zombies). Tu commences avec 2 bois.
 - **Mode construction** (touche B, ou bouton CONSTRUIRE sur téléphone) : pose tes constructions uniquement sur la bande autour de la ville. Clic pour poser, R pour tourner, E (ou MATÉRIAU) pour choisir bois / brique / métal. Chaque barricade a une barre de vie ; les zombies s'arrêtent pour la casser. Vise une barricade pour la réparer (en $) ou la remplacer par un matériau plus solide. 40 barricades maximum, gardées d'une vague à l'autre.
 - **Livraison par avion** : à chaque vague, un avion cargo largue en parachute la cargaison de Pratish. Il ne reçoit que 150 balles de minigun et 4 roquettes par vague : après, c'est la rupture de stock jusqu'au prochain avion.
@@ -60,14 +63,17 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 - **Panneau admin** : en plus des commandes habituelles, « Tuer 99 % » élimine tous les zombies sauf un.
 - **Mr. Martinetti** : le boss de la vague 5. Il sort du sol avec son propre son (`s_martinetti.mp3`) ; sa tête est `face_martinetti.png`.
 - **Pratish le marchand** (« le marchand de crêpes au mazout ») : elle vend armes, munitions, explosifs, gilet et améliorations, et rachète cartes et bijoux. Elle s'ouvre entre les vagues, et à tout moment si tu vas lui parler (F).
-- **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma, et la **Mazout Machine** (6 967 $, `w_mazout.glb`) : un extincteur rempli de mazout, tenu par le réservoir rouge, le flexible vers l'avant. Il crache un jet de liquide noir à courte portée (7 m) mais très puissant, sur plusieurs zombies à la fois, et les englue (ralentis).
+- **Armes** : Pistolet, Desert Eagle, MP5, Fusil artisanal, M4 animé, Sniper, Minigun, RPG, SMG Plasma, **Appollo-K17** (2 899 $, cadence très élevée, chargeur de 45), **Pistolet de détresse** (fusée éclairante qui rebondit, éclaire et enflamme le mazout), et la **Mazout Machine** (6 967 $, `w_mazout.glb`) : un extincteur rempli de mazout, tenu par le réservoir rouge, le flexible vers l'avant. Il crache un jet de liquide noir à courte portée (7 m) mais très puissant, sur plusieurs zombies à la fois, et les englue (ralentis). Ses munitions se comptent en litres (réservoir de 3,5 L, 4 L une fois amélioré).
+- **Flaques de mazout** : la Mazout Machine et la Mazoutmobile (par son pot d'échappement) laissent des flaques. Tire dessus, lance une fusée ou fais exploser quelque chose à côté : elles prennent feu, le feu se propage aux flaques voisines et brûle les zombies (et toi, si tu marches dedans).
+- **Améliorations d'armes** (onglet AMÉLIORATIONS) : chaque arme possédée peut monter de 3 niveaux (dégâts et chargeur ; pour la Mazout Machine : portée plus large et réservoir de 4 L).
 - **Véhicules** (onglet VÉHICULES chez Pratish, avec leurs stats) :
   - Lotus Elise : 30 000 $
   - Vapid Dominator GTX : 47 500 $
   - Grotti Carbonizzare : 65 000 $
-  - Mazoutmobile (blindée) : 100 000 $ (tourelle minigun + 2 RPG, gyrophares)
+  - Mazoutmobile (blindée) : 100 000 $ (tourelle minigun + 2 RPG, gyrophares, traînée de mazout)
+  - **MazoutX** : 150 000 $. Des propulseurs au mazout sous les roues la font décoller (X, ou PROPULSEURS sur téléphone). Réservoir de 10 L (jusqu'à 45 L amélioré), à remplir chez Pratish (onglet MUNITIONS, 25 $ le litre). Plus elle vole haut, plus elle consomme : 1 L par minute à 5 m, 1 L toutes les 30 s à 15 m, 1 L toutes les 5 s à 50 m. La consommation s'améliore aussi (onglet AMÉLIORATIONS).
   
-  Les véhicules s'abîment : fumée du moteur, carrosserie cabossée, puis explosion. Ils sont réparés gratuitement entre les vagues.
+  Toutes les voitures ont de vraies suspensions (la carrosserie s'enfonce, tangue et roule dans les virages), et la caméra ne traverse plus les murs. Les véhicules s'abîment : fumée du moteur, carrosserie cabossée, puis explosion. Ils sont réparés gratuitement entre les vagues.
 - **Sauvegarde** automatique dans le navigateur, avec export et import d'un fichier `.json`.
 - **Panneau admin** : appuie sur F2 et entre le code 7800 (le code est visible dans le fichier, c'est un jeu, pas une vraie sécurité).
 
@@ -85,4 +91,10 @@ Pour jouer en local, lance `python -m http.server 8000` dans le dossier, puis ou
 ## Crédits
 
 - three.js (licence MIT) et PeerJS (licence MIT)
+- Police « Tactique HUD » : Chakra Petch (Cadson Demak, licence SIL Open Font License)
+- Modèles sous licence CC-BY 4.0 (Sketchfab) :
+  - Appollo-K17 : « Low-Poly Pistollo 77 » par TastyTony — https://sketchfab.com/3d-models/low-poly-pistollo-77-4b67649d0e78482b9492e0826bfdca40
+  - Pistolet de détresse : « Flare Gun » par PatrykKamionka — https://sketchfab.com/3d-models/flare-gun-5a53a579ab7a454ebd55e30fb52bf101
+  - Avion de la cinématique : « Plane » par Noah — https://sketchfab.com/3d-models/plane-4c3598cd0ba547aeb10a4833d6a36566
+  - MazoutX : « Tesla Roadster 2.0 » par Michael — https://sketchfab.com/3d-models/tesla-roadster-20-will-be-enchanced-soon-8d5da3904e434fc3830edf558cb9014d
 - Modèles 3D et sons fournis par le propriétaire du dépôt : la plupart des sons viennent de Pixabay, et les modèles sont à créditer selon leur licence d'origine.
