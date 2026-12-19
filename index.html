@@ -954,6 +954,9 @@ const FOG = 0x1e2236;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(FOG);
 scene.fog = new THREE.FogExp2(FOG, 0.0105);
+// éclairage de la ville : 6 vraies lampes réservées dès le départ (nombre fixe, pas de recompilation des shaders)
+const CL = { src: [], slots: [], N: 0, t: 0, built: false, glow: null, glowMat: null, pools: null, poolMat: null, stats: null, pkAttr: null, pkOn: [] };
+for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffc890, 0, 12, 2); l.visible = false; scene.add(l); CL.slots.push({ l, s: null, want: null, k: 0 }); }
 const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.05, 600);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
@@ -1090,6 +1093,248 @@ function buildSky() {
 }
 
 // Ville (modèle fourni) : maillages fusionnés + boîtes de collision précalculées
+/* =====================================================================
+   ÉCLAIRAGE DE LA VILLE : routes, pizzeria, villas, favela
+   Beaucoup de lumières pour un coût fixe :
+   - halos : un seul nuage de points (1 appel de dessin) ;
+   - taches de lumière au sol : un seul maillage additif ;
+   - lampadaires et bornes : maillages instanciés ;
+   - vraies lampes : 2 à 6 selon la qualité, qui se placent sur les sources les plus proches de la caméra.
+   ===================================================================== */
+const _clN = [], _clO = new V3(), _clD = new V3(), _clF = new V3();
+function clFree(x, z, r, y0, y1) {
+  for (const c of colsNear(x - r, z - r, x + r, z + r, _clN)) if (c.max.y > y0 && c.min.y < y1 && x + r > c.min.x && x - r < c.max.x && z + r > c.min.z && z - r < c.max.z) return false;
+  return true;
+}
+function clRay(ox, oy, oz, dx, dy, dz, max) { _clO.set(ox, oy, oz); _clD.set(dx, dy, dz); return rayWorld(_clO, _clD, max).t; }
+function clMerge(geos) { // fusion simple (sans index) de géométries
+  let n = 0; const gs = geos.map(g => { const h = g.index ? g.toNonIndexed() : g; n += h.attributes.position.count; return h; });
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
+  for (const g of gs) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return out;
+}
+function clQualityN() { return settings.quality === 'low' ? 2 : settings.quality === 'medium' ? 3 : 6; }
+function clApplyQuality() {
+  CL.N = CL.src.length ? clQualityN() : 0;
+  CL.slots.forEach((s, i) => { s.l.visible = i < CL.N; if (i >= CL.N) { s.s = s.want = null; s.k = 0; s.l.intensity = 0; } });
+}
+function clScale() { return innerHeight * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(settings.fov) / 2)); }
+
+function buildCityLights() {
+  const G = [], P = [], WQ = [], WIRE = [], POSTS = [], BOLL = [], MAST = [];
+  const glow = (x, y, z, r, g, b, size, fl = 0) => G.push(x, y, z, r, g, b, size, fl);
+  let lastPool = -1; // la tache au sol liée à la source suivante (elle s'efface quand la vraie lampe éclaire déjà)
+  const pool = (x, y, z, rad, r, g, b) => { P.push(x, y, z, rad, r, g, b); lastPool = P.length / 7 - 1; };
+  const src = (x, y, z, col, i, d, pri = 0, fl = 0) => { CL.src.push({ x, y, z, col, i: i * .6, d, pri, fl, sc: 0, p: lastPool }); lastPool = -1; };
+  const gnd = (x, z, y = .3) => { const v = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) v.push(groundAt(x + i * 1.1, z + j * 1.1, y, .05)); v.sort((a, b) => a - b); return v[4]; }; // médiane : le sol, pas une table
+  const WARM = [1, .8, .52], SOFT = [1, .88, .68];
+
+  // ---------- 1) ROUTES : les 13 grands lampadaires existants reçoivent une vraie lumière ----------
+  const OLD = [[-10, 15.79, 20.74], [-60.6, 15.79, 20.74], [-10, -17.38, -12.43], [-44.44, 15.79, 20.74], [-26.15, 15.79, 20.74], [-26.15, -17.38, -12.43], [-10, 52.72, 57.67],
+    [-59.09, 85.72, 90.67], [-38.34, 85.93, 90.88], [-60.6, 52.72, 57.67], [-60.6, -17.38, -12.43], [-26.15, 52.72, 57.67], [-44.44, 52.72, 57.67]];
+  const EW = [[-19.26, -12.23, [[-49.1, -21.2], [-14.2, 13.8]]], [15.73, 22.77, [[-49.1, -21.2], [-14.2, 13.8]]], [50.74, 57.78, [[-49.1, -21.2], [-14.2, 12.4]]], [85.74, 92.78, [[-49.1, -22.6]]]];
+  const NS = [[-56.1, -49.06, [[-12.3, 15.7], [57.8, 85.7]]], [-21.19, -14.15, [[-12.2, 15.7], [22.8, 50.7], [57.8, 85.7]]]];
+  const oldBase = [];
+  for (const [x, za, zb] of OLD) {
+    const band = EW.find(b => za >= b[0] - .5 && zb <= b[1] + .5), mid = band ? (band[0] + band[1]) / 2 : (za + zb) / 2;
+    const headZ = Math.abs(za - mid) < Math.abs(zb - mid) ? za + .35 : zb - .35, baseZ = headZ === za + .35 ? zb : za;
+    oldBase.push([x, baseZ]);
+    glow(x, 10.3, headZ, ...WARM, 2.2); glow(x, 10.32, headZ, 1, .95, .85, .7);
+    pool(x, Math.max(gnd(x, headZ), gnd(x, baseZ)) + .035, headZ, 9, .52, .4, .25);
+    src(x, 9.8, headZ, 0xffc27a, 160, 26);
+  }
+  // nouveaux lampadaires sur les deux trottoirs, en quinconce, tous les 11 m
+  const post = (bx, bz, ax, az) => {
+    const gy = groundAt(bx, bz, .3, .12), hx = bx + ax * 2.25, hz = bz + az * 2.25, hy = gy + 7.36;
+    if (oldBase.some(([x, z]) => Math.hypot(x - bx, z - bz) < 4.5)) return false;
+    if (!clFree(bx, bz, .22, gy + .3, gy + 7.3) || !clFree(hx, hz, .45, hy - .8, hy + .5)) return false;
+    POSTS.push([bx, gy, bz, Math.atan2(ax, az)]);
+    SCOLS.push({ min: new V3(bx - .13, gy, bz - .13), max: new V3(bx + .13, gy + 7.55, bz + .13) });
+    glow(hx, hy - .1, hz, ...WARM, 1.7); glow(hx, hy - .08, hz, 1, .95, .85, .5);
+    pool(hx - ax * .4, Math.max(gnd(hx, hz), gy) + .035, hz - az * .4, 7.5, .5, .38, .24);
+    src(hx, hy - .45, hz, 0xffc27a, 110, 21);
+    return true;
+  };
+  const tryPost = (bx, bz, ax, az, alongX) => { for (const o of [0, 1.6, -1.6, 3.2, -3.2]) if (post(bx + (alongX ? o : 0), bz + (alongX ? 0 : o), ax, az)) return; };
+  for (const [za, zb, segs] of EW) for (const [xa, xb] of segs) {
+    for (let x = xa + 3.5; x < xb - 2; x += 11) tryPost(x, za + .45, 0, 1, true);
+    for (let x = xa + 9; x < xb - 2; x += 11) tryPost(x, zb - .45, 0, -1, true);
+  }
+  for (const [xa, xb, segs] of NS) for (const [za, zb] of segs) {
+    for (let z = za + 3.5; z < zb - 2; z += 11) tryPost(xa + .45, z, 1, 0, false);
+    for (let z = za + 9; z < zb - 2; z += 11) tryPost(xb - .45, z, -1, 0, false);
+  }
+  for (const z of [27.5, 37, 46.5]) tryPost(-42, z, 1, 0, false); // parking
+
+  // ---------- 2) appliques murales posées par lancer de rayons sur les vraies façades ----------
+  const wallRing = (x0, x1, z0, z1, y, step, col, int, poolCol, skip = () => false, depth = 5) => {
+    const out = 2.6, put = (wx, wz, nx, nz) => { // (wx,wz) point du mur, (nx,nz) normale vers l'extérieur
+      const lx = wx + nx * .2, lz = wz + nz * .2; if (skip(lx, lz)) return;
+      const fy = gnd(lx + nx * 1.3, lz + nz * 1.3, .4); if (y - fy < 1.6) return;
+      glow(lx, y, lz, ...col, .5); glow(lx, y, lz, col[0] * .45, col[1] * .45, col[2] * .45, 1.3);
+      pool(lx + nx * 1.3, fy + .035, lz + nz * 1.3, 3.4, ...poolCol);
+      src(lx + nx * .35, y - .1, lz + nz * .35, int[0], int[1], 8);
+    };
+    for (let x = x0 + step / 2; x < x1; x += step) {
+      let t = clRay(x, y, z0 - out, 0, 0, 1, out + depth); if (t > .3 && t < out + depth) put(x, z0 - out + t, 0, -1);
+      t = clRay(x, y, z1 + out, 0, 0, -1, out + depth); if (t > .3 && t < out + depth) put(x, z1 + out - t, 0, 1);
+    }
+    for (let z = z0 + step / 2; z < z1; z += step) {
+      let t = clRay(x0 - out, y, z, 1, 0, 0, out + depth); if (t > .3 && t < out + depth) put(x0 - out + t, z, -1, 0);
+      t = clRay(x1 + out, y, z, -1, 0, 0, out + depth); if (t > .3 && t < out + depth) put(x1 + out - t, z, 1, 0);
+    }
+  };
+  const room = (x, z, col, cc, int) => { // plafonnier intérieur : seulement s'il y a un plafond au-dessus
+    const fy = gnd(x, z, .4); if (!clFree(x, z, .25, fy + .3, fy + 1.9)) return;
+    const up = clRay(x, fy + 1, z, 0, 1, 0, 6); if (up >= 6) return; const cy = fy + 1 + up;
+    glow(x, cy - .14, z, ...col, .8); glow(x, cy - .14, z, col[0] * .6, col[1] * .6, col[2] * .6, 2.2);
+    pool(x, fy + .03, z, 3.8, col[0] * .4, col[1] * .4, col[2] * .4); src(x, cy - .4, z, cc, int, 9);
+  };
+  const strand = (ax, ay, az, bx, by, bz, sag, step, pal, size = .2, flick = .25) => { // guirlande
+    const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(2, Math.round(L / step)); let px = ax, py = ay, pz = az;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - sag * 4 * t * (1 - t), z = az + (bz - az) * t, c = pal[i % pal.length];
+      glow(x, y - .05, z, c[0], c[1], c[2], size, Math.random() < flick ? .1 + Math.random() * .9 : 0);
+      if (i) WIRE.push(px, py, pz, x, y, z); px = x; py = y; pz = z;
+    }
+  };
+  const bollard = (x, z, col = SOFT) => {
+    const fy = groundAt(x, z, .3, .08); if (!clFree(x, z, .12, fy + .15, fy + .9)) return false;
+    BOLL.push([x, fy, z]); glow(x, fy + .8, z, ...col, .45); glow(x, fy + .8, z, col[0] * .7, col[1] * .7, col[2] * .7, 1.1);
+    pool(x, fy + .03, z, 2.2, col[0] * .26, col[1] * .24, col[2] * .2); lastPool = -1; return true;
+  };
+
+  // ---------- 3) PIZZERIA ----------
+  for (const [x, y, z] of [[-34.8, 4.52, 5.46], [-34.77, 4.52, 10.57], [-34.8, 4.52, -4.7], [-34.77, 4.52, .36], [-44.58, 6.95, -4.17], [-44.67, 6.92, 10.27], [-44.58, 6.95, 3.93]]) {
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; glow(x + Math.cos(a) * .36, y, z + Math.sin(a) * .36, 1, .78, .5, .32); } // les ampoules des lustres
+    glow(x, y, z, .9, .6, .32, 2.4);
+    const fy = gnd(x, z, .4); pool(x, fy + .03, z, 4.6, .5, .34, .18); src(x, y - .4, z, 0xffb070, 24, 11, 2);
+  }
+  { const fz = -9.55; // façade nord : rampe lumineuse au-dessus de l'entrée + néon
+    for (let x = -46.8; x <= -42.4; x += .44) glow(x, 7.72, fz - .1, 1, .9, .7, .4);
+    glow(-44.6, 7.7, fz - .2, 1, .8, .55, 3.2); pool(-44.6, gnd(-44.6, -10.8) + .035, -10.8, 5, .55, .42, .26); src(-44.6, 7, -10.3, 0xffd2a0, 60, 13, 3);
+    for (let y = 2.3; y <= 4.85; y += .17) glow(-28.4, y, fz - .12, 1, .16, .34, .34); // néon « Pizza »
+    glow(-28.4, 3.6, fz - .25, 1, .12, .3, 3); pool(-28.4, gnd(-28.4, -11) + .035, -11, 3.6, .55, .06, .16); src(-28.4, 3.6, -10.4, 0xff2a5a, 26, 8, 2);
+    // guirlande de la terrasse
+    strand(-38.6, 3.35, fz - .18, -30.4, 3.35, fz - .18, .45, .45, [[1, .85, .4], [1, .45, .2], [1, .95, .7]], .2, .1);
+  }
+  wallRing(-49.8, -27.2, -9.7, 14, 3, 4.4, [1, .74, .44], [0xffb070, 10], [.4, .28, .16], (x, z) => (z < -9 && x > -48.4 && x < -40.8) || (z < -9 && x > -29.6));
+
+  // ---------- 4) VILLAS (Martinetti et Ali) ----------
+  wallRing(-14.2, 12.3, 22.1, 50.7, 2.6, 3.6, SOFT, [0xffe0b0, 9], [.36, .3, .22]);
+  for (const [x, z] of [[-7.6, 25.6], [-7.6, 28.6], [-7.6, 31.6], [-3.6, 32.8], [-7.6, 36.4], [-12.6, 37.9], [-9.8, 37.9], [-11.8, 25.8], [-11.8, 30.4], [-11.8, 34.4], [-3.6, 26], [-3.6, 37.8]]) bollard(x, z);
+  for (const [x, z] of [[5.5, 26.5], [1, 26.5], [10, 26.8], [9, 32], [9, 37.5], [1.5, 34.5], [-7, 45.5], [-1.5, 45.5], [6, 45.5], [10, 45.5]]) room(x, z, [1, .86, .64], 0xffdcae, 14);
+  wallRing(-2.7, 5.8, 64.7, 85.3, 2.6, 3.4, SOFT, [0xffe0b0, 9], [.36, .3, .22]);
+  wallRing(-14.4, -4.4, 64.8, 79.6, 2.6, 3.6, SOFT, [0xffe0b0, 8], [.34, .28, .2]);
+  for (let x = -13.2; x <= -4.6; x += 2.9) { bollard(x, 80.05); bollard(x, 85.55); } // allée d'Ali
+  for (const [x, y, z] of [[-2.75, 9.91, 72.6], [5.48, 9.9, 72.56], [5.48, 8.36, 66.8], [-2.75, 8.44, 67.1]]) { glow(x, y - .1, z, .9, .94, 1, .7); glow(x, y - .1, z, .6, .66, .8, 2); src(x, y - .4, z, 0xdde8ff, 50, 14); }
+  for (const [x, y, z] of [[-4.28, 3.95, 83.68], [-4.28, 3.95, 81.11]]) { glow(x, y - .1, z, 1, .85, .6, .6); glow(x, y - .1, z, .8, .6, .4, 1.8); pool(x - .6, gnd(x - .6, z) + .035, z, 3.2, .45, .36, .24); src(x - .4, y - .3, z, 0xffd6a0, 22, 9, 2); }
+  for (const [x, z] of [[1.5, 68], [1.5, 73], [1.5, 78], [1.5, 82.5], [4, 76]]) room(x, z, [1, .86, .64], 0xffdcae, 14);
+
+  // ---------- 5) FAVELA ----------
+  { const hits = []; for (const [y, z] of [[5.5, 44.6], [9, 44.6], [12.6, 44.6], [5.5, 48.3], [9, 40.8]]) { const t = clRay(-44, y, z, -1, 0, 0, 12); if (t < 12) hits.push(-44 - t); }
+    hits.sort((a, b) => a - b); const fx = hits.length ? hits[hits.length >> 1] : -50.9, ex = fx + .04;
+    const WIN = [[45.75, 47.24, 4.74, 6.16, [1, .6, .26]], [41.94, 43.02, 4.63, 5.93, [1, .72, .36]], [45.75, 47.24, 9.23, 10.54, [.95, .55, .24]], [41.94, 43.02, 8.25, 9.53, [1, .66, .3]],
+      [45.75, 47.24, 12.04, 13.45, [1, .7, .34]], [41.94, 43.02, 11.93, 13.35, [.55, .7, 1]]];
+    for (const [za, zb, ya, yb, c] of WIN) { WQ.push(ex, ya, za, ex, ya, zb, ex, yb, zb, ex, yb, za, c[0] * .82, c[1] * .82, c[2] * .82); glow(ex + .3, (ya + yb) / 2, (za + zb) / 2, c[0] * .5, c[1] * .5, c[2] * .5, 2.4); src(ex + .6, (ya + yb) / 2, (za + zb) / 2, c[2] > .9 ? 0x9ab8ff : 0xffb070, 14, 7, 0, c[2] > .9 ? 1 : 0); }
+    glow(ex + .3, 12.6, 42.5, .2, .3, .9, 1.6, .6); // la télé qui clignote
+    const PAL = [[1, .2, .2], [.2, 1, .3], [.3, .5, 1], [1, .85, .2], [1, .3, .8], [1, .6, .2]];
+    for (const y of [3.55, 7.15, 10.8]) strand(ex + .3, y, 48.6, ex + .3, y, 40.5, .55, .42, PAL, .22, .3);
+    { const mx = -45.2, mz = 44.6, my = groundAt(mx, mz, .3, .1), top = my + 3.6; // mât planté devant la favela, guirlandes en éventail
+      if (clFree(mx, mz, .2, my + .2, top)) { MAST.push([mx, my, mz, 3.7]); SCOLS.push({ min: new V3(mx - .08, my, mz - .08), max: new V3(mx + .08, my + 3.7, mz + .08) });
+        strand(ex + .3, 3.5, 48.4, mx, top, mz, .7, .45, PAL, .22, .3); strand(ex + .3, 3.5, 40.8, mx, top, mz, .7, .45, PAL, .22, .3); strand(ex + .3, 7.1, 44.6, mx, top, mz, .5, .45, PAL, .22, .3);
+        glow(mx, top + .1, mz, 1, .8, .5, .5); glow(mx, top + .1, mz, .8, .6, .4, 1.8); pool(mx, my + .035, mz, 4, .45, .32, .18); src(mx, top - .2, mz, 0xffbb77, 18, 10, 1); } }
+    for (const [y, z, c] of [[2.55, 47.3, [1, .8, .5]], [2.75, 44.3, [1, .78, .46]], [2.75, 42.1, [1, .74, .42]]]) { // ampoules nues : porte et arcade
+      glow(ex + .35, y, z, ...c, .45); glow(ex + .35, y, z, c[0] * .7, c[1] * .6, c[2] * .5, 1.6, .15); pool(ex + 1.6, gnd(ex + 1.6, z) + .035, z, 3.4, .5, .36, .2); src(ex + .5, y - .1, z, 0xffbb77, 12, 9, 2, 1);
+    }
+    wallRing(-61, -50.9, 40.4, 48.7, 2.7, 3.2, [1, .72, .4], [0xffaa66, 9], [.38, .26, .14], (x, z) => x > -51.5 || x < -60.5);
+    strand(-60.6, 3.6, 48.95, -51.3, 3.6, 48.95, .5, .42, PAL, .22, .3); // côté route
+    for (const [x, z] of [[-47.5, 41.5], [-47.5, 47.6]]) bollard(x, z, [1, .74, .42]);
+  }
+
+  // ---------- 6) construction des maillages ----------
+  const ng = G.length / 8, gp = new Float32Array(ng * 3), gc = new Float32Array(ng * 3), gs = new Float32Array(ng), gf = new Float32Array(ng);
+  for (let i = 0; i < ng; i++) { const o = i * 8; gp.set(G.slice(o, o + 3), i * 3); gc.set(G.slice(o + 3, o + 6), i * 3); gs[i] = G[o + 6]; gf[i] = G[o + 7]; }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3)); gg.setAttribute('gcol', new THREE.BufferAttribute(gc, 3)); gg.setAttribute('size', new THREE.BufferAttribute(gs, 1)); gg.setAttribute('flick', new THREE.BufferAttribute(gf, 1));
+  CL.glowMat = new THREE.ShaderMaterial({
+    uniforms: { uScale: { value: clScale() }, uTime: { value: 0 }, uFog: { value: scene.fog.density } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'attribute float size; attribute vec3 gcol; attribute float flick; uniform float uScale, uTime, uFog; varying vec3 vC; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); float d = max(.1,-mv.z); float f = exp(-pow(uFog*d*.8,2.)); float fl = 1.; if (flick > 0.) { float s = fract(sin(floor(uTime*(5.+flick*9.))*12.9898+flick*78.233)*43758.545); fl = s > .86 ? .2 : 1.; } vC = gcol*fl*(.3+.7*f); gl_PointSize = clamp(size*uScale/d, 2., 256.); gl_Position = projectionMatrix*mv; }',
+    fragmentShader: 'varying vec3 vC; void main(){ vec2 c = gl_PointCoord-.5; float r = length(c)*2.; if (r > 1.) discard; float a = exp(-r*r*6.)*.9 + .5*smoothstep(.3,0.,r); gl_FragColor = vec4(vC*a, 1.); }',
+  });
+  CL.glow = new THREE.Points(gg, CL.glowMat); CL.glow.frustumCulled = false; CL.glow.renderOrder = 3; scene.add(CL.glow);
+
+  const np = P.length / 7, pp = new Float32Array(np * 18), pu = new Float32Array(np * 12), pc = new Float32Array(np * 18), pk = new Float32Array(np * 6).fill(1);
+  for (let i = 0; i < np; i++) {
+    const [x, y, z, r, cr, cg, cb] = P.slice(i * 7, i * 7 + 7), v = [[x - r, z - r, 0, 0], [x + r, z + r, 1, 1], [x + r, z - r, 1, 0], [x - r, z - r, 0, 0], [x - r, z + r, 0, 1], [x + r, z + r, 1, 1]];
+    v.forEach(([a, b, u, w], k) => { pp.set([a, y, b], i * 18 + k * 3); pu.set([u, w], i * 12 + k * 2); pc.set([cr, cg, cb], i * 18 + k * 3); });
+  }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('uv', new THREE.BufferAttribute(pu, 2)); pg.setAttribute('pcol', new THREE.BufferAttribute(pc, 3)); CL.pkAttr = new THREE.BufferAttribute(pk, 1).setUsage(THREE.DynamicDrawUsage); pg.setAttribute('pk', CL.pkAttr);
+  CL.poolMat = new THREE.ShaderMaterial({
+    uniforms: { uFog: { value: scene.fog.density }, uGain: { value: .62 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    vertexShader: 'attribute vec3 pcol; attribute float pk; uniform float uFog, uGain; varying vec3 vC; varying vec2 vU; varying float vF; void main(){ vU = uv; vC = pcol*pk*uGain; vec4 mv = modelViewMatrix*vec4(position,1.); vF = exp(-pow(uFog*(-mv.z),2.)); gl_Position = projectionMatrix*mv; }',
+    fragmentShader: 'varying vec3 vC; varying vec2 vU; varying float vF; void main(){ vec2 c = vU*2.-1.; float r2 = dot(c,c); if (r2 > 1.) discard; float a = 1.-r2; a = a*a*(.55+.45*a); gl_FragColor = vec4(vC*a*vF, 1.); }',
+  });
+  CL.pools = new THREE.Mesh(pg, CL.poolMat); CL.pools.frustumCulled = false; CL.pools.renderOrder = 2; scene.add(CL.pools);
+
+  if (WQ.length) { // fenêtres allumées
+    const nq = WQ.length / 15, wp = new Float32Array(nq * 18), wc = new Float32Array(nq * 18);
+    for (let i = 0; i < nq; i++) { const q = WQ.slice(i * 15, i * 15 + 15), c = q.slice(12, 15), idx = [0, 1, 2, 0, 2, 3]; idx.forEach((k, j) => { wp.set(q.slice(k * 3, k * 3 + 3), i * 18 + j * 3); wc.set(c, i * 18 + j * 3); }); }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(wp, 3)); wg.setAttribute('color', new THREE.BufferAttribute(wc, 3));
+    const wm = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); scene.add(wm);
+  }
+  if (WIRE.length) { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WIRE), 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x1a1a1a }))); }
+
+  const m4 = new THREE.Matrix4();
+  if (POSTS.length) {
+    const pole = clMerge([new THREE.CylinderGeometry(.065, .1, 7.5, 8).translate(0, 3.75, 0), new THREE.BoxGeometry(.3, .55, .3).translate(0, .27, 0), new THREE.BoxGeometry(.07, .08, 2.4).translate(0, 7.44, 1.1), new THREE.CylinderGeometry(.03, .03, 1.1, 6).rotateX(.85).translate(0, 7.05, .38)]);
+    const head = new THREE.BoxGeometry(.3, .11, .66).translate(0, 7.38, 2.2);
+    const im = new THREE.InstancedMesh(pole, new THREE.MeshStandardMaterial({ color: 0x30343a, metalness: .55, roughness: .45 }), POSTS.length);
+    const ih = new THREE.InstancedMesh(head, new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .9, .72), toneMapped: false }), POSTS.length);
+    POSTS.forEach(([x, y, z, yaw], i) => { m4.makeRotationY(yaw).setPosition(x, y, z); im.setMatrixAt(i, m4); ih.setMatrixAt(i, m4); });
+    im.frustumCulled = ih.frustumCulled = false; im.receiveShadow = true; scene.add(im, ih);
+  }
+  if (BOLL.length) {
+    const ib = new THREE.InstancedMesh(clMerge([new THREE.CylinderGeometry(.07, .09, .72, 8).translate(0, .36, 0)]), new THREE.MeshStandardMaterial({ color: 0x2a2c30, metalness: .4, roughness: .5 }), BOLL.length);
+    const it = new THREE.InstancedMesh(new THREE.CylinderGeometry(.075, .075, .1, 8).translate(0, .78, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .9, .72), toneMapped: false }), BOLL.length);
+    BOLL.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); ib.setMatrixAt(i, m4); it.setMatrixAt(i, m4); });
+    ib.frustumCulled = it.frustumCulled = false; scene.add(ib, it);
+  }
+  if (MAST.length) { const imm = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .07, 1, 6).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: .9 }), MAST.length);
+    MAST.forEach(([x, y, z, h], i) => { m4.makeScale(1, h, 1).setPosition(x, y, z); imm.setMatrixAt(i, m4); }); imm.frustumCulled = false; scene.add(imm); }
+  CL.built = true; CL.stats = { halos: ng, taches: np, lampadaires: POSTS.length, bornes: BOLL.length, sources: CL.src.length, fenetres: WQ.length / 15 };
+  clApplyQuality();
+}
+function updateCityLights(dt) {
+  if (!CL.built) return;
+  CL.glowMat.uniforms.uTime.value += dt;
+  if (!CL.N) return;
+  CL.t -= dt;
+  if (CL.t <= 0) { // choisit les sources les plus utiles autour de la caméra (proches, et plutôt devant)
+    CL.t = .2; const cp = camera.position; camera.getWorldDirection(_clF); const best = [];
+    for (const s of CL.src) {
+      const dx = s.x - cp.x, dy = s.y - cp.y, dz = s.z - cp.z, d = Math.hypot(dx, dy, dz); if (d > 60) continue;
+      s.sc = d - Math.max(0, (dx * _clF.x + dy * _clF.y + dz * _clF.z) / (d || 1)) * 9 - s.pri;
+      if (best.length < CL.N) { best.push(s); best.sort((a, b) => a.sc - b.sc); } else if (s.sc < best[best.length - 1].sc) { best[best.length - 1] = s; best.sort((a, b) => a.sc - b.sc); }
+    }
+    const act = CL.slots.slice(0, CL.N);
+    for (const sl of act) sl.want = best.includes(sl.s) ? sl.s : null;
+    for (const s of best) if (!act.some(sl => sl.want === s)) { const sl = act.find(q => !q.want && !q.s) || act.find(q => !q.want); if (sl) sl.want = s; }
+  }
+  const fl = Math.sin(R.time * 31) * Math.sin(R.time * 17.3) > .82 ? .35 : 1;
+  for (let i = 0; i < CL.N; i++) {
+    const sl = CL.slots[i];
+    if (sl.s !== sl.want) { sl.k -= dt * 6; if (sl.k <= 0) { sl.k = 0; sl.s = sl.want; if (sl.s) { sl.l.position.set(sl.s.x, sl.s.y, sl.s.z); sl.l.color.setHex(sl.s.col); sl.l.distance = sl.s.d; } } }
+    else if (sl.s) sl.k = Math.min(1, sl.k + dt * 3);
+    sl.l.intensity = sl.s ? sl.s.i * sl.k * (sl.s.fl ? fl : 1) : 0;
+  }
+  if (CL.pkAttr) { // la tache au sol s'efface là où la vraie lampe éclaire déjà (sinon ça s'additionne et ça brûle l'image)
+    const a = CL.pkAttr.array, setP = (i, v) => { for (let k = 0; k < 6; k++) a[i * 6 + k] = v; };
+    for (const i of CL.pkOn) setP(i, 1); CL.pkOn.length = 0;
+    for (let i = 0; i < CL.N; i++) { const sl = CL.slots[i]; if (sl.s && sl.s.p >= 0) { setP(sl.s.p, 1 - .72 * sl.k); CL.pkOn.push(sl.s.p); } }
+    CL.pkAttr.needsUpdate = true;
+  }
+}
+
 function buildCity(gltf, data) {
   const city = gltf.scene;
   city.traverse(o => {
@@ -1114,7 +1359,7 @@ function buildCity(gltf, data) {
     Object.assign(WORLD, { minX: x0 + 2, maxX: x1 - 2, minZ: z0 + 2, maxZ: z1 - 2, city: true,
       spawn: new V3(0, 0, 0), spawnYaw: Math.PI * .75, merchant: new V3(5.4, 0, 5.4), merchantYaw: -Math.PI * .75, car: new V3(-17.5, 0, 1.75), carYaw: Math.PI / 2 });
   }
-  buildColGrid();
+  buildColGrid(); if (WORLD.mazout) { buildCityLights(); buildColGrid(); }
   // sol sombre au-delà de la ville
   const g = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 1 }));
   g.rotation.x = -Math.PI / 2; g.position.set((WORLD.minX + WORLD.maxX) / 2, -0.16, (WORLD.minZ + WORLD.maxZ) / 2); g.receiveShadow = true; scene.add(g);
@@ -2669,7 +2914,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.5';
+const GAME_VERSION = 'v3.6';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -3289,14 +3534,14 @@ function renderShop() {
 function applyQuality() {
   const q = settings.quality; renderer.toneMappingExposure = settings.brightness;
   renderer.setPixelRatio(q === 'low' ? .7 : q === 'medium' ? 1 : Math.min(devicePixelRatio, 1.75));
-  const sh = q !== 'low'; renderer.shadowMap.enabled = sh; moon.castShadow = sh;
+  const sh = q !== 'low'; renderer.shadowMap.enabled = sh; moon.castShadow = sh; clApplyQuality();
   const ms = q === 'high' ? 2048 : 1024; if (moon.shadow.mapSize.x !== ms) { moon.shadow.mapSize.set(ms, ms); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
   scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); });
   onResize();
 }
 function onResize() {
   renderer.setSize(innerWidth, innerHeight); camera.aspect = vmCamera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); vmCamera.updateProjectionMatrix();
-  const sc = innerHeight * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(settings.fov) / 2)); PA.mat.uniforms.uScale.value = PN.mat.uniforms.uScale.value = sc;
+  const sc = innerHeight * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(settings.fov) / 2)); PA.mat.uniforms.uScale.value = PN.mat.uniforms.uScale.value = sc; if (CL.glowMat) CL.glowMat.uniforms.uScale.value = sc;
 }
 addEventListener('resize', onResize);
 
@@ -4806,6 +5051,7 @@ function frame(now) {
   if (state === 'shop') { R.time += dt; renderPreview(dt); }
   if (state !== 'playing') Snd.mg(false);
   Music.tick(state); netTick(dt);
+  updateCityLights(dt);
   renderer.clear(); renderer.render(scene, camera);
   if ((state === 'playing' || state === 'paused') && !R.driving && !CINE.on) { renderer.clearDepth(); renderer.render(vmScene, vmCamera); }
 }
