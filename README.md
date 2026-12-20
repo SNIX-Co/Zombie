@@ -13,6 +13,7 @@ Survie contre des vagues de zombies dans une ville, en solo ou en multijoueur ju
 La connexion se fait en pair-à-pair (WebRTC avec PeerJS) : il n'y a pas de serveur à payer, et le jeu reste sur GitHub Pages. Le PC de l'hôte calcule les zombies, donc l'hôte doit garder son onglet ouvert. Chacun garde son argent, ses armes et son butin dans sa propre sauvegarde. Un joueur mort revient à la vague suivante tant qu'un coéquipier survit. Le jeu essaie d'abord une connexion directe entre les deux appareils ; si elle est bloquée (4G, box, réseau d'école…), il passe automatiquement par un relais internet gratuit (serveurs MQTT publics EMQX / HiveMQ / Mosquitto, en connexion sécurisée). Aucun compte ni serveur à installer. Les deux joueurs doivent avoir rechargé la dernière version du jeu, et l'hôte doit garder l'écran multijoueur ouvert, au premier plan.
 
 ## Sur téléphone / tablette
+Sur iPhone, pour jouer en plein écran : dans Safari, Partager → « Sur l'écran d'accueil », puis lance le jeu depuis l'icône (ou masque la barre d'outils de Safari). Le menu s'adapte aux petits écrans : boutons sur 2 ou 3 colonnes.
 Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. Les commandes tactiles s'activent toutes seules (réglable dans Paramètres → Graphismes → Commandes tactiles).
 - **Pouce gauche** : joystick pour marcher (pousse à fond vers le haut = sprint) ; en voiture, il sert à conduire
 - **Glisser à droite** : regarder autour
@@ -46,6 +47,9 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 | Tourelle de la Mazoutmobile : minigun / RPG | clic gauche / clic droit (en conduisant) |
 | Panneau admin | F2 |
 | Pause | ÉCHAP |
+
+## Retour
+Une **flèche ←** reste toujours en haut à gauche sur les écrans qui ont un retour (paramètres, tutoriel, aide, multijoueur, admin, pause, boutique ouverte en pleine vague). À la manette, **ROND** (ou B sur Xbox) fait la même chose.
 
 ## Manette (DualSense PS5, DualShock 4, Xbox…)
 Branche la manette en USB ou en Bluetooth (sur iPhone : Réglages → Bluetooth, maintiens PS + Create jusqu'à ce que la barre lumineuse clignote), appuie sur un bouton, puis coche **Activer la manette** dans **Paramètres → Manette**. On y règle aussi la sensibilité de visée, l'inversion de l'axe vertical, la zone morte des sticks et les vibrations (Chrome et Edge).

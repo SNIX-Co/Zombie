@@ -389,11 +389,42 @@ body.padon #touchUI{display:none!important}
 .tutonav .btn{flex:1;text-align:center}
 .btn.pulse{animation:tpulse 1.6s infinite;border-color:rgba(255,180,0,.7)!important}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,0,.55)}50%{box-shadow:0 0 0 8px rgba(255,180,0,0)}}
+
+/* ---- v3.8 : iPhone (Safari ne grossit plus les textes tout seul), menu plus petit et toujours accessible, flèche retour ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.overlay>.panel,.overlay>*{max-height:calc(96vh / var(--uz,1))!important;max-height:calc(96dvh / var(--uz,1))!important}
+#shop .panel{height:min(700px,calc(94vh / var(--uz,1)))!important;height:min(700px,calc(94dvh / var(--uz,1)))!important}
+#mainMenu .wrap{position:relative!important;left:auto!important;top:auto!important;transform:none!important;margin:auto auto auto 7vw!important;width:420px;max-height:none!important;overflow:visible!important}
+#mainMenu h1{font-size:clamp(44px,7.5vh,80px)}
+#mainMenu h2{font-size:15px;margin:6px 0 12px}
+#mainMenu .btn{font-size:16px;padding:8px 16px;margin:5px 0}
+.mbtns{display:flex;flex-direction:column}
+#saveInfo{font-size:12px;margin-top:10px}
+#iosHint{font-size:11px;color:#ffcf6a;margin-top:6px;line-height:1.4}
+#menuCredits{pointer-events:none;font-size:10px;line-height:1.45;max-width:46vw;zoom:1!important}
+body.short #mainMenu .wrap{zoom:1!important;width:min(520px,92vw);margin:auto!important;padding:12px 18px!important}
+body.short #mainMenu h1{font-size:34px;line-height:.95}
+body.short #mainMenu h1 br{display:none}
+body.short #mainMenu h2{font-size:11px;margin:2px 0 8px;letter-spacing:2px}
+body.short .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media (min-width:640px){body.short .mbtns{grid-template-columns:repeat(3,1fr)}body.short #mainMenu .wrap{width:min(660px,90vw)}}
+body.short #mainMenu .btn{font-size:14px;padding:9px 12px;margin:4px 0}
+body.short #saveInfo{font-size:11px;margin-top:4px;line-height:1.35}
+body.short #menuCredits .cr{display:none}
+body.short #menuCredits{right:max(10px,env(safe-area-inset-right,0px));bottom:4px}
+#backArrow{position:fixed;top:max(8px,env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));z-index:45;width:46px;height:46px;border-radius:50%;display:none;align-items:center;justify-content:center;padding:0 0 3px;font:700 26px/1 'Tactique HUD',sans-serif;color:#fff;background:linear-gradient(135deg,rgba(255,95,80,.8),rgba(200,25,35,.65));border:1px solid rgba(255,170,160,.75);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation}
+#backArrow:active{transform:scale(.92)}
+body.hasback #backArrow{display:flex}
+body.hasback #fps{left:calc(62px + env(safe-area-inset-left,0px))}
+body.hasback .overlay{padding-left:max(62px,env(safe-area-inset-left,0px))}
+body.padnav #backArrow::after{content:attr(data-pad);position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:11px;white-space:nowrap;color:#ffb400;text-shadow:0 1px 3px #000}
+#btnHelpBack,#btnSetBack,#btnMpBack,#btnAdminBack,#btnTutoBack{display:none!important}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="fps">-- FPS</div>
+<button id="backArrow" aria-label="Retour" title="Retour">←</button>
 
 <div id="hud" class="hidden">
   <div id="scope"></div>
@@ -435,8 +466,9 @@ body.padon #touchUI{display:none!important}
 <!-- MENU PRINCIPAL -->
 <div id="mainMenu" class="overlay">
   <div class="wrap">
-    <h1 class="tf">ZOMBIE<br>MAZOUTBIC<sup>™</sup></h1>
+    <h1 class="tf">ZOMBIE <br>MAZOUTBIC<sup>™</sup></h1>
     <h2 class="tf">SURVIE ZOMBIE — VAGUES INFINIES</h2>
+    <div class="mbtns">
     <button class="btn tf primary" id="btnContinue">▶ CONTINUER</button>
     <button class="btn tf" id="btnNew">NOUVELLE PARTIE</button>
     <button class="btn tf" id="btnMp">👥 MULTIJOUEUR</button>
@@ -444,9 +476,11 @@ body.padon #touchUI{display:none!important}
     <button class="btn tf" id="btnTuto">TUTORIEL</button>
     <button class="btn tf" id="btnHelp">COMMENT JOUER</button>
     <button class="btn tf" id="btnAdminMain">🔧 ADMIN</button>
+    </div>
     <div id="saveInfo"></div>
+    <div id="iosHint" class="hidden">Plein écran : Partager → « Sur l'écran d'accueil »</div>
   </div>
-  <div id="menuCredits">three.js (MIT) · sons générés en temps réel<br>Modèles 3D : ville, zombie, marchande, armes et voitures fournis (voir README) · CC-BY 4.0 : « Low-Poly Pistollo 77 » par TastyTony, « Flare Gun » par PatrykKamionka, « Plane » par Noah, « Tesla Roadster 2.0 » par Michael · police Chakra Petch (OFL)</div>
+  <div id="menuCredits"><span class="cr">three.js (MIT) · sons générés en temps réel<br>Modèles 3D : ville, zombie, marchande, armes et voitures fournis (voir README) · CC-BY 4.0 : « Low-Poly Pistollo 77 » par TastyTony, « Flare Gun » par PatrykKamionka, « Plane » par Noah, « Tesla Roadster 2.0 » par Michael · police Chakra Petch (OFL)</span></div>
 </div>
 
 <!-- PAUSE -->
@@ -3054,13 +3088,25 @@ function padMove(dir) {
   }
   if (best) { padSetFocus(best); padTick(1300); }
 }
-function padBack(root) {
-  if (rebinding) { cancelRebind(); return; }
-  if (root.id === 'pauseMenu') { resumeGame(); return; }
-  const back = [...root.querySelectorAll('button')].find(b => /RETOUR/.test(b.textContent) && padVisible(b));
-  if (back) { back.click(); return; }
-  if (root.id === 'shop' && R.midWave) $('startWaveBtn').click();
+function padBack(root) { if (rebinding) { cancelRebind(); return; } const a = backAction(); if (a) a(); }
+function backAction() { // l'action « retour » de l'écran affiché : la flèche en haut à gauche et la touche ROND font la même chose
+  const vis = id => { const e = $(id); return !!e && !e.classList.contains('hidden'); };
+  if (vis('tutoMenu')) return () => $('btnTutoBack').click();
+  if (vis('adminMenu')) return () => $('btnAdminBack').click();
+  if (vis('settingsMenu')) return () => $('btnSetBack').click();
+  if (vis('helpMenu')) return () => $('btnHelpBack').click();
+  if (vis('mpMenu')) return () => $('btnMpBack').click();
+  if (vis('pauseMenu')) return () => resumeGame();
+  if (vis('shop') && R.midWave) return () => $('startWaveBtn').click();
+  return null;
 }
+let backT = 0;
+function updateBackArrow(dt) {
+  backT -= dt; if (backT > 0) return; backT = .12;
+  const has = !!backAction(); document.body.classList.toggle('hasback', has);
+  if (has) $('backArrow').dataset.pad = PAD.active ? padBtnName(PB.CIRCLE) : '';
+}
+$('backArrow').onclick = e => { e.preventDefault(); if (rebinding) cancelRebind(); const a = backAction(); if (a) { try { Snd.click && Snd.click(); } catch (x) { } a(); backT = 0; } };
 function padMenu(dt, now, edge) {
   const root = padScreen(); if (!root) { padSetFocus(null); return; }
   if (PAD.screen !== root) { PAD.screen = root; padSetFocus(null); PAD.navDir = ''; } // nouvel écran : on repart du bouton principal
@@ -3112,12 +3158,13 @@ function padTick(f) { try { Snd.tone({ freq: f, dur: .035, type: 'sine', vol: .0
 const IS_TOUCH_DEV = (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0) && !matchMedia('(pointer:fine)').matches;
 function touchWanted() { return settings.touchMode === 'on' || (settings.touchMode !== 'off' && IS_TOUCH_DEV); }
 function uiScale() {
-  const uz = clamp(Math.min(innerHeight / 720, innerWidth / 1280), .45, 1) * .94, hz = clamp(Math.min(innerHeight / 680, innerWidth / 1100), .55, 1) * .86; // interface un peu plus compacte
+  const short = innerHeight < 520; document.body.classList.toggle('short', short); // iPhone en paysage, surtout avec les barres de Safari
+  const uz = clamp(Math.min(innerHeight / 720, innerWidth / 1280), short ? .72 : .45, 1) * .94, hz = clamp(Math.min(innerHeight / 680, innerWidth / 1100), .55, 1) * .86; // interface un peu plus compacte
   document.documentElement.style.setProperty('--uz', uz.toFixed(3)); const u = Math.min(6, Math.min(innerHeight, innerWidth / 2.1) / 100); document.documentElement.style.setProperty('--u', u.toFixed(3) + 'px'); document.documentElement.style.setProperty('--hz', hz.toFixed(3));
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.7';
+const GAME_VERSION = 'v3.8';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -3130,7 +3177,7 @@ const GAME_VERSION = 'v3.7';
   }).catch(() => { });
   setTimeout(check, 1500); setInterval(() => { if (typeof state !== 'undefined' && state === 'menu') check(); }, 120000);
 })();
-try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br>Version ' + GAME_VERSION); } catch (e) { }
+try { const mc = $('menuCredits'); if (mc) mc.insertAdjacentHTML('beforeend', '<br class="cr">Version ' + GAME_VERSION); } catch (e) { }
 function goFullscreen() {
   const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
   if (!rq || document.fullscreenElement || document.webkitFullscreenElement) return;
@@ -3601,6 +3648,7 @@ $('btnTutoBack').onclick = () => showOnly(tutoReturn);
 $('btnTuto').onclick = () => openTuto('mainMenu');
 $('btnPauseTuto').onclick = () => openTuto('pauseMenu');
 try { if (!localStorage.getItem('zm_tuto_vu')) $('btnTuto').classList.add('pulse'); } catch (e) { }
+try { if (navigator.standalone === false && /iPhone|iPod/.test(navigator.userAgent)) $('iosHint').classList.remove('hidden'); } catch (e) { }
 
 /* ---------- Paramètres ---------- */
 let setTab = 'controls';
@@ -5310,7 +5358,7 @@ let last = performance.now(), fpsN = 0, fpsT = 0, skyObj = null;
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = Math.max(0, (now - last) / 1000), dt = Math.min(.05, raw); last = now;
-  padUpdate(dt);
+  padUpdate(dt); updateBackArrow(raw);
   fpsN++; fpsT += raw; if (fpsT >= .5) { $('fps').textContent = Math.round(fpsN / fpsT) + ' FPS'; fpsN = 0; fpsT = 0; }
   const mp = !!(NET.mode && NET.myId), active = state === 'playing' || (mp && (state === 'paused' || (state === 'shop' && R.midWave)));
   if (active) {
