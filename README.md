@@ -47,9 +47,31 @@ Ouvre le lien GitHub Pages sur ton téléphone et tiens-le **en mode paysage**. 
 | Panneau admin | F2 |
 | Pause | ÉCHAP |
 
+## Manette (DualSense PS5, DualShock 4, Xbox…)
+Branche la manette en USB ou en Bluetooth (sur iPhone : Réglages → Bluetooth, maintiens PS + Create jusqu'à ce que la barre lumineuse clignote), appuie sur un bouton, puis coche **Activer la manette** dans **Paramètres → Manette**. On y règle aussi la sensibilité de visée, l'inversion de l'axe vertical, la zone morte des sticks et les vibrations (Chrome et Edge).
+
+| À pied | Bouton | En voiture | Bouton |
+|---|---|---|---|
+| Se déplacer / regarder | sticks gauche / droit | Accélérer / freiner (dosage analogique) | R2 / L2 |
+| Tirer / viser | R2 / L2 | Tourner / regarder autour | stick gauche / droit |
+| Sauter / s'accroupir | CROIX / ROND | Frein à main | CROIX |
+| Recharger / changer d'arme | CARRÉ / TRIANGLE | Sortir | CARRÉ ou FLÈCHE HAUT |
+| Grenade / bombe collante | R1 / L1 | Propulseurs (MazoutX) | TRIANGLE |
+| Sprinter | L3 | Minigun / roquettes (Mazoutmobile) | R1 / L1 |
+| Parler / monter en voiture | FLÈCHE HAUT | Gyrophares | ROND |
+| Téléphone / BOOM | FLÈCHE BAS | Replacer le véhicule | FLÈCHE GAUCHE |
+| Soin / boutique de Pratish | FLÈCHE GAUCHE / DROITE | | |
+| Mode construction / lampe | CREATE / R3 | | |
+| Pause | OPTIONS | | |
+
+Dans les menus et la boutique : croix directionnelle ou stick gauche pour se déplacer, CROIX pour valider, ROND pour revenir, L1 / R1 pour changer d'onglet. Sur téléphone, les boutons tactiles se cachent quand on joue à la manette.
+
+## Tutoriel
+Le bouton **TUTORIEL** du menu principal (et de la pause) explique le jeu en 9 étapes : but du jeu, déplacements, combat, Pratish, mazout et feu, barricades, véhicules, multijoueur et manette. Les commandes affichées suivent tes réglages, et on peut basculer entre clavier, téléphone et manette.
+
 ## Contenu
 
-- **Ville** (`city.glb`, « Mazoutbic City » de Snix, réduite de 54 Mo à 7,7 Mo) : tu commences au centre, au pied de la **tour d'énergie**. On est à taille humaine : on peut entrer dans les bâtiments (portes ouvertes, marches et étages). Des murs invisibles entourent la ville ; les zombies arrivent de l'extérieur et traversent la bande vide qui l'entoure.
+- **Ville** (`city.glb`, « Mazoutbic City » de Snix, réduite de 54 Mo à 7,7 Mo, sans les arrêts de bus) : tu commences au centre, au pied de la **tour d'énergie**. On est à taille humaine : on peut entrer dans les bâtiments (portes ouvertes, marches et étages). Des murs invisibles entourent la ville ; les zombies arrivent de l'extérieur et traversent la bande vide qui l'entoure.
 - **Éclairage de nuit** : des dizaines de lampadaires le long de toutes les routes et du parking. La pizzeria a ses lustres allumés, son néon rose, une rampe lumineuse au-dessus de l'entrée, des lanternes sur les façades et une guirlande sur la terrasse. Les villas Martinetti et Ali ont des appliques, des bornes dans le jardin et l'allée, et leurs pièces sont éclairées. La favela a ses fenêtres allumées, des guirlandes multicolores et des ampoules nues. Pour rester fluide, seules quelques vraies lampes (2 en qualité basse, 3 en moyenne, 6 en haute) suivent la caméra ; le reste est fait de halos et de taches de lumière au sol.
 - **Cinématique** : à chaque début de vague 1, un avion s'écrase sur la tour d'énergie. Il faut survivre avec Pratish aux monstres qui règnent sur ce monde (ESPACE ou PASSER pour la sauter).
 - **Constructions** (onglet CONSTRUCTIONS chez Pratish) : 🪵 Bois (150 $, 450 PV), 🧱 Brique (350 $, 1 300 PV), 🔩 Métal (650 $, 2 800 PV, à pointes qui blessent les zombies). Tu commences avec 2 bois.

@@ -355,6 +355,40 @@ body.tplay.tdrive:not(.thover) .tb.hoverb{display:none!important}
 #shop .uitem .ub{padding:3px 9px!important;font-size:12px!important;flex:none;min-height:0!important;line-height:1.2}
 .uitem small{font-size:10.5px;color:#c8c8c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uitem .pips i{height:3px;width:12px}
+
+/* manette */
+body.padnav .padfocus{outline:3px solid #ffb400!important;outline-offset:2px;box-shadow:0 0 0 5px rgba(255,180,0,.22),0 0 16px rgba(255,180,0,.5)!important}
+body.padon #touchUI{display:none!important}
+.pmaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pmap{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
+.pmt{color:#ffb400;font-size:13px;margin-bottom:4px}
+.pmr{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:1px 0;line-height:1.35;border-bottom:1px solid rgba(255,255,255,.06)}
+.pmr b{color:#fff;text-align:right}
+.pmr span{min-width:0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.pcol{display:flex;flex-direction:column;gap:8px}
+.pgrid .row input[type=range]{max-width:46%}
+@media (max-width:640px){.pgrid{grid-template-columns:1fr}}
+@media (max-width:760px){.pmaps{grid-template-columns:1fr 1fr}}
+/* tutoriel */
+.tmodes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-4px 0 8px}
+.tmode{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#ccc;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
+.tmode.on{background:rgba(255,180,0,.18);border-color:rgba(255,180,0,.7);color:#fff}
+.tstep{color:#ffb400;font-size:12px;letter-spacing:2px;text-align:center}
+.th{font-size:26px;text-align:center;margin:2px 0 6px;color:#fff}
+.tp{font-size:15px;line-height:1.5;color:#ddd;margin:0 0 8px;text-align:center}
+.trows{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin:8px 0}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;padding:5px 9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:10px}
+.trow>div{text-align:right}
+.kc{display:inline-block;padding:2px 8px;margin:1px 0 1px 4px;border-radius:7px;background:rgba(255,180,0,.15);border:1px solid rgba(255,180,0,.55);color:#fff;font-weight:700;font-size:12px;white-space:nowrap}
+.ttips{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:#ccc;text-align:left}
+.tutodots{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
+.tutodots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+.tutodots i.on{background:#ffb400}
+.tutonav{display:flex;gap:8px}
+.tutonav .btn{flex:1;text-align:center}
+.btn.pulse{animation:tpulse 1.6s infinite;border-color:rgba(255,180,0,.7)!important}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,180,0,.55)}50%{box-shadow:0 0 0 8px rgba(255,180,0,0)}}
 </style>
 </head>
 <body>
@@ -407,6 +441,7 @@ body.tplay.tdrive:not(.thover) .tb.hoverb{display:none!important}
     <button class="btn tf" id="btnNew">NOUVELLE PARTIE</button>
     <button class="btn tf" id="btnMp">👥 MULTIJOUEUR</button>
     <button class="btn tf" id="btnSettings">PARAMÈTRES</button>
+    <button class="btn tf" id="btnTuto">TUTORIEL</button>
     <button class="btn tf" id="btnHelp">COMMENT JOUER</button>
     <button class="btn tf" id="btnAdminMain">🔧 ADMIN</button>
     <div id="saveInfo"></div>
@@ -421,6 +456,7 @@ body.tplay.tdrive:not(.thover) .tb.hoverb{display:none!important}
     <button class="btn tf primary" id="btnResume">REPRENDRE</button>
     <button class="btn tf" id="btnPauseSettings">PARAMÈTRES</button>
     <button class="btn tf" id="btnPauseHelp">COMMANDES</button>
+    <button class="btn tf" id="btnPauseTuto">TUTORIEL</button>
     <button class="btn tf" id="btnPauseAdmin">🔧 ADMIN (F2)</button>
     <button class="btn tf" id="btnQuit">QUITTER AU MENU</button>
     <div class="note">Quitter pendant une vague : tu reprendras au début de cette vague (dernière sauvegarde).</div>
@@ -436,6 +472,17 @@ body.tplay.tdrive:not(.thover) .tb.hoverb{display:none!important}
   </div>
 </div>
 
+<!-- TUTORIEL -->
+<div id="tutoMenu" class="overlay hidden">
+  <div class="panel" style="width:min(760px,96vw)">
+    <div class="ptitle tf">TUTORIEL</div>
+    <div id="tutoBody"></div>
+    <div class="tutodots" id="tutoDots"></div>
+    <div class="tutonav"><button class="btn tf" id="tutoPrev">← PRÉCÉDENT</button><button class="btn tf primary" id="tutoNext">SUIVANT →</button></div>
+    <button class="btn tf" id="btnTutoBack" style="margin-top:6px">← RETOUR</button>
+  </div>
+</div>
+
 <!-- PARAMÈTRES -->
 <div id="settingsMenu" class="overlay hidden">
   <div class="panel" style="width:min(800px,96vw)">
@@ -444,6 +491,7 @@ body.tplay.tdrive:not(.thover) .tb.hoverb{display:none!important}
       <button class="tab tf active" data-t="controls">CONTRÔLES</button>
       <button class="tab tf" data-t="mouse">SOURIS & VISÉE</button>
       <button class="tab tf" data-t="graphics">GRAPHISMES</button>
+      <button class="tab tf" data-t="pad">MANETTE</button>
       <button class="tab tf" data-t="audio">AUDIO</button>
       <button class="tab tf" data-t="data">SAUVEGARDE</button>
     </div>
@@ -627,7 +675,7 @@ const DEFAULT_KEYS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', crouch: 'AltLeft',
   fire: 'Mouse0', aim: 'Mouse2', reload: 'KeyR', swap: 'KeyE', grenade: 'KeyG', sticky: 'KeyT', phone: 'ArrowUp', medkit: 'KeyH', interact: 'KeyF', flashlight: 'KeyL', siren: 'KeyK', carReset: 'KeyN', build: 'KeyB', thrust: 'KeyX',
 };
-const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, music: 0.5, brightness: 1.1, camShake: false, touchMode: 'auto', touchSens: 1, touchFull: true, crouchToggle: false, adsToggle: false, keys: { ...DEFAULT_KEYS } };
+const DEFAULT_SETTINGS = { sens: 1.0, invertY: false, fov: 80, quality: 'high', showFps: true, volume: 0.7, music: 0.5, brightness: 1.1, camShake: false, touchMode: 'auto', touchSens: 1, touchFull: true, crouchToggle: false, adsToggle: false, padOn: false, padSens: 1, padInvert: false, padDead: .15, padVib: true, keys: { ...DEFAULT_KEYS } };
 
 /* =====================================================================
    PARAMÈTRES & SAUVEGARDE (localStorage)
@@ -2566,7 +2614,7 @@ function updatePhone() {
 function hurtPlayer(dmg, from, explosion = false) {
   if (player.dead || state !== 'playing' || god) return;
   if (player.armor > 0) { const absorbed = Math.min(player.armor, dmg * .6); player.armor -= absorbed; dmg -= absorbed; }
-  player.hp -= dmg; R.lastHurt = R.time; Snd.hurt(); R.shake = Math.max(R.shake, explosion ? 1 : .35);
+  player.hp -= dmg; R.lastHurt = R.time; Snd.hurt(); R.shake = Math.max(R.shake, explosion ? 1 : .35); padRumble(explosion ? .45 : .2, explosion ? 1 : .6, explosion ? .8 : .35);
   $('vignette').style.transition = 'none'; $('vignette').style.opacity = clamp(dmg / 30, .35, .9); requestAnimationFrame(() => { $('vignette').style.transition = 'opacity .7s'; $('vignette').style.opacity = 0; });
   if (from) {
     const ang = Math.atan2(from.x - player.pos.x, from.z - player.pos.z), rel = ang - player.yaw + Math.PI;
@@ -2733,7 +2781,7 @@ function tryFire() {
   if (W.switchT > 0 || W.throwT > 0 || W.fireCd > 0 || W.reloadT > 0) return;
   const id = curId(), def = WEAPONS[id], a = S.ammo[id];
   if (a.mag <= 0) { Snd.empty(); W.fireCd = .25; if (canReload()) startReload(); else toast('Plus de munitions ! Passe au pistolet (' + keyLabel(settings.keys.swap) + ')', '#ff6a4a'); return; }
-  if (!infAmmo) a.mag--; W.fireCd = 60 / def.rpm; R.noSprint = .35;
+  if (!infAmmo) a.mag--; W.fireCd = 60 / def.rpm; R.noSprint = .35; padRumble(.07, Math.min(.7, (def.recoil || .3) * .9), .35);
   if (!def.auto) rigPlay('Fire', def.rpm < 100 ? .5 : .3);
   camera.getWorldDirection(fwdV); rightV.crossVectors(fwdV, camera.up).normalize(); upV.crossVectors(rightV, fwdV).normalize();
   const moving = Math.hypot(player.vel.x, player.vel.z) > 1;
@@ -2795,12 +2843,14 @@ if (!document.exitPointerLock) document.exitPointerLock = document.webkitExitPoi
 const down = new Set();
 const normCode = c => ({ ShiftRight: 'ShiftLeft', AltRight: 'AltLeft', ControlRight: 'ControlLeft', MetaRight: 'MetaLeft' })[c] || c;
 const TOUCH = { on: false, mx: 0, mz: 0, held: new Set(), last: 0 };
+const PAD = { connected: false, active: false, id: '', xbox: false, prev: [], held: new Set(), lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, sprintLatch: false, focus: null, fx: 0, fy: 0, navT: 0, navDir: '', screen: null, shakeSeen: 0, statT: 0 };
 const TDIR = { forward: () => TOUCH.mz < -.35, back: () => TOUCH.mz > .35, left: () => TOUCH.mx < -.35, right: () => TOUCH.mx > .35 };
-const isDown = act => down.has(settings.keys[act]) || (TOUCH.on && (TOUCH.held.has(act) || (TDIR[act] ? TDIR[act]() : false)));
+const isDown = act => down.has(settings.keys[act]) || (TOUCH.on && (TOUCH.held.has(act) || (TDIR[act] ? TDIR[act]() : false))) || (PAD.active && PAD.held.has(act));
 let layoutMap = null;
 if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { layoutMap = m; refreshKeyTexts(); }).catch(() => { });
 const TOUCH_ICON = { thrust: 'PROPULSEURS', interact: 'MONTER', shop: 'PRATISH', build: 'CONSTRUIRE', reload: 'RECHARGER', swap: "CHANGER D'ARME", grenade: 'GRENADE', sticky: 'COLLANTE', phone: 'TÉLÉPHONE', medkit: 'SOIN', flashlight: 'LAMPE', siren: 'GYRO', carReset: 'REPLACER', jump: 'SAUTER', crouch: 'ACCROUPIR', fire: 'TIRER', aim: 'VISER', sprint: 'SPRINT' };
 function keyLabel(code) {
+  if (PAD.active && state === 'playing') { const act = Object.keys(settings.keys).find(a => settings.keys[a] === code), l = act && padLabel(act); if (l) return l; }
   if (TOUCH.on && state === 'playing') { const act = Object.keys(settings.keys).find(a => settings.keys[a] === code); if (act === 'interact') { let c = false; try { c = R.driving || (nearCar() && !nearMerchant()); } catch (x) { } return c ? (R.driving ? 'SORTIR' : 'MONTER') : 'PRATISH'; } if (act && TOUCH_ICON[act]) return TOUCH_ICON[act]; }
   const sp = { Space: 'ESPACE', ShiftLeft: 'MAJ', AltLeft: 'ALT', ControlLeft: 'CTRL', MetaLeft: 'META', Tab: 'TAB', CapsLock: 'VERR. MAJ', Enter: 'ENTRÉE', Backspace: 'RETOUR', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse0: 'CLIC GAUCHE', Mouse1: 'CLIC MOLETTE', Mouse2: 'CLIC DROIT', Mouse3: 'SOURIS 4', Mouse4: 'SOURIS 5', Escape: 'ÉCHAP' };
   if (!code) return '—'; if (sp[code]) return sp[code];
@@ -2861,14 +2911,14 @@ addEventListener('mousedown', e => {
   if (rebinding) { e.preventDefault(); finishRebind('Mouse' + e.button); return; }
   if (state !== 'playing') return;
   if (TOUCH.on && performance.now() - TOUCH.last < 1000) return; // clics souris simulés après un toucher
-  if (!locked()) { lockPointer(); return; }
+  if (!mouseLocked()) { lockPointer(true); return; } // un clic repasse en mode souris
   const code = 'Mouse' + e.button; down.add(code); onPress(code);
 });
 addEventListener('mouseup', e => down.delete('Mouse' + e.button));
 addEventListener('contextmenu', e => { if (state === 'playing' || rebinding) e.preventDefault(); });
 addEventListener('wheel', e => { if (state === 'playing' && locked() && S.primary && !R.driving && Math.abs(e.deltaY) > 2) handleAction('swap'); }, { passive: true });
 addEventListener('mousemove', e => {
-  if (state !== 'playing' || !locked()) return;
+  if (state !== 'playing' || !mouseLocked()) return;
   const mx = e.movementX || 0, my = e.movementY || 0;
   if (Math.abs(mx) > 400 || Math.abs(my) > 400) return; // sauts parasites de certains navigateurs
   applyLook(mx, my);
@@ -2881,9 +2931,10 @@ function applyLook(mx, my) {
   W.swayX = clamp(W.swayX + mx * .0004, -.05, .05); W.swayY = clamp(W.swayY + my * .0004, -.05, .05);
 }
 // Caméra : verrouillage du curseur, avec un mode « souris libre » si la page l'interdit (aperçu intégré, iframe…)
-const locked = () => R.freeMouse || TOUCH.on || document.pointerLockElement === canvas;
-function lockPointer() {
-  if (R.freeMouse || TOUCH.on || document.pointerLockElement === canvas) return;
+const mouseLocked = () => R.freeMouse || TOUCH.on || document.pointerLockElement === canvas;
+const locked = () => mouseLocked() || PAD.active; // à la manette, pas besoin de capturer le curseur
+function lockPointer(force = false) {
+  if (R.freeMouse || TOUCH.on || document.pointerLockElement === canvas || (PAD.active && !force)) return;
   try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(onLockFail); }
   catch (e) { onLockFail(); }
 }
@@ -2900,8 +2951,160 @@ document.addEventListener('pointerlockerror', onLockFail);
 document.addEventListener('pointerlockchange', () => {
   $('clickResume').style.display = 'none';
   if (document.pointerLockElement === canvas) { R.lockEver = true; R.lockFails = 0; return; }
-  if (!R.freeMouse && !TOUCH.on && state === 'playing') pauseGame();
+  if (!R.freeMouse && !TOUCH.on && !PAD.active && state === 'playing') pauseGame();
 });
+
+/* =====================================================================
+   MANETTE (DualSense PS5, DualShock 4, Xbox…) — API Gamepad
+   S'active dans PARAMÈTRES > MANETTE. Jeu : sticks analogiques, gâchettes, vibrations.
+   Menus et boutique : croix directionnelle / stick gauche, CROIX valide, ROND revient, L1/R1 changent d'onglet.
+   ===================================================================== */
+const PB = { CROSS: 0, CIRCLE: 1, SQUARE: 2, TRIANGLE: 3, L1: 4, R1: 5, L2: 6, R2: 7, CREATE: 8, OPTIONS: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15, PS: 16, TOUCHPAD: 17 };
+const PAD_FOOT = { [PB.R2]: 'fire', [PB.L2]: 'aim', [PB.CROSS]: 'jump', [PB.CIRCLE]: 'crouch', [PB.SQUARE]: 'reload', [PB.TRIANGLE]: 'swap', [PB.R1]: 'grenade', [PB.L1]: 'sticky',
+  [PB.R3]: 'flashlight', [PB.UP]: 'interact', [PB.DOWN]: 'phone', [PB.LEFT]: 'medkit', [PB.RIGHT]: 'shop', [PB.CREATE]: 'build', [PB.TOUCHPAD]: 'shop' };
+const PAD_CAR = { [PB.R1]: 'fire', [PB.L1]: 'aim', [PB.CROSS]: 'jump', [PB.SQUARE]: 'interact', [PB.UP]: 'interact', [PB.TRIANGLE]: 'thrust', [PB.CIRCLE]: 'siren', [PB.LEFT]: 'carReset', [PB.DOWN]: 'phone', [PB.R3]: 'flashlight' };
+const PAD_NAMES_PS = { 0: 'CROIX', 1: 'ROND', 2: 'CARRÉ', 3: 'TRIANGLE', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'CREATE', 9: 'OPTIONS', 10: 'L3', 11: 'R3', 12: 'FLÈCHE HAUT', 13: 'FLÈCHE BAS', 14: 'FLÈCHE GAUCHE', 15: 'FLÈCHE DROITE', 17: 'PAVÉ TACTILE' };
+const PAD_NAMES_XB = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'VUE', 9: 'MENU', 10: 'L3', 11: 'R3', 12: 'FLÈCHE HAUT', 13: 'FLÈCHE BAS', 14: 'FLÈCHE GAUCHE', 15: 'FLÈCHE DROITE', 17: '—' };
+function padBtnName(i, xbox = PAD.xbox) { return (xbox ? PAD_NAMES_XB : PAD_NAMES_PS)[i] || '?'; }
+function padLabelIn(map, act, xbox) {
+  if (map === PAD_CAR) { if (act === 'forward') return padBtnName(PB.R2, xbox); if (act === 'back') return padBtnName(PB.L2, xbox); if (act === 'left' || act === 'right') return 'STICK GAUCHE'; }
+  else { if (['forward', 'back', 'left', 'right'].includes(act)) return 'STICK GAUCHE'; if (act === 'sprint') return padBtnName(PB.L3, xbox); }
+  for (const [b, a] of Object.entries(map)) if (a === act) return padBtnName(+b, xbox);
+  return null;
+}
+function padLabel(act) { return padLabelIn(R.driving ? PAD_CAR : PAD_FOOT, act, PAD.xbox); }
+function padShortName(id) { const n = (id || '').split('(')[0].trim(); return /dualsense|0ce6/i.test(id) ? 'DualSense' : n || 'Manette'; }
+function padGet() {
+  if (!navigator.getGamepads) return null; let g = null;
+  try { for (const p of navigator.getGamepads()) if (p && p.connected) { if (!g || p.mapping === 'standard') g = p; if (p.mapping === 'standard') break; } } catch (e) { }
+  return g;
+}
+function padRumble(dur, strong, weak) {
+  if (!PAD.active || settings.padVib === false) return;
+  const g = padGet(), va = g && g.vibrationActuator; if (!va || !va.playEffect) return;
+  try { const p = va.playEffect('dual-rumble', { duration: Math.round(dur * 1000), strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) }); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+}
+function padRelease() { PAD.held.clear(); PAD.sprintLatch = false; PAD.lx = PAD.ly = PAD.rx = PAD.ry = PAD.lt = PAD.rt = 0; padSetFocus(null); }
+function padUpdate(dt) {
+  const g = padGet();
+  if (!g) { if (PAD.connected) { PAD.connected = false; PAD.id = ''; padRelease(); if (settings.padOn) toast('🎮 Manette déconnectée', '#aaa'); } PAD.active = false; document.body.classList.remove('padon', 'padnav'); return; }
+  if (!PAD.connected || g.id !== PAD.id) {
+    PAD.connected = true; PAD.id = g.id; PAD.xbox = /xbox|xinput|microsoft|045e/i.test(g.id); PAD.prev = [];
+    toast(settings.padOn ? `🎮 ${padShortName(g.id)} connectée` : `🎮 ${padShortName(g.id)} détectée : active-la dans PARAMÈTRES > MANETTE`, '#7dd3ff');
+    if ($('padStat')) renderSettings();
+  }
+  const was = PAD.active; PAD.active = !!settings.padOn;
+  if (!PAD.active) { if (was) padRelease(); document.body.classList.remove('padon', 'padnav'); PAD.prev = []; return; }
+  const dz = clamp(settings.padDead ?? .15, .02, .5), ax = i => { const v = g.axes[i] || 0, a = Math.abs(v); return a < dz ? 0 : Math.sign(v) * Math.min(1, (a - dz) / (1 - dz)); };
+  const bv = i => { const b = g.buttons[i]; return !b ? 0 : typeof b === 'object' ? (b.value || (b.pressed ? 1 : 0)) : +b; };
+  PAD.lx = ax(0); PAD.ly = ax(1); PAD.rx = ax(2); PAD.ry = ax(3); PAD.lt = bv(PB.L2); PAD.rt = bv(PB.R2);
+  const now = []; for (let i = 0; i < 18; i++) now[i] = bv(i) > .45;
+  const edge = i => now[i] && !PAD.prev[i];
+  const play = state === 'playing';
+  document.body.classList.toggle('padon', play); document.body.classList.toggle('padnav', !play);
+  if (play && CINE.on) { PAD.held.clear(); if (edge(PB.CROSS) || edge(PB.OPTIONS)) cineSkip(); }
+  else if (play) padGame(dt, now, edge);
+  else { PAD.held.clear(); padMenu(dt, now, edge); }
+  PAD.prev = now;
+  if (play && R.shake > PAD.shakeSeen + .15) padRumble(.18, Math.min(1, R.shake), Math.min(1, R.shake * .7)); PAD.shakeSeen = R.shake;
+  PAD.statT -= dt; if (PAD.statT <= 0 && $('padStat')) { PAD.statT = .5; $('padStat').innerHTML = padStatus(); }
+}
+function padGame(dt, now, edge) {
+  if (edge(PB.OPTIONS)) { padRelease(); pauseGame(); return; }
+  const map = R.driving ? PAD_CAR : PAD_FOOT;
+  PAD.held.clear();
+  for (const [b, a] of Object.entries(map)) if (now[+b]) PAD.held.add(a);
+  if (!R.driving) { // sprint : clic du stick gauche, s'arrête quand on lâche le stick
+    if (edge(PB.L3)) PAD.sprintLatch = !PAD.sprintLatch;
+    if (Math.hypot(PAD.lx, PAD.ly) < .25) PAD.sprintLatch = false;
+    if (PAD.sprintLatch) PAD.held.add('sprint');
+  }
+  for (const [b, a] of Object.entries(map)) if (edge(+b)) handleAction(a);
+  const cx = Math.sign(PAD.rx) * Math.pow(Math.abs(PAD.rx), 1.7), cy = Math.sign(PAD.ry) * Math.pow(Math.abs(PAD.ry), 1.7);
+  if (cx || cy) { // visée au stick droit, indépendante de la sensibilité souris
+    const sens = settings.padSens || 1, k = 1 / (.0022 * settings.sens), inv = (settings.invertY ? -1 : 1) * (settings.padInvert ? -1 : 1);
+    applyLook(cx * 3.4 * sens * dt * k, cy * 2.3 * sens * dt * k * inv);
+  }
+}
+// ---------- menus à la manette ----------
+const PAD_SCREENS = ['tutoMenu', 'adminMenu', 'settingsMenu', 'helpMenu', 'mpMenu', 'pauseMenu', 'gameOver', 'shop', 'mainMenu'];
+function padScreen() { for (const id of PAD_SCREENS) { const e = $(id); if (e && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none') return e; } return null; }
+function padVisible(e) { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > -2 && r.top < innerHeight + 2; }
+function padFocusables(root) { return [...root.querySelectorAll('button, input:not([type=file]), select, label.sbtn, [data-pv], [data-vpv], .pmap')].filter(e => !e.disabled && padVisible(e)); }
+function padSetFocus(e) {
+  if (PAD.focus && PAD.focus !== e) PAD.focus.classList.remove('padfocus');
+  PAD.focus = e || null; if (!e) return;
+  e.classList.add('padfocus'); const r = e.getBoundingClientRect(); PAD.fx = r.left + r.width / 2; PAD.fy = r.top + r.height / 2;
+  try { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) { }
+}
+function padMove(dir) {
+  const root = padScreen(); if (!root) return; const els = padFocusables(root); if (!els.length) return;
+  const cur = PAD.focus;
+  if (cur && (dir === 'left' || dir === 'right')) { // curseurs et listes : gauche / droite changent la valeur
+    if (cur.tagName === 'INPUT' && cur.type === 'range') { const st = +cur.step || .01, v = clamp(+cur.value + (dir === 'right' ? 1 : -1) * st * Math.max(1, Math.round((+cur.max - +cur.min) / st / 30)), +cur.min, +cur.max); cur.value = v; cur.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (cur.tagName === 'SELECT') { const n = cur.options.length; cur.selectedIndex = (cur.selectedIndex + (dir === 'right' ? 1 : -1) + n) % n; cur.dispatchEvent(new Event('change', { bubbles: true })); return; }
+  }
+  if (!cur || !els.includes(cur)) { padSetFocus(els.find(e => e.classList.contains('primary') && !e.classList.contains('hidden')) || els[0]); return; }
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9;
+  for (const e of els) {
+    if (e === cur) continue; const b = e.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay; let main, side;
+    if (dir === 'up') { if (dy > -6) continue; main = -dy; side = Math.abs(dx); } else if (dir === 'down') { if (dy < 6) continue; main = dy; side = Math.abs(dx); }
+    else if (dir === 'left') { if (dx > -6) continue; main = -dx; side = Math.abs(dy); } else { if (dx < 6) continue; main = dx; side = Math.abs(dy); }
+    const sc = main + side * 2.4; if (sc < bs) { bs = sc; best = e; }
+  }
+  if (best) { padSetFocus(best); padTick(1300); }
+}
+function padBack(root) {
+  if (rebinding) { cancelRebind(); return; }
+  if (root.id === 'pauseMenu') { resumeGame(); return; }
+  const back = [...root.querySelectorAll('button')].find(b => /RETOUR/.test(b.textContent) && padVisible(b));
+  if (back) { back.click(); return; }
+  if (root.id === 'shop' && R.midWave) $('startWaveBtn').click();
+}
+function padMenu(dt, now, edge) {
+  const root = padScreen(); if (!root) { padSetFocus(null); return; }
+  if (PAD.screen !== root) { PAD.screen = root; padSetFocus(null); PAD.navDir = ''; } // nouvel écran : on repart du bouton principal
+  if (PAD.focus && (!document.contains(PAD.focus) || !root.contains(PAD.focus) || !padVisible(PAD.focus))) { // l'écran s'est redessiné : on garde la place
+    const els = padFocusables(root); let best = null, bd = 1e9;
+    for (const e of els) { const r = e.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - PAD.fx, r.top + r.height / 2 - PAD.fy); if (d < bd) { bd = d; best = e; } }
+    PAD.focus = null; if (best) { best.classList.add('padfocus'); PAD.focus = best; }
+  }
+  const dir = now[PB.UP] || PAD.ly < -.6 ? 'up' : now[PB.DOWN] || PAD.ly > .6 ? 'down' : now[PB.LEFT] || PAD.lx < -.6 ? 'left' : now[PB.RIGHT] || PAD.lx > .6 ? 'right' : '';
+  if (dir !== PAD.navDir) { PAD.navDir = dir; PAD.navT = .38; if (dir) padMove(dir); }
+  else if (dir) { PAD.navT -= dt; if (PAD.navT <= 0) { PAD.navT = .11; padMove(dir); } }
+  if (edge(PB.CROSS)) {
+    const f = PAD.focus;
+    if (!f) padMove('down');
+    else if (f.tagName === 'SELECT') padMove('right');
+    else if (!(f.tagName === 'INPUT' && f.type === 'range')) { padTick(1700); f.click(); }
+  }
+  if (edge(PB.CIRCLE)) padBack(root);
+  if (edge(PB.OPTIONS)) { if (root.id === 'pauseMenu') resumeGame(); else if (root.id === 'shop' && R.midWave) $('startWaveBtn').click(); }
+  if (edge(PB.L1) || edge(PB.R1)) {
+    const d = edge(PB.R1) ? 1 : -1;
+    if (root.id === 'tutoMenu') { (d > 0 ? $('tutoNext') : $('tutoPrev')).click(); return; }
+    const tabs = root.querySelector('.tabs'); if (tabs) { const t = [...tabs.querySelectorAll('.tab')].filter(padVisible), i = t.findIndex(x => x.classList.contains('active')); const n = t[((i < 0 ? 0 : i) + d + t.length) % t.length]; if (n) { n.click(); padSetFocus(n); } }
+  }
+}
+function padStatus() {
+  const g = padGet();
+  if (!g) return `<span style="color:#ff9a6a">Aucune manette détectée.</span> Branche-la en USB ou connecte-la en Bluetooth, puis <b>appuie sur un bouton</b> pour que le navigateur la voie.`;
+  const vib = g.vibrationActuator && g.vibrationActuator.playEffect;
+  return `<span style="color:#7dff8a">✔ ${padShortName(g.id)} connectée</span>${g.mapping === 'standard' ? '' : ' <span style="color:#ffb400">(disposition non standard : certains boutons peuvent être décalés)</span>'} · vibrations ${vib ? 'disponibles' : 'non gérées par ce navigateur'}${settings.padOn ? '' : ' · <b style="color:#ffb400">coche « Activer la manette » pour jouer avec</b>'}`;
+}
+function padMapTable(xbox) {
+  const L = (m, a) => padLabelIn(m, a, xbox) || '—', N = i => padBtnName(i, xbox);
+  const foot = [['Se déplacer', 'STICK GAUCHE'], ['Regarder', 'STICK DROIT'], ['Tirer', L(PAD_FOOT, 'fire')], ['Viser', L(PAD_FOOT, 'aim')], ['Sauter', L(PAD_FOOT, 'jump')], ['S\'accroupir / glisser', L(PAD_FOOT, 'crouch')], ['Sprinter', N(PB.L3)],
+    ['Recharger', L(PAD_FOOT, 'reload')], ['Changer d\'arme', L(PAD_FOOT, 'swap')], ['Grenade', L(PAD_FOOT, 'grenade')], ['Bombe collante', L(PAD_FOOT, 'sticky')], ['Téléphone / BOOM', L(PAD_FOOT, 'phone')], ['Parler / monter en voiture', L(PAD_FOOT, 'interact')]];
+  const more = [['Boutique de Pratish', L(PAD_FOOT, 'shop')], ['Soin', L(PAD_FOOT, 'medkit')], ['Mode construction', L(PAD_FOOT, 'build')], ['Lampe torche', L(PAD_FOOT, 'flashlight')], ['Pause', N(PB.OPTIONS)]];
+  const car = [['Accélérer / freiner', `${N(PB.R2)} / ${N(PB.L2)}`], ['Tourner', 'STICK GAUCHE'], ['Regarder autour', 'STICK DROIT'], ['Frein à main', L(PAD_CAR, 'jump')], ['Sortir', `${L(PAD_CAR, 'interact')} ou ${N(PB.UP)}`], ['Propulseurs (MazoutX)', L(PAD_CAR, 'thrust')],
+    ['Minigun / roquettes (Mazoutmobile)', `${L(PAD_CAR, 'fire')} / ${L(PAD_CAR, 'aim')}`], ['Gyrophares', L(PAD_CAR, 'siren')], ['Replacer le véhicule', L(PAD_CAR, 'carReset')]];
+  const menu = [['Se déplacer', 'FLÈCHES / STICK GAUCHE'], ['Valider', N(PB.CROSS)], ['Revenir', N(PB.CIRCLE)], ['Changer d\'onglet', `${N(PB.L1)} / ${N(PB.R1)}`], ['Régler un curseur', 'FLÈCHE GAUCHE / DROITE']];
+  const T = (t, rows) => `<div class="pmap" tabindex="-1"><div class="pmt tf">${t}</div>${rows.map(([a, b]) => `<div class="pmr"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+  return `<div class="pmaps">${T('À PIED', foot)}${T('EN VOITURE', car)}<div class="pcol">${T('À PIED (SUITE)', more)}${T('MENUS ET BOUTIQUE', menu)}</div></div>`;
+}
+
+function padTick(f) { try { Snd.tone({ freq: f, dur: .035, type: 'sine', vol: .05 }); } catch (e) { } }
 
 /* =====================================================================
    COMMANDES TACTILES (téléphone / tablette)
@@ -2914,7 +3117,7 @@ function uiScale() {
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v3.6';
+const GAME_VERSION = 'v3.7';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -3131,6 +3334,7 @@ function updatePlayer(dt) {
   p.crouch = approach(p.crouch, wantCrouch ? 1 : 0, dt * (sliding ? 12 : 7));
   let fx = 0, fz = 0; if (isDown('forward')) fz -= 1; if (isDown('back')) fz += 1; if (isDown('left')) fx -= 1; if (isDown('right')) fx += 1;
   if (TOUCH.on && Math.hypot(TOUCH.mx, TOUCH.mz) > .12) { fx = TOUCH.mx; fz = TOUCH.mz; } // joystick analogique
+  if (PAD.active && Math.hypot(PAD.lx, PAD.ly) > .02) { fx = PAD.lx; fz = PAD.ly; } // stick gauche de la manette
   const moving = fx !== 0 || fz !== 0; const l = Math.max(1, Math.hypot(fx, fz)); fx /= l; fz /= l;
   const sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), wx = fx * cs + fz * sn, wz = -fx * sn + fz * cs;
   R.noSprint = Math.max(0, (R.noSprint || 0) - dt);
@@ -3275,7 +3479,7 @@ function banner(t, sub) { const b = $('banner'); b.innerHTML = t ? `${t}<small>$
 /* =====================================================================
    MENUS
    ===================================================================== */
-const OVERLAYS = ['mainMenu', 'pauseMenu', 'settingsMenu', 'shop', 'gameOver', 'helpMenu', 'adminMenu', 'mpMenu'];
+const OVERLAYS = ['mainMenu', 'pauseMenu', 'settingsMenu', 'shop', 'gameOver', 'helpMenu', 'adminMenu', 'mpMenu', 'tutoMenu'];
 function showOnly(id) { for (const o of OVERLAYS) $(o).classList.toggle('hidden', o !== id); }
 function refreshMainMenu() {
   const s = loadJSON(SAVE_KEY);
@@ -3332,6 +3536,72 @@ function openHelp(from) {
   showOnly('helpMenu');
 }
 
+/* =====================================================================
+   TUTORIEL (menu principal et pause) — les commandes affichées suivent tes réglages
+   ===================================================================== */
+let tutoPage = 0, tutoMode = 'kb', tutoReturn = 'mainMenu';
+function tutoTouch(act, car) {
+  if (car) return ({ forward: 'JOYSTICK VERS LE HAUT', back: 'JOYSTICK VERS LE BAS', left: 'JOYSTICK', right: 'JOYSTICK', jump: 'FREIN', fire: 'TIRER', aim: 'ROQUETTES', interact: 'SORTIR' })[act] || TOUCH_ICON[act] || '—';
+  return ({ sprint: 'JOYSTICK POUSSÉ À FOND', interact: 'MONTER / PRATISH' })[act] || TOUCH_ICON[act] || '—';
+}
+function tutoPages(m) {
+  const lab = (act, car) => m === 'pad' ? (padLabelIn(car ? PAD_CAR : PAD_FOOT, act, PAD.xbox) || '—') : m === 'touch' ? tutoTouch(act, car) : keyLabel(settings.keys[act]);
+  const C = (act, car) => `<span class="kc">${lab(act, car)}</span>`, T = s => `<span class="kc">${s}</span>`;
+  const move = m === 'pad' ? T('STICK GAUCHE') : m === 'touch' ? T('JOYSTICK À GAUCHE') : C('forward') + C('left') + C('back') + C('right');
+  const look = m === 'pad' ? T('STICK DROIT') : m === 'touch' ? T('GLISSER À DROITE') : T('SOURIS');
+  const steer = m === 'pad' ? T('STICK GAUCHE') : m === 'touch' ? T('JOYSTICK') : C('left', true) + C('right', true);
+  const boom = m === 'touch' ? 'Pose une bombe collante : le bouton TÉLÉPHONE devient BOOM, appuie pour tout faire sauter.' : `Pose une bombe collante, sors le téléphone (${lab('phone')}) puis tire (${lab('fire')}) : BOOM !`;
+  return [
+    { t: 'BIENVENUE À MAZOUTBIC', p: "Un avion s'est écrasé sur la tour d'énergie et les monstres ont envahi la ville. Ton but : survivre le plus longtemps possible aux vagues de zombies, avec l'aide de Pratish, un habitué du quartier.",
+      tips: ['Chaque vague est plus dure que la précédente.', "Entre deux vagues, la partie est sauvegardée et la boutique de Pratish s'ouvre.", "Les zombies lâchent de l'argent, des cartes à collectionner et des bijoux : ramasse tout !"] },
+    { t: 'SE DÉPLACER', p: 'Bouge sans arrêt : un zombie qui te touche fait mal.',
+      rows: [['Se déplacer', move], ['Regarder', look], ['Sauter', C('jump')], ["S'accroupir", C('crouch')], ['Sprinter (sans limite)', C('sprint')], ['Glissade', `${C('sprint')} puis ${C('crouch')}`]],
+      tips: ['Tu peux entrer dans les bâtiments : la pizzeria, les villas, la favela…', 'La nuit, reste près des lampadaires pour voir les zombies arriver.'] },
+    { t: 'COMBATTRE', p: 'Tu commences avec un pistolet. Les autres armes s\'achètent chez Pratish.',
+      rows: [['Tirer', C('fire')], ['Viser', C('aim')], ['Recharger', C('reload')], ["Changer d'arme", C('swap')], ['Grenade', C('grenade')], ['Bombe collante', C('sticky')], ['Téléphone', C('phone')], ['Soin', C('medkit')], ['Lampe torche', C('flashlight')]],
+      tips: [boom, 'Plus de munitions ? Passe au pistolet, puis rachète des balles chez Pratish.'] },
+    { t: 'PRATISH LE MARCHAND', p: "Pratish vend tout ce qu'il faut pour survivre, et il rachète ton butin. Sa boutique s'ouvre entre les vagues, et à tout moment si tu vas lui parler.",
+      rows: [['Lui parler (à côté de lui)', C('interact')], ["Ouvrir sa boutique d'où tu veux", C('shop')]],
+      tips: ["ARMES : chaque arme a un aperçu avant l'achat.", 'MUNITIONS : la Mazout Machine et la MazoutX se remplissent en litres.', 'AMÉLIORATIONS : tes capacités, chacune de tes armes et la MazoutX.', "REVENDRE : tes cartes et tes bijoux contre de l'argent.",
+        "Ses balles de minigun (150) et ses roquettes (4) arrivent par avion cargo à chaque vague : une fois vendues, il faut attendre la livraison suivante."] },
+    { t: 'MAZOUT ET FEU', p: 'La Mazout Machine crache du mazout à courte portée, très puissant. Ses munitions se comptent en litres : 3,5 L, puis 4 L une fois améliorée.',
+      tips: ['Le mazout laisse des flaques au sol.', "Tire dessus, lance une fusée de détresse ou fais exploser une grenade à côté : elles s'enflamment, et le feu passe d'une flaque à l'autre.", 'Le feu brûle les zombies… et toi aussi si tu marches dedans.', 'La Mazoutmobile laisse une traînée de mazout derrière elle.'] },
+    { t: 'BARRICADES', p: 'Achète des constructions chez Pratish (bois, brique ou métal), puis pose-les sur la bande autour de la ville, là où arrivent les zombies. Chaque barricade a une barre de vie et peut être améliorée.',
+      rows: [['Mode construction', C('build')], ['Poser / réparer / remplacer', C('fire')], ['Tourner', C('reload')], ['Changer de matériau', C('swap')]] },
+    { t: 'VÉHICULES', p: "Achète des voitures chez Pratish. Elles s'abîment, mais elles sont réparées gratuitement entre les vagues.",
+      rows: [['Monter / descendre', lab('interact') === lab('interact', true) ? C('interact') : C('interact') + C('interact', true)], ['Accélérer / freiner', C('forward', true) + C('back', true)], ['Tourner', steer], ['Frein à main', C('jump', true)], ['Propulseurs de la MazoutX', C('thrust', true)],
+        ['Minigun / roquettes (Mazoutmobile)', C('fire', true) + C('aim', true)], ['Gyrophares', C('siren', true)], ['Replacer le véhicule', C('carReset', true)]],
+      tips: ['La MazoutX vole grâce à ses propulseurs au mazout : fais le plein chez Pratish. Plus tu montes haut, plus elle consomme.', "Impossible de sortir en plein vol : pose-toi d'abord."] },
+    { t: 'JOUER À PLUSIEURS', p: "Dans MULTIJOUEUR, crée une partie et donne le code à tes amis, ou entre le code d'un ami pour le rejoindre. Jusqu'à 6 joueurs.",
+      tips: ['Chacun garde son argent, ses armes et son butin.', "Celui qui crée la partie garde l'onglet ouvert : c'est son appareil qui fait tourner les zombies.", 'Tout le monde doit avoir la même version du jeu (elle se met à jour toute seule).'] },
+    { t: 'LA MANETTE', p: 'Branche ta DualSense (ou une autre manette) en USB ou en Bluetooth, appuie sur un bouton, puis coche « Activer la manette » dans PARAMÈTRES > MANETTE.',
+      rows: [['Tirer / viser', `${T(padBtnName(PB.R2))}${T(padBtnName(PB.L2))}`], ['Sauter', T(padBtnName(PB.CROSS))], ['Recharger', T(padBtnName(PB.SQUARE))], ["Changer d'arme", T(padBtnName(PB.TRIANGLE))], ['Parler / monter en voiture', T(padBtnName(PB.UP))],
+        ['Boutique de Pratish', T(padBtnName(PB.RIGHT))], ['Sprinter', T(padBtnName(PB.L3))], ['Pause', T(padBtnName(PB.OPTIONS))]],
+      tips: [`Dans les menus : ${padBtnName(PB.CROSS)} valide, ${padBtnName(PB.CIRCLE)} revient, ${padBtnName(PB.L1)} / ${padBtnName(PB.R1)} changent d'onglet.`, 'Sur iPhone : Réglages > Bluetooth, puis maintiens les boutons PS et Create jusqu\'à ce que la manette clignote.', 'Toutes les commandes sont listées dans PARAMÈTRES > MANETTE.'] },
+  ];
+}
+function renderTuto() {
+  const P = tutoPages(tutoMode); tutoPage = clamp(tutoPage, 0, P.length - 1); const pg = P[tutoPage];
+  $('tutoBody').innerHTML = `<div class="tmodes">${[['kb', 'CLAVIER ET SOURIS'], ['touch', 'TÉLÉPHONE'], ['pad', 'MANETTE']].map(([k, l]) => `<button class="tmode tf ${k === tutoMode ? 'on' : ''}" data-tm="${k}">${l}</button>`).join('')}</div>
+    <div class="tstep tf">ÉTAPE ${tutoPage + 1} / ${P.length}</div><div class="th tf">${pg.t}</div><p class="tp">${pg.p}</p>
+    ${pg.rows ? `<div class="trows">${pg.rows.map(([a, b]) => `<div class="trow"><span>${a}</span><div>${b}</div></div>`).join('')}</div>` : ''}
+    ${pg.tips ? `<ul class="ttips">${pg.tips.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+  $('tutoDots').innerHTML = P.map((_, i) => `<i class="${i === tutoPage ? 'on' : ''}"></i>`).join('');
+  $('tutoPrev').disabled = tutoPage === 0;
+  $('tutoNext').textContent = tutoPage === P.length - 1 ? 'TERMINER ✔' : 'SUIVANT →';
+  $('tutoBody').querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { tutoMode = b.dataset.tm; renderTuto(); });
+}
+function openTuto(from) {
+  tutoReturn = from; tutoPage = 0; tutoMode = PAD.active ? 'pad' : TOUCH.on ? 'touch' : 'kb';
+  showOnly('tutoMenu'); renderTuto(); try { localStorage.setItem('zm_tuto_vu', '1'); } catch (e) { } $('btnTuto').classList.remove('pulse');
+}
+$('tutoPrev').onclick = () => { if (tutoPage > 0) { tutoPage--; renderTuto(); } };
+$('tutoNext').onclick = () => { if (tutoPage < tutoPages(tutoMode).length - 1) { tutoPage++; renderTuto(); } else showOnly(tutoReturn); };
+$('btnTutoBack').onclick = () => showOnly(tutoReturn);
+$('btnTuto').onclick = () => openTuto('mainMenu');
+$('btnPauseTuto').onclick = () => openTuto('pauseMenu');
+try { if (!localStorage.getItem('zm_tuto_vu')) $('btnTuto').classList.add('pulse'); } catch (e) { }
+
 /* ---------- Paramètres ---------- */
 let setTab = 'controls';
 function openSettings(from) { settingsReturn = from; showOnly('settingsMenu'); renderSettings(); }
@@ -3357,6 +3627,15 @@ function renderSettings() {
     <div class="row"><label>Secousses de caméra (explosions, coups, chocs)</label><input type="checkbox" id="sShake" ${settings.camShake ? 'checked' : ''}></div>
     <div class="row"><label>Afficher les FPS (en haut à gauche)</label><input type="checkbox" id="sFps" ${settings.showFps ? 'checked' : ''}></div>
     <p class="note">Basse : résolution réduite et pas d'ombres. Élevée : ombres détaillées et pleine résolution.</p>`;
+  } else if (setTab === 'pad') {
+    h += `<div class="pgrid"><div class="row"><label><b>Activer la manette</b> (DualSense, Xbox…)</label><input type="checkbox" id="sPad" ${settings.padOn ? 'checked' : ''}></div>
+    <div class="row"><label>Vibrations</label><input type="checkbox" id="sPadV" ${settings.padVib !== false ? 'checked' : ''}></div></div>
+    <div class="note" id="padStat" style="margin:0 0 4px">${padStatus()}</div>
+    <div class="pgrid"><div class="row"><label>Sensibilité de visée : <b id="padSV">${(settings.padSens || 1).toFixed(2)}</b></label><input type="range" min="0.3" max="3" step="0.05" value="${settings.padSens || 1}" id="sPadS"></div>
+    <div class="row"><label>Inverser l'axe vertical</label><input type="checkbox" id="sPadI" ${settings.padInvert ? 'checked' : ''}></div>
+    <div class="row"><label>Zone morte : <b id="padDV">${Math.round((settings.padDead ?? .15) * 100)}</b> %</label><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.padDead ?? .15}" id="sPadD"></div></div>
+    ${padMapTable(PAD.xbox)}
+    <p class="note">DualSense : branche-la en USB, ou en Bluetooth (sur iPhone : Réglages > Bluetooth, maintiens PS + Create jusqu'à ce que la barre lumineuse clignote). Appuie ensuite sur un bouton pour que le navigateur la détecte. Les vibrations marchent sur Chrome et Edge.</p>`;
   } else if (setTab === 'audio') {
     h += `<div class="row"><label>Volume général : <b id="volV">${Math.round(settings.volume * 100)}</b>%</label><input type="range" min="0" max="1" step="0.01" value="${settings.volume}" id="sVol"></div><div class="row"><label>Musique du menu : <b id="musV">${Math.round(settings.music * 100)}</b>%</label><input type="range" min="0" max="1" step="0.01" value="${settings.music}" id="sMus"></div><p class="note">Le volume général règle aussi l'ambiance de la ville pendant les vagues.</p>`;
   } else if (setTab === 'data') {
@@ -3383,6 +3662,11 @@ function renderSettings() {
   on('sTs', 'input', e => { settings.touchSens = +e.target.value; $('tsV').textContent = settings.touchSens.toFixed(2); saveSettings(); });
   on('sTfull', 'change', e => { settings.touchFull = e.target.checked; saveSettings(); });
   on('sShake', 'change', e => { settings.camShake = e.target.checked; saveSettings(); });
+  on('sPad', 'change', e => { settings.padOn = e.target.checked; saveSettings(); if (!settings.padOn) { padRelease(); document.body.classList.remove('padon', 'padnav'); } $('padStat').innerHTML = padStatus(); if (settings.padOn) toast(padGet() ? '🎮 Manette activée' : '🎮 Manette activée : appuie sur un bouton de ta manette', '#7dd3ff'); });
+  on('sPadS', 'input', e => { settings.padSens = +e.target.value; $('padSV').textContent = settings.padSens.toFixed(2); saveSettings(); });
+  on('sPadI', 'change', e => { settings.padInvert = e.target.checked; saveSettings(); });
+  on('sPadD', 'input', e => { settings.padDead = +e.target.value; $('padDV').textContent = Math.round(settings.padDead * 100); saveSettings(); });
+  on('sPadV', 'change', e => { settings.padVib = e.target.checked; saveSettings(); if (settings.padVib) { const a = PAD.active; PAD.active = true; padRumble(.25, .8, .5); PAD.active = a; } });
   on('sFps', 'change', e => { settings.showFps = e.target.checked; $('fps').style.display = settings.showFps ? '' : 'none'; saveSettings(); });
   on('sVol', 'input', e => { settings.volume = +e.target.value; $('volV').textContent = Math.round(settings.volume * 100); Snd.setVolume(settings.volume); saveSettings(); });
   on('exportSave', 'click', () => { const blob = new Blob([JSON.stringify(loadJSON(SAVE_KEY), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'zombie-mozambic-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
@@ -3705,8 +3989,9 @@ function toggleSiren() {
 const TURRET_MG = { dmg: 32, pellets: 1, spread: .018, sound: 'minigun', pierce: 1 };
 function updateCar(dt) {
   const C = CAR, V = C.def;
-  const fwd = (isDown('forward') ? 1 : 0) - (isDown('back') ? 1 : 0), st = (isDown('left') ? 1 : 0) - (isDown('right') ? 1 : 0);
-  if (fwd > 0) C.speed += (C.speed < 0 ? 26 : V.acc) * dt; else if (fwd < 0) C.speed -= (C.speed > 0 ? 26 : 9) * dt; else C.speed *= Math.max(0, 1 - .7 * dt);
+  let fwd = (isDown('forward') ? 1 : 0) - (isDown('back') ? 1 : 0), st = (isDown('left') ? 1 : 0) - (isDown('right') ? 1 : 0);
+  if (PAD.active) { const t = PAD.rt - PAD.lt; if (Math.abs(t) > .04) fwd = t; if (Math.abs(PAD.lx) > .02) st = -PAD.lx; } // gâchettes et stick : dosage analogique
+  if (fwd > 0) C.speed += (C.speed < 0 ? 26 : V.acc) * dt * Math.min(1, fwd); else if (fwd < 0) C.speed -= (C.speed > 0 ? 26 : 9) * dt * Math.min(1, -fwd); else C.speed *= Math.max(0, 1 - .7 * dt);
   if (isDown('jump')) C.speed *= Math.max(0, 1 - 2.8 * dt);
   const vmax = V.max * (C.hp < C.maxHp * .25 ? .7 : 1); C.speed = clamp(C.speed, -9, vmax);
   C.steer = lerp(C.steer, st * V.steer, Math.min(1, dt * 6));
@@ -5025,6 +5310,7 @@ let last = performance.now(), fpsN = 0, fpsT = 0, skyObj = null;
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = Math.max(0, (now - last) / 1000), dt = Math.min(.05, raw); last = now;
+  padUpdate(dt);
   fpsN++; fpsT += raw; if (fpsT >= .5) { $('fps').textContent = Math.round(fpsN / fpsT) + ' FPS'; fpsN = 0; fpsT = 0; }
   const mp = !!(NET.mode && NET.myId), active = state === 'playing' || (mp && (state === 'paused' || (state === 'shop' && R.midWave)));
   if (active) {
