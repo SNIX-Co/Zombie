@@ -6,13 +6,14 @@ FPS de survie dans le navigateur, seul ou jusqu'à 6 joueurs. Rien à installer.
 
 Un avion a détruit la tour d'énergie de Mazoutbic, et les morts se sont relevés. Tiens vague après vague, retrouve les quatre pièces de la tour, rends la lumière à la ville et abats le Roi Mazout. Ensuite, les vagues continuent sans fin.
 
-## Nouveautés de la v5.2
+## Nouveautés de la v5.3
 
 Même image, plus de fluidité :
 
 - **Plus d'à-coups** : zombies, effets, armes et voitures sont préparés à l'avance, et la boutique s'ouvre sans figer le jeu.
-- **Images plus légères** : le sang, les flaques et les impacts se dessinent en une fois, et les ombres de la ville sont gardées en mémoire au lieu d'être refaites à chaque image.
-- **Longues parties** : la mémoire reste stable vague après vague, et la résolution automatique ne fait plus d'allers-retours.
+- **Images plus légères** : le sang, les flaques, les barils et les ombres de la ville se dessinent d'un bloc au lieu d'un par un.
+- **Mouvements réguliers** : le jeu suit la vraie cadence de l'écran, et la résolution automatique ne fait plus d'allers-retours.
+- **Longues parties** : la mémoire reste stable vague après vague.
 
 ## Nouveautés de la v5.0
 
