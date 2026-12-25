@@ -1384,7 +1384,7 @@ function perfCity(city) { // les nœuds C_x_z_Ln de city.glb sont les zones ; le
     PERF.cells.push(c);
   }
 }
-const SHC = { g: new THREE.Group(), set: [], c: new V3(1e9, 0, 0), m: new V3(), R: 0 }, CARSH = {}; SHC.g.visible = false; SHC.g.matrixWorldAutoUpdate = false; scene.add(SHC.g); // tout ce qui a une ombre fixe
+const SHC = { g: new THREE.Group() }, CARSH = {}; SHC.g.visible = false; SHC.g.matrixWorldAutoUpdate = false; scene.add(SHC.g); // tout ce qui a une ombre fixe
 const depthMat = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), SHD = { plain: depthMat(), inst: depthMat(), skin: depthMat() }; // une matière d'ombre par sorte d'objet : une seule pour tous obligeait à changer de programme sans arrêt
 function weld(P, A) { // sommets au même endroit : un seul suffit pour une ombre (les faces plates les avaient en double ou en triple)
   let S = 1; while (S < P.length / 3 * 2) S *= 2; const T = new Int32Array(S).fill(-1), R = new Uint32Array(P.length / 3), Q = new Float32Array(P.length), B = new Int32Array(P.buffer, P.byteOffset, P.length); let n = 0;
@@ -1399,29 +1399,15 @@ function shadowBake() { // tout le décor immobile en un seul maillage par sorte
   for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) {
     const L = SHC.g.children.filter(o => o.isMesh && !o.isInstancedMesh && o.material.side === side); if (!L.length) continue; let nv = 0, ni = 0;
     for (const o of L) { nv += o.geometry.attributes.position.count; ni += (o.geometry.index || o.geometry.attributes.position).count; }
-    const P = new Float32Array(nv * 3), A = new Uint32Array(ni), items = []; nv = ni = 0;
+    const P = new Float32Array(nv * 3), A = new Uint32Array(ni); nv = ni = 0;
     for (const o of L) {
-      const p = o.geometry.attributes.position, x = o.geometry.index, n = (x || p).count, b = new THREE.Box3();
-      for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(o.matrixWorld); b.expandByPoint(v); v.toArray(P, (nv + k) * 3); }
+      const p = o.geometry.attributes.position, x = o.geometry.index, n = (x || p).count;
+      for (let k = 0; k < p.count; k++) v.fromBufferAttribute(p, k).applyMatrix4(o.matrixWorld).toArray(P, (nv + k) * 3);
       for (let k = 0; k < n; k++) A[ni + k] = nv + (x ? x.getX(k) : k);
-      items.push({ a: ni, n, c: b.getCenter(new V3()), h: b.getSize(new V3()).multiplyScalar(.5) }); nv += p.count; ni += n; SHC.g.remove(o);
+      nv += p.count; ni += n; SHC.g.remove(o);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(weld(P, A), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(new V3(), 1e4);
-    const q = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side })); q.castShadow = true; q.frustumCulled = false; q.customDepthMaterial = SHD.plain; q.layers.set(1); SHC.g.add(q); SHC.set.push({ q, A, items });
-  }
-  SHC.R = 0;
-}
-const _shX = new V3(), _shY = new V3(), _shZ = new V3();
-function shadowPick(t, R) { // ne garde que les zones que la lune éclaire autour du joueur (avec 3 m de marge)
-  SHC.c.copy(t); SHC.m.copy(MOON_OFF); SHC.R = R; _shZ.copy(MOON_OFF).normalize(); _shX.set(0, 1, 0).cross(_shZ).normalize(); _shY.copy(_shZ).cross(_shX); const X = _shX, Y = _shY, K = R + 3;
-  for (const s of SHC.set) {
-    const I = s.q.geometry.index; let n = 0;
-    for (const o of s.items) {
-      const x = o.c.x - t.x, y = o.c.y, z = o.c.z - t.z, h = o.h;
-      if (Math.abs(x * X.x + y * X.y + z * X.z) > K + Math.abs(X.x) * h.x + Math.abs(X.y) * h.y + Math.abs(X.z) * h.z || Math.abs(x * Y.x + y * Y.y + z * Y.z) > K + Math.abs(Y.x) * h.x + Math.abs(Y.y) * h.y + Math.abs(Y.z) * h.z) continue;
-      I.array.set(s.A.subarray(o.a, o.a + o.n), n); n += o.n;
-    }
-    s.q.geometry.setDrawRange(0, n); s.q.visible = n > 0; I.clearUpdateRanges(); I.addUpdateRange(0, n); I.needsUpdate = true;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(weld(P, A), 3)); g.setIndex(new THREE.BufferAttribute(A, 1)); g.boundingSphere = new THREE.Sphere(new V3(), 1e4);
+    const q = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side })); q.castShadow = true; q.frustumCulled = false; q.customDepthMaterial = SHD.plain; q.layers.set(1); SHC.g.add(q);
   }
 }
 function shadowStatics() { // le décor immobile rejoint le calque des ombres fixes
@@ -1492,7 +1478,6 @@ function perfFrame(dt) {
     renderer.shadowMap.needsUpdate = true; const R2 = q === 'high' ? 40 : 30, st = 2 * R2 / moon.shadow.mapSize.x * 8;
     if (moon.shadow.camera.right !== R2) { Object.assign(moon.shadow.camera, { left: -R2, right: R2, top: R2, bottom: -R2 }); moon.shadow.camera.updateProjectionMatrix(); }
     moon.target.position.set(Math.round(cp.x / st) * st, 0, Math.round(cp.z / st) * st); moon.position.copy(moon.target.position).add(MOON_OFF); moon.target.updateMatrixWorld(); moon.updateMatrixWorld();
-    const t = moon.target.position; if (SHC.R !== R2 || Math.abs(t.x - SHC.c.x) > 2 || Math.abs(t.z - SHC.c.z) > 2 || SHC.m.distanceToSquared(MOON_OFF) > 2) shadowPick(t, R2);
   }
 }
 function perfBase() { const q = settings.quality; return q === 'low' ? .75 : q === 'medium' ? Math.min(devicePixelRatio, 1.4) : Math.min(devicePixelRatio, 1.75); }
@@ -2330,7 +2315,7 @@ function loadAliAssets() {
       // avions et missiles éclairés : on les voit bien dans le ciel de nuit
       if (k !== 'nasams') { o.material.fog = false; if (o.material.map) o.material.emissiveMap = o.material.map; o.material.emissive = new THREE.Color(k === 'plane' ? .75 : .9, k === 'plane' ? .75 : .9, k === 'plane' ? .7 : .9); o.material.emissiveIntensity = 1; }
     });
-    for (const k in out) if (out[k]) { ready(out[k].scene, camera, scene); upTex(out[k].scene); } ALI.assets = out; ALI.ready = true; return out;
+    for (const k in out) if (out[k]) { const s = SkeletonUtils.clone(out[k].scene); job('ali', () => stage(s)); } ALI.assets = out; ALI.ready = true; return out;
   })();
   return aliAssetsP;
 }
@@ -3353,7 +3338,7 @@ function uiScale() { // la taille de base suit l'écran : tout le reste est en r
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v5.3';
+const GAME_VERSION = 'v5.4';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (DEMO || location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -4288,7 +4273,7 @@ function carRigSetup() {
   CAR.rig = rig; shadowOf(rig, CAR.body, CAR.id);
   for (const w of CAR.wheels) { w.baseY = w.pivot.position.y; w.off = 0; }
   CAR.susp = { y: 0, vy: 0, p: 0, vp: 0, r: 0, vr: 0, lastSpeed: 0, lastYaw: CAR.yaw };
-  if (!CAR.jetLight) { CAR.jetLight = new THREE.PointLight(0xff7a20, 0, 9, 1.8); CAR.jetLight.position.set(0, .2, 0); CAR.group.add(CAR.jetLight); }
+  if (!CAR.jetLight) { CAR.jetLight = new THREE.PointLight(0xff7a20, 0, 9, 1.8); CAR.jetLight.layers.set(31); PERF.scanT = 0; /* ajoutée en jeu : elle passe par les lampes regroupées dès sa naissance, sinon toutes les matières étaient recompilées */ CAR.jetLight.position.set(0, .2, 0); CAR.group.add(CAR.jetLight); }
 }
 function updateSuspension(dt) {
   const C = CAR, s = C.susp; if (!s || !C.rig) return;
@@ -6294,9 +6279,9 @@ function frame(now) {
   if (state === 'shop') { R.time += dt; renderPreview(dt); thumbStep(); }
   if (state !== 'playing') Snd.mg(false);
   Music.tick(state); Beat.tick(dt); netTick(dt);
-  if (UPQ.length) upStep(); if (PUD.dirty) pudSync(); if (perfSkip()) return;
+  if (PUD.dirty) pudSync(); if (perfSkip()) return; if (UPQ.length || UPM.length) upStep();
   updateCityLights(dt); perfFrame(dt); perfAdapt(raw);
-  renderer.clear(); renderer.render(scene, camera);
+  renderer.clear(); renderer.render(scene, camera); if (UPO.length) upEnd();
   if ((state === 'playing' || state === 'paused') && !R.driving && !CINE.on) { renderer.clearDepth(); renderer.render(vmScene, vmCamera); }
   postRender(raw);
 }
@@ -6309,32 +6294,58 @@ function menuCam() { const t = R.time, c = WORLD.spawn; camera.position.set(c.x 
    (programmes graphiques, textures, modèles). Avant, chaque nouveauté se préparait en pleine partie : un à-coup à chaque fois.
    ===================================================================== */
 const WARM = []; // ces modèles restent en mémoire : leurs programmes ne sont jamais effacés, puis recompilés à la vague suivante
-const UPQ = [], UPS = new Set(); // textures à envoyer à la carte graphique, une par image, avant d'en avoir besoin
-function upTex(root) { if (root) root.traverse(o => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && t.image && !UPS.has(t)) { UPS.add(t); UPQ.push(t); } } }); }
-function upStep() { // une petite préparation par image ; en plein combat, une de temps en temps
-  if (state === 'playing' && R.waveState === 'active' && !CINE.on && PERF.f % 12) return; const t = UPQ.shift(); if (t) try { if (t.isTexture) renderer.initTexture(t); else t(); } catch (e) { }
+const UPQ = [], UPS = new Set(), UPM = [], UPO = []; let upN = 0; // à préparer plus tard · déjà vu · à préparer tout de suite · modèles montrés pendant une image
+function upTex(root, id) { if (root) root.traverse(o => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && t.image && !UPS.has(t)) { UPS.add(t); UPQ.push(t); } } }); }
+function upStep() { // une petite préparation à la fois, juste avant un dessin complet (il efface tout) ; pendant qu'on joue, seulement les textures, une de temps en temps
+  while (UPM.length) upRun(UPM.shift()); if (!UPQ.length) return; upN++;
+  if (state === 'playing') { if (upN % 12) return; const k = UPQ.findIndex(t => t.isTexture); if (k >= 0) upRun(UPQ.splice(k, 1)[0]); }
+  else if (settings.quality !== 'high' || upN % 3 === 0) upRun(UPQ.shift()); // (les autres qualités ne dessinent déjà le menu qu'une image sur deux)
 }
-function upMine() { if (!S) return; for (const id of [S.primary, S.secondary, ...S.owned]) if (id && GUNS[id]) upTex(GUNS[id].group); if (S.car && VEH[S.car] && ASSETS[VEH[S.car].asset]) upTex(ASSETS[VEH[S.car].asset].scene); } // les armes et la voiture du joueur
+function upRun(t) { try { if (t.isTexture) renderer.initTexture(t); else t(); } catch (e) { } }
+function upEnd() { while (UPO.length) UPO.pop()(); } // après le dessin : les modèles montrés repartent
+function upMine() { // les armes et la voiture du joueur passent devant tout le reste
+  if (!S) return; const ids = new Set([S.primary, S.secondary, ...S.owned, 'veh:' + S.car]);
+  for (let i = 0; i < UPQ.length;) { const t = UPQ[i]; if (t.id && ids.has(t.id)) { UPM.push(t); UPQ.splice(i, 1); } else i++; }
+  for (const id of ids) if (id && GUNS[id]) upTex(GUNS[id].group); if (S.car && VEH[S.car] && ASSETS[VEH[S.car].asset]) upTex(ASSETS[VEH[S.car].asset].scene);
+}
+const job = (id, f) => { f.id = id; UPQ.push(f); };
+function bare(o) { const L = []; o.traverse(m => { L.push([m, m.visible, m.frustumCulled]); m.visible = true; m.frustumCulled = false; }); return () => { for (const [m, v, f] of L) { m.visible = v; m.frustumCulled = f; } }; }
+function stage(o) { // compiler ne suffit pas : c'est le premier dessin qui fige. Le modèle est donc dessiné une fois, loin sous la ville, où rien ne se voit
+  if (!o) return; const p = o.position.clone(), back = bare(o); o.position.set(0, -400, 0); scene.add(o); UPO.push(() => { scene.remove(o); o.position.copy(p); back(); });
+}
+function stageGun(id) { // pareil pour une arme en main, hors du cadre
+  const g = GUNS[id] && GUNS[id].group; if (!g) return; const V = [], v = vmRoot.visible, y = vmRoot.position.y; for (const k in GUNS) if (GUNS[k].group !== g) { V.push([GUNS[k].group, GUNS[k].group.visible]); GUNS[k].group.visible = false; }
+  const back = bare(g); vmRoot.visible = true; vmRoot.position.y = y + 60; renderer.clearDepth(); renderer.render(vmScene, vmCamera); vmRoot.position.y = y; vmRoot.visible = v; back(); for (const [o, x] of V) o.visible = x;
+}
+function stageShop(key) { if (state === 'shop' || !PV.rt) return; setPreview(key); if (!PV.obj) return; const back = bare(PV.obj); renderer.setRenderTarget(PV.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(PV.scene, PV.cam); renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); back(); } // et dans la vitrine de Pratish
 const ready = (o, cam, sc) => { try { if (renderer.extensions.has('KHR_parallel_shader_compile')) return renderer.compileAsync(o, cam, sc); renderer.compile(o, cam, sc); } catch (e) { } return null; };
 async function warmUp() {
   const go = f => { try { return f(); } catch (e) { console.warn('[ZOMBIE MAZOUTBIC] préparation :', e.message); } }, d = camera.getWorldDirection(new V3()), c = camera.position, at = (k, x) => new V3(c.x + d.x * k - d.z * x, 0, c.z + d.z * k + d.x * x), n = R.zombies.length, lit = [muzzleLight.intensity, boomLight.intensity], T0 = R.timers.length;
-  for (const [i, t, b] of [[0, 'walker'], [1, 'dog'], [2, 'armored'], [3, 'torch'], [4, 'boss', 'king'], [5, 'boss', 'matri'], [6, 'boss', 'abom']]) go(() => { const p = at(9 + i * .4, i - 3), z = new Zombie(t, p.x, p.z); z.riseT = 0; if (b) dressBoss(z, b); z.group.traverse(o => { o.frustumCulled = false; }); WARM.push(z); });
+  for (const [i, t, b] of [[0, 'walker'], [1, 'dog'], [2, 'armored'], [3, 'torch'], [4, 'boss', 'king'], [5, 'boss', 'matri'], [6, 'boss', 'abom'], [7, 'bloater'], [8, 'spitter']]) go(() => { const p = at(9 + i * .4, i - 3), z = new Zombie(t, p.x, p.z); z.riseT = 0; if (b) dressBoss(z, b); z.group.traverse(o => { o.frustumCulled = false; }); WARM.push(z); });
   const P = at(8, 0), Q_ = at(8, 1), up = new V3(0, 1, 0), tmp = []; P.y = Q_.y = .6;
   const keep = (o, x) => { if (!o) return; o.position.copy(at(9, x)); o.traverse(m => { m.frustumCulled = false; }); scene.add(o); tmp.push(o); };
-  go(() => fxSparks(P, 6, d)); go(() => fxBlood(P, d, 8, true)); go(() => fxPlasma(P)); go(() => fxBoom(P, 2, true)); go(() => bloodDecal(P.x, P.z, 1)); go(() => scorch(P.x, P.z)); go(() => tracer(c.clone(), P)); go(() => arcFx(P, Q_)); go(() => ejectCasing(WEAPONS.pistol)); go(() => { let x = -2; for (const [G, M] of [[goreGeo.head, goreMat], [goreGeo.cap, goreRed], [barrelGeo, MAT.barrelRed]]) keep(new THREE.Mesh(G, M), x++); }); go(() => { addPuddle(P.x, P.z, 1, false); igniteAt(P.x, P.z, 1, null, false); });
+  go(() => keep(new THREE.Mesh(SPG.blob, pudBlobMat()), 1)); go(() => fxSparks(P, 6, d)); go(() => fxBlood(P, d, 8, true)); go(() => fxPlasma(P)); go(() => fxBoom(P, 2, true)); go(() => bloodDecal(P.x, P.z, 1)); go(() => scorch(P.x, P.z)); go(() => tracer(c.clone(), P)); go(() => arcFx(P, Q_)); go(() => ejectCasing(WEAPONS.pistol)); go(() => { let x = -2; for (const [G, M] of [[goreGeo.head, goreMat], [goreGeo.cap, goreRed], [barrelGeo, MAT.barrelRed]]) keep(new THREE.Mesh(G, M), x++); }); go(() => { addPuddle(P.x, P.z, 1, false); igniteAt(P.x, P.z, 1, null, false); });
   for (let l = 4; l <= 6; l++) go(() => keep(defModel(l), l)); go(() => { let x = -4; for (const p of QPARTS) keep(pack(p.node, 0x7fd6ff, .4), x++); });
   { // une matière de chaque sorte : bonus, butin, faisceaux, étiquettes, barres de vie, ondes, halos…
-    const D = THREE.DoubleSide, t = { transparent: true }, m = { map: glowTex }, f = { fog: false }, n = { toneMapped: false }, tri = new THREE.PlaneGeometry(.01, .01), B = [{}, t, { ...t, side: D, forceSinglePass: true }, { ...t, ...m }, { ...t, ...m, side: D, forceSinglePass: true }, n, { ...n, ...t }, { ...n, ...m }, { ...t, ...f }, { ...t, ...f, side: D, forceSinglePass: true }, { ...t, ...n, side: D, forceSinglePass: true }];
-    for (const o of B) keep(new THREE.Mesh(tri, new THREE.MeshBasicMaterial(o)), 0); for (const o of [{}, m, { ...m, ...f }, f, { ...m, ...n }]) keep(new THREE.Sprite(new THREE.SpriteMaterial(o)), 0); for (const o of [{}, t, { flatShading: true }, { side: D }, { ...t, ...m }]) keep(new THREE.Mesh(tri, new THREE.MeshStandardMaterial(o)), 0);
+    const D = THREE.DoubleSide, t = { transparent: true }, m = { map: glowTex }, f = { fog: false }, n = { toneMapped: false }, tri = new THREE.PlaneGeometry(.01, .01), B = [{}, t, { ...t, side: D, forceSinglePass: true }, { ...t, ...m }, { ...t, ...m, side: D, forceSinglePass: true }, n, { ...n, ...t }, { ...n, ...m }, { ...t, ...f }, { ...t, ...f, side: D, forceSinglePass: true }, { ...t, ...n, side: D, forceSinglePass: true }]; for (const o of [...B]) if (o.transparent) B.push({ ...o, blending: THREE.AdditiveBlending, depthWrite: false });
+    for (const o of B) keep(new THREE.Mesh(tri, new THREE.MeshBasicMaterial(o)), 0); for (const o of [{}, m, { ...m, ...f }, f, { ...m, ...n }]) keep(new THREE.Sprite(new THREE.SpriteMaterial(o)), 0); for (const o of [{}, t, { flatShading: true }, { side: D }, { ...t, ...m }, { ...m, emissiveMap: glowTex, emissive: 0xffffff }]) keep(new THREE.Mesh(tri, new THREE.MeshStandardMaterial(o)), 0);
   }
   go(() => { if (!WX.mat) rainBuild(); }); go(() => { const s = W.swing; W.swing = 'slash'; slashFx(); W.swing = s; });
+  await Promise.race([loadAliAssets().catch(() => { }), new Promise(r => setTimeout(r, 2500))]); // l'avion de livraison passe dès la vague 1
   // compilation en parallèle quand le téléphone le permet, puis un vrai dessin
-  const all = [ready(scene, camera)]; if (ASSETS.cine_plane) all.push(ready(ASSETS.cine_plane.scene, camera, scene)); // le reste (armes, voitures, boutique) se prépare derrière le menu
-  for (const id in GUNS) UPQ.push(() => ready(GUNS[id].group, vmCamera, vmScene)); UPQ.push(() => ready(vmScene, vmCamera)); for (const id in GUNS) UPQ.push(() => ready(GUNS[id].group, PV.cam, PV.scene)); UPQ.push(() => ready(vmScene, PV.cam, PV.scene)); for (const k in ASSETS) if (ASSETS[k] && /^v_|^car$|^pack$/.test(k)) UPQ.push(() => ready(ASSETS[k].scene, camera, scene), () => ready(ASSETS[k].scene, PV.cam, PV.scene));
+  const all = [ready(scene, camera)]; for (const a of [ASSETS.cine_plane, ALI.assets && ALI.assets.plane, ALI.assets && ALI.assets.nasams, ALI.assets && ALI.assets.missile]) if (a) all.push(ready(a.scene, camera, scene)); // le reste (armes, voitures, boutique) se prépare derrière le menu
+  const old = loadJSON(SAVE_KEY), first = new Set(['pistol', 'm4', ...(old && old.owned || [])]), car = k => { const v = Object.keys(VEH).find(q => VEH[q].asset === k); return v ? 'veh:' + v : k; };
+  for (const id in GUNS) if (!first.has(id)) { job('', () => ready(GUNS[id].group, vmCamera, vmScene)); } for (const k in ASSETS) if (ASSETS[k] && /^v_|^car$/.test(k)) job('', () => ready(ASSETS[k].scene, camera, scene));
+  for (const id in GUNS) if (!first.has(id)) job(id, () => stageGun(id)); for (const k in ASSETS) if (ASSETS[k] && /^v_|^car$/.test(k)) job(car(k), () => stage(ASSETS[k].scene));
+  for (const k of ['minigun', 'rpg']) job('veh:police', () => { const n = normalizedGun(GUN_CFG[k]); if (n) stage(n.outer); }); // sa tourelle
+  job('', () => { for (const [n, x] of [['face_martinetti', 'png'], ['face_ali', 'jpg']]) { const t = faceTex(n, x); whenFace(t, ok => { if (ok && !UPS.has(t)) { UPS.add(t); UPQ.push(t); } }); } }); // les photos, avant leur entrée en scène
+  for (const id in WEAPONS) job('', () => stageShop(id)); for (const v in VEH) job('', () => stageShop('veh:' + v)); for (const k in MELEE) job('', () => stageShop('mel:' + k)); job('', () => { PV.key = null; if (PV.obj) PV.scene.remove(PV.obj); PV.obj = null; });
+  for (const id of first) if (GUNS[id]) all.push(ready(GUNS[id].group, vmCamera, vmScene));
   await Promise.race([Promise.all(all).catch(() => { }), new Promise(r => setTimeout(r, 7000))]);
-  go(() => { updateFire(.016); pudSync(); PUD.I[1].count = 1; PUD.I[1].visible = true; PA.update(.016); PN.update(.016); processSplats(); renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled; renderer.render(scene, camera); renderer.clearDepth(); renderer.render(vmScene, vmCamera); postRender(0); });
-  for (const o of tmp) { scene.remove(o); WARM.push(o); } for (const z of WARM) if (z.group) scene.remove(z.group); R.zombies.length = n; R.boss = null; R.timers.length = T0; muzzleLight.intensity = lit[0]; boomLight.intensity = lit[1]; R.shake = 0; Object.assign(POST, { hurt: 0, ca: 0, white: 0 });
-  go(clearFx); if (SLASH.m) { SLASH.m.visible = false; SLASH.t = 0; }
+  go(() => { for (const id of first) stageGun(id); if (ASSETS.cine_plane) stage(ASSETS.cine_plane.scene); for (let i = 0; i < UPQ.length;) if (UPQ[i].id === 'ali') upRun(UPQ.splice(i, 1)[0]); else i++; const F = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isLine || o.isPoints || o.isSprite)) { F.push(o); o.frustumCulled = false; } }); UPO.push(() => { for (const o of F) o.frustumCulled = true; }); // tout le décor aussi, même derrière la caméra
+    if (WX.mesh) WX.mesh.visible = true; if (SLASH.m) SLASH.m.visible = true; vmRoot.visible = true; updateFire(.016); pudSync(); PUD.I[1].count = 1; PUD.I[1].visible = true; PA.update(.016); PN.update(.016); processSplats(); renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled; renderer.render(scene, camera); renderer.clearDepth(); renderer.render(vmScene, vmCamera); postRender(0); });
+  upEnd(); for (const o of tmp) { scene.remove(o); WARM.push(o); } for (const z of WARM) if (z.group) scene.remove(z.group); R.zombies.length = n; R.boss = null; R.timers.length = T0; muzzleLight.intensity = lit[0]; boomLight.intensity = lit[1]; R.shake = 0; Object.assign(POST, { hurt: 0, ca: 0, white: 0 });
+  go(clearFx); if (WX.mesh) WX.mesh.visible = false; vmRoot.visible = false; if (SLASH.m) { SLASH.m.visible = false; SLASH.t = 0; }
 }
 function clearFx() { // la répétition ne laisse aucune trace
   BLOODS.clear(); DROPS.clear(); SCORCH.clear(); while (PUD.list.length) removePuddle(PUD.list[0]); pudSync(); SPLATQ.length = 0;
@@ -6353,6 +6364,7 @@ async function loadAssets() {
   const got = {}, tot = Object.values(LOAD_KB).reduce((a, b) => a + b, 0); let colliderData = null;
   const show = () => { let n = 0; for (const k in got) n += Math.min(LOAD_KB[k], got[k]); const p = Math.min(99, n / tot * 100); $('loadBar').style.width = p.toFixed(1) + '%'; $('loadMsg').textContent = `Chargement ${Math.floor(p)} %`; };
   const tick = k => n => { got[k] = n / 1000; show(); }; show();
+  loadAliAssets().catch(() => { ALI.ready = true; }); // en même temps que le reste
   await Promise.all([
     ...Object.keys(LOAD_KB).filter(k => k !== 'city_colliders').map(async k => { ASSETS[k] = await loadGLB(k, tick(k)); got[k] = LOAD_KB[k]; show(); }),
     preloadSounds().catch(() => { }),
@@ -6372,7 +6384,7 @@ async function init() {
   if (ASSETS.zombie) { ZINFO = prepBones(ASSETS.zombie.scene); hideBones(ASSETS.zombie.scene); perfZombieLods(); }
   initGrid(); buildGrid(); placeFires(); buildMerchant(); buildCones(); buildGrid(); spawnBarrels(); buildCarObj(); { player.pos.copy(WORLD.spawn); updateFlow(); buildConsole(); buildGrid(); }
   if (ASSETS.w_m4) setupRig(); else setupFallbackGuns(); setupMelee();
-  pudInit(); perfLights(); initPreview(); applyQuality(); Music.init(); setTimeout(() => loadAliAssets().catch(() => { ALI.ready = true; }), 3000);
+  pudInit(); perfLights(); initPreview(); applyQuality(); Music.init();
   $('fps').style.display = settings.showFps ? '' : 'none';
   // Zombies de décor dans le menu
   S = newSave(); computeStats(); shadowStatics();
