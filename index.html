@@ -1372,7 +1372,7 @@ function updateCityLights(dt) {
    lampes regroupées, résolution automatique
    ===================================================================== */
 const PERF = { cells: [], fr: new THREE.Frustum(), m4: new THREE.Matrix4(), sph: new THREE.Sphere(), f: 0, lights: [], pool: [], scanT: 0,
-  scale: 1, acc: 0, n: 0, cool: 3, base: 0, lowTries: 0, capped: false, zg: null, shown: [0, 0, 0] };
+  scale: 1, acc: 0, n: 0, cool: 3, base: 0, top: 1, topT: -99, topK: 1, city: null, lowTries: 0, capped: false, zg: null, shown: [0, 0, 0] };
 function perfCity(city) { // les nœuds C_x_z_Ln de city.glb sont les zones ; les anciennes villes sans zones restent affichées telles quelles
   const map = new Map(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(.74, .76, .82) }); // un peu assombri : on garde la nuit
   city.updateMatrixWorld(true);
@@ -1380,14 +1380,14 @@ function perfCity(city) { // les nœuds C_x_z_Ln de city.glb sont les zones ; le
   for (const c of map.values()) {
     for (const o of c.l) if (o) { o.material = mat; o.castShadow = false; o.receiveShadow = true; o.geometry.computeBoundingBox(); c.box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); o.visible = false; }
     const s = c.l[1] || c.l[0]; // l'ombre utilise le niveau moyen, sur un calque que seule la passe d'ombre regarde
-    if (s) { const sh = new THREE.Mesh(s.geometry, mat); sh.matrixAutoUpdate = false; s.updateWorldMatrix(true, false); sh.matrix.copy(s.matrixWorld); sh.castShadow = true; sh.layers.set(1); scene.add(sh); }
+    if (s) { const sh = new THREE.Mesh(s.geometry, mat); sh.matrixAutoUpdate = false; s.updateWorldMatrix(true, false); sh.matrix.copy(s.matrixWorld); sh.matrixWorld.copy(sh.matrix); sh.castShadow = true; sh.layers.set(1); SHC.g.add(sh); }
     PERF.cells.push(c);
   }
 }
-const SHC = { rt: null, key: '', v: 0 }, CARSH = {};
+const SHC = { rt: null, key: '', v: 0, g: new THREE.Group() }, CARSH = {}; SHC.g.visible = false; SHC.g.matrixWorldAutoUpdate = false; scene.add(SHC.g); // tout ce qui a une ombre fixe
 function shadowStatics() { // le décor immobile rejoint le calque des ombres fixes
-  const L = []; scene.traverse(o => { if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh || o.layers.mask !== 1) return; for (let p = o; p; p = p.parent) if (!p.visible || p.isBone || p.isSkinnedMesh || p === CAR.group || R.barrels.some(b => b.mesh === p)) return; L.push(o); });
-  for (const o of L) { o.updateWorldMatrix(true, false); const c = new THREE.Mesh(o.geometry, o.material); c.matrixAutoUpdate = false; c.matrix.copy(o.matrixWorld); c.castShadow = true; c.layers.set(1); scene.add(c); o.castShadow = false; } SHC.v++;
+  const L = []; scene.traverse(o => { if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh || o.layers.mask !== 1) return; for (let p = o; p; p = p.parent) if (!p.visible || p.isBone || p.isSkinnedMesh || p === CAR.group ) return; L.push(o); });
+  for (const o of L) { o.updateWorldMatrix(true, false); const c = new THREE.Mesh(o.geometry, o.material); c.matrixAutoUpdate = false; c.matrix.copy(o.matrixWorld); c.matrixWorld.copy(c.matrix); c.castShadow = true; c.layers.set(1); SHC.g.add(c); o.castShadow = false; } SHC.v++;
 }
 function shadowOf(root, list, key) { // une seule ombre pour tous les morceaux d'un objet (calque 2 : visible de la passe d'ombre seulement)
   let G = CARSH[key]; if (!G) { G = CARSH[key] = []; root.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), M = new THREE.Matrix4(), v = new V3(); for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) { const P = [], I = []; for (const o of list) { const mt = Array.isArray(o.material) ? o.material[0] : o.material; if (!o.castShadow || mt.side !== side) continue; const a = o.geometry.attributes.position, x = o.geometry.index, n0 = P.length / 3; M.multiplyMatrices(inv, o.matrixWorld); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(M); P.push(v.x, v.y, v.z); } if (x) for (let i = 0; i < x.count; i++) I.push(n0 + x.getX(i)); else for (let i = 0; i < a.count; i++) I.push(n0 + i); } if (I.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); g.computeBoundingSphere(); G.push([g, new THREE.MeshBasicMaterial({ side })]); } } }
@@ -1399,15 +1399,16 @@ function shadowOf(root, list, key) { // une seule ombre pour tous les morceaux d
   const copy = (A, B) => { renderer.setRenderTarget(B); const P = renderer.properties, a = P.get(A).__webglFramebuffer, b = P.get(B).__webglFramebuffer; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.blitFramebuffer(0, 0, A.width, A.height, 0, 0, A.width, A.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, b); };
   sm.render = function (l, s, c) {
     if (!sm.enabled || !sm.needsUpdate || !l.length) return;
-    const sh = moon.shadow, key = `${moon.position.x}|${moon.position.z}|${sh.mapSize.x}|${sh.camera.right}|${SHC.v}`, mask = c.layers.mask, clear = renderer.clear, r0 = renderer.getRenderTarget(), f0 = renderer.getActiveCubeFace(), m0 = renderer.getActiveMipmapLevel();
+    const sh = moon.shadow, key = `${moon.position.x}|${moon.position.z}|${sh.mapSize.x}|${sh.camera.right}|${SHC.v}`, mask = c.layers.mask, clear = renderer.clear, r0 = renderer.getRenderTarget(), f0 = renderer.getActiveCubeFace(), m0 = renderer.getActiveMipmapLevel(), city = PERF.city;
     try {
+      if (city) city.visible = false;
       if (SHC.key !== key || !sh.map || !SHC.rt) {
-        c.layers.set(1); base.call(sm, l, s, c); if (!sh.map) return;
+        SHC.g.visible = true; c.layers.set(1); base.call(sm, l, s, c); SHC.g.visible = false; if (!sh.map) return;
         if (!SHC.rt || SHC.rt.width !== sh.map.width) { if (SHC.rt) SHC.rt.dispose(); SHC.rt = new THREE.WebGLRenderTarget(sh.map.width, sh.map.height, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); }
         renderer.setRenderTarget(SHC.rt); copy(sh.map, SHC.rt); SHC.key = key; renderer.setRenderTarget(sh.map);
       } else copy(SHC.rt, sh.map);
       c.layers.mask = (mask & ~2) | 4; renderer.clear = () => { }; sm.needsUpdate = true; base.call(sm, l, s, c);
-    } finally { renderer.clear = clear; c.layers.mask = mask; renderer.setRenderTarget(r0, f0, m0); }
+    } finally { renderer.clear = clear; c.layers.mask = mask; renderer.setRenderTarget(r0, f0, m0); SHC.g.visible = false; if (city) city.visible = true; }
   };
   sm.autoUpdate = false;
 }
@@ -1468,12 +1469,12 @@ function perfBase() { const q = settings.quality; return q === 'low' ? .75 : q =
 function perfSetScale(s) { PERF.scale = clamp(s, .55, 1); renderer.setPixelRatio(perfBase() * PERF.scale); onResize(); }
 function perfAdapt(raw) { // résolution automatique : baisse un peu quand ça rame, remonte quand il y a de la marge
   if (settings.autoRes === false || state !== 'playing' || CINE.on || document.hidden || raw > .4) { PERF.acc = PERF.n = 0; return; }
-  PERF.acc += raw; PERF.n++; PERF.cool -= raw; if (PERF.acc < 1.5) return;
+  PERF.acc += raw; PERF.n++; PERF.cool -= raw; PERF.topT -= raw; if (PERF.acc < 1.5) return;
   const fps = PERF.n / PERF.acc; PERF.acc = PERF.n = 0; if (PERF.cool > 0 || PERF.capped) return;
   if (fps < 43 && PERF.scale > .56) {
     if (!PERF.base) PERF.base = fps; else if (++PERF.lowTries >= 2 && fps < PERF.base * 1.08) { PERF.capped = true; perfSetScale(1); return; } // ce n'est pas la résolution qui limite (mode économie d'énergie à 30 i/s, par ex.) : image nette
-    perfSetScale(PERF.scale - .12); PERF.cool = 2;
-  } else if (fps > 56 && PERF.scale < 1) { perfSetScale(PERF.scale + .06); PERF.cool = 8; PERF.base = 0; PERF.lowTries = 0; }
+    PERF.topK = PERF.topT > -30 ? Math.min(8, PERF.topK * 2) : 1; PERF.top = PERF.scale - .06; PERF.topT = 40 * PERF.topK; perfSetScale(PERF.scale - .12); PERF.cool = 2; // chaque changement coûte un petit à-coup : on évite les allers-retours
+  } else if (fps > 56 && PERF.scale < 1 && (PERF.topT <= 0 || PERF.scale + .06 <= PERF.top + .001)) { perfSetScale(PERF.scale + .06); PERF.cool = 8; PERF.base = 0; PERF.lowTries = 0; }
 }
 function perfSkip() { // écrans arrêtés : inutile de redessiner la ville à fond derrière un menu flou
   if (state === 'playing' || state === 'loading') return false;
@@ -1490,7 +1491,7 @@ function buildCity(gltf, data) {
     if (/GLOW|Glow/i.test(m.name)) { m.emissiveIntensity = 1.6; o.castShadow = false; }
     if (/Roads/i.test(m.name)) o.castShadow = false;
   });
-  scene.add(city); perfCity(city);
+  scene.add(city); perfCity(city); city.updateMatrixWorld(true); city.matrixWorldAutoUpdate = false; PERF.city = city; // immobile : plus rien à recalculer
   if (data.format === 'vox') { // ville Mazoutbic : boîtes voxelisées (25 cm × 10 cm) qui épousent les bâtiments, portes ouvertes
     const [ox, oy, oz] = data.origin, a = data.vxz, b = data.vy, B = data.boxes;
     for (let i = 0; i < B.length; i += 6) SCOLS.push({ min: new V3(ox + B[i] * a, oy + B[i + 1] * b, oz + B[i + 2] * a), max: new V3(ox + B[i + 3] * a, oy + B[i + 4] * b, oz + B[i + 5] * a) });
@@ -1884,7 +1885,7 @@ function buildHuman(skinC, shirtC, pantsC, merchant = false, type = 'walker') {
   return { group: g, inner, parts: { legL, legR, torso, head, armL, armR }, mats: [skin, cloth, pants] };
 }
 // ---------- Animation procédurale par os (zombie et marchande fournis sans cycle de marche) ----------
-const _q = new THREE.Quaternion();
+const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 function prepBones(src) {
   // pour chaque os : axes X/Y/Z du modèle exprimés dans le repère du parent (pose de liaison)
   src.updateMatrixWorld(true);
@@ -1896,15 +1897,19 @@ function prepBones(src) {
     const wp = b.getWorldPosition(new V3()); src.worldToLocal(wp);
     info[b.name] = { x: new V3(1, 0, 0).applyQuaternion(inv), y: new V3(0, 1, 0).applyQuaternion(inv), z: new V3(0, 0, 1).applyQuaternion(inv), bind: b.quaternion.clone(), side: Math.sign(wp.x) };
   });
+  src.traverse(b => { if (b.isBone) { b.updateMatrix(); b.matrixAutoUpdate = false; } }); // doigts, orteils… : jamais animés, donc plus recalculés (poseBone réveille ceux qui bougent)
   return info;
 }
+const hideBones = src => src.traverse(b => { if (!b.isBone) return; let n = 0; b.traverse(o => { if (o.isMesh) n++; }); if (!n) b.visible = false; }), showBone = b => { for (; b && b.isBone; b = b.parent) b.visible = true; }; // le rendu ne parcourt un os que s'il porte un objet (chapeau, gilet…)
 function boneMap(root) { const m = {}; root.traverse(o => { if (o.isBone) m[o.name] = o; }); return m; }
 function poseBone(B, I, name, ax = 0, ay = 0, az = 0) {
   const b = B[name], i = I[name]; if (!b || !i) return;
-  b.quaternion.copy(i.bind);
-  if (ax) b.quaternion.premultiply(_q.setFromAxisAngle(i.x, ax));
-  if (az) b.quaternion.premultiply(_q.setFromAxisAngle(i.z, az));
-  if (ay) b.quaternion.premultiply(_q.setFromAxisAngle(i.y, ay));
+  _pq.copy(i.bind);
+  if (ax) _pq.premultiply(_q.setFromAxisAngle(i.x, ax));
+  if (az) _pq.premultiply(_q.setFromAxisAngle(i.z, az));
+  if (ay) _pq.premultiply(_q.setFromAxisAngle(i.y, ay));
+  const o = b.quaternion; o._x = _pq._x; o._y = _pq._y; o._z = _pq._z; o._w = _pq._w; // écrit directement : personne ne lit les angles de ces os
+  if (!b.matrixAutoUpdate) b.matrixAutoUpdate = true;
 }
 let ZINFO = null, MINFO = null;
 const ZTINT = { walker: [1, 1, 1], runner: [1.05, .82, .8], tank: [.72, .9, .7], boss: [1.1, .55, .5], spitter: [.42, .4, .42], bloater: [.85, 1.12, .5], screamer: [1.35, 1.25, 1.25], armored: [.8, .85, .85], torch: [.3, .2, .16] };
@@ -2133,7 +2138,7 @@ const GORE = [], goreMat = new THREE.MeshStandardMaterial({ color: 0x5e5d40, rou
 const goreGeo = { limb: new THREE.CapsuleGeometry(.07, .42, 3, 8), leg: new THREE.CapsuleGeometry(.085, .55, 3, 8), head: new THREE.SphereGeometry(.15, 10, 8), cap: new THREE.SphereGeometry(.08, 8, 6) };
 function dismember(z, part, dir) {
   if (z.lost[part] || z.dog) return; if (part === 'head' && z.helm) return; z.lost[part] = true;
-  if (z.bones) { const b = z.bones[{ head: 'neck', L_arm: 'L_arm', R_arm: 'R_arm', L_leg: 'L_leg', R_leg: 'R_leg' }[part]]; if (b) b.scale.setScalar(.001); }
+  if (z.bones) { const b = z.bones[{ head: 'neck', L_arm: 'L_arm', R_arm: 'R_arm', L_leg: 'L_leg', R_leg: 'R_leg' }[part]]; if (b) { b.scale.setScalar(.001); b.matrixAutoUpdate = true; } }
   else if (z.parts) { const o = z.parts[{ head: 'head', L_arm: 'armL', R_arm: 'armR', L_leg: 'legL', R_leg: 'legR' }[part]]; if (o) o.visible = false; }
   const s = z.s, lx = Math.cos(z.yawSm), lz = -Math.sin(z.yawSm), sgn = (part[0] === 'L' ? 1 : -1) * (z.bones ? ((ZINFO && ZINFO.L_arm && ZINFO.L_arm.side) || 1) : -1);
   const p = new V3(z.pos.x, 0, z.pos.z);
@@ -2264,7 +2269,7 @@ function makeMartinetti(z) {
     const want = new THREE.Matrix4().compose(new V3(0, 1.79, .15), new THREE.Quaternion(), new V3(.145, .185, .16)); // couvre la tête du zombie
     const boneInRoot = new THREE.Matrix4().multiplyMatrices(rootInv, z.bones.head.matrixWorld);
     new THREE.Matrix4().copy(boneInRoot).invert().multiply(want).decompose(m.position, m.quaternion, m.scale);
-    m.visible = false; z.bones.head.add(m); whenFace(faceTex('face_martinetti', 'png'), ok => { m.visible = ok; });
+    m.visible = false; z.bones.head.add(m); showBone(z.bones.head); whenFace(faceTex('face_martinetti', 'png'), ok => { m.visible = ok; });
   } else if (z.parts) { m.scale.set(.2, .25, .2); z.parts.head.add(m); }
 }
 function martinettiRise(z, P, other = false) {
@@ -2659,9 +2664,14 @@ function addMoney(v, isLoot) { S.money += v; S.stats.earned += v; R.waveEarned +
    ===================================================================== */
 const barrelGeo = new THREE.CylinderGeometry(.3, .3, .9, 14);
 const barrelStripe = new THREE.MeshStandardMaterial({ color: 0xffcc00, roughness: .5 });
-function barrelShade(m) { const h = new THREE.Mesh(barrelGeo, MAT.barrelRed); h.castShadow = true; h.layers.set(1); m.add(h); SHC.v++; } // ombre fixe, redessinée quand un baril apparaît ou saute
+const BARQ = { q: null };
+function barrelSync() { // corps, bande jaune et ombre fixe de tous les barils debout
+  if (!BARQ.q) { const ring = new THREE.CylinderGeometry(.305, .305, .12, 14); ring.translate(0, .15, 0); BARQ.q = [[barrelGeo, MAT.barrelRed], [ring, barrelStripe], [barrelGeo, MAT.barrelRed]].map(([g, mt], k) => { const q = new THREE.InstancedMesh(g, mt, 24); q.frustumCulled = false; q.receiveShadow = k === 0; if (k === 2) { q.castShadow = true; q.layers.set(1); SHC.g.add(q); } else scene.add(q); return q; }); }
+  let n = 0; for (const b of R.barrels) { if (b.gone || !b.col || n > 23) continue; _dO.position.set(b.pos.x, .45, b.pos.z); _dO.rotation.set(0, 0, 0); _dO.scale.setScalar(1); _dO.updateMatrix(); for (const q of BARQ.q) q.setMatrixAt(n, _dO.matrix); n++; }
+  for (const q of BARQ.q) { q.count = n; q.visible = n > 0; q.instanceMatrix.needsUpdate = true; } SHC.v++;
+}
 function spawnBarrels() {
-  for (const b of R.barrels) if (!b.dead) { SHC.v++; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); }
+  for (const b of R.barrels) if (!b.dead) { const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); }
   R.barrels = []; buildGrid();
   const pts = [];
   for (let i = 0; i < 300 && pts.length < 8; i++) {
@@ -2669,13 +2679,11 @@ function spawnBarrels() {
     if (freeCell(x, z) && hyp(x - WORLD.car.x, z - WORLD.car.z) > 5 && hyp(x - WORLD.merchant.x, z - WORLD.merchant.z) > 4 && hyp(x - WORLD.spawn.x, z - WORLD.spawn.z) > 5 && pts.every(([px, pz]) => hyp(px - x, pz - z) > 4)) pts.push([x, z]);
   }
   pts.forEach(([x, z]) => {
-    const m = new THREE.Mesh(barrelGeo, MAT.barrelRed); m.position.set(x, .45, z); m.receiveShadow = true; barrelShade(m);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(.305, .305, .12, 14), barrelStripe); s.position.y = .15; m.add(s); scene.add(m);
-    const col = addCollider(x, 0, z, .6, .9, .6); const b = { mesh: m, col, hp: 30, pos: new V3(x, .5, z) }; col.barrel = b; R.barrels.push(b);
+    const col = addCollider(x, 0, z, .6, .9, .6); const b = { col, hp: 30, pos: new V3(x, .5, z) }; col.barrel = b; R.barrels.push(b);
   });
-  buildGrid();
+  barrelSync(); buildGrid();
 }
-function damageBarrel(b, dmg) { if (b.dead) return; if (NET.mode === 'client') { toHost({ t: 'hitBarrel', i: R.barrels.indexOf(b), dmg }); return; } if (NET.mode === 'host' && b.hp - dmg <= 0) broadcast({ t: 'barrel', i: R.barrels.indexOf(b) }); b.hp -= dmg; if (b.hp <= 0) { b.dead = true; R.timers.push({ t: .08, fn: () => { SHC.v++; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); buildGrid(); explode(b.pos, 6 * ST.blastRad, 240 * ST.blastDmg, {}); } }); } }
+function damageBarrel(b, dmg) { if (b.dead) return; if (NET.mode === 'client') { toHost({ t: 'hitBarrel', i: R.barrels.indexOf(b), dmg }); return; } if (NET.mode === 'host' && b.hp - dmg <= 0) broadcast({ t: 'barrel', i: R.barrels.indexOf(b) }); b.hp -= dmg; if (b.hp <= 0) { b.dead = true; R.timers.push({ t: .08, fn: () => { b.gone = true; barrelSync(); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); buildGrid(); explode(b.pos, 6 * ST.blastRad, 240 * ST.blastDmg, {}); } }); } }
 
 /* =====================================================================
    EXPLOSIONS / PROJECTILES
@@ -3315,7 +3323,7 @@ function uiScale() { // la taille de base suit l'écran : tout le reste est en r
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v5.1';
+const GAME_VERSION = 'v5.2';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (DEMO || location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -4741,15 +4749,15 @@ function cargoLaunch() {
   scene.add(obj); CARGO.plane = obj; CARGO.t = 0;
   Snd.noise({ dur: 2.5, freq: 180, vol: .5 });
 }
+let CRG = null;
 function cargoMakeCrate(p) {
-  const g = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1, 1.3), MAT.crate); box.position.y = .5; box.castShadow = true; g.add(box);
-  const band = new THREE.Mesh(new THREE.BoxGeometry(1.34, .14, 1.34), new THREE.MeshStandardMaterial({ color: 0xffb400, roughness: .6 })); band.position.y = .55; g.add(band);
+  const g = new THREE.Group(); if (!CRG) { const pts = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; pts.push(new V3(Math.cos(a) * 2.3, 0, Math.sin(a) * 2.3), new V3(0, -3.6, 0)); } CRG = { box: new THREE.BoxGeometry(1.3, 1, 1.3), band: new THREE.BoxGeometry(1.34, .14, 1.34), bandM: new THREE.MeshStandardMaterial({ color: 0xffb400, roughness: .6 }), top: new THREE.SphereGeometry(2.4, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), topM: new THREE.MeshStandardMaterial({ color: 0xff6a20, roughness: .8, side: THREE.DoubleSide, emissive: 0x401000 }), rope: new THREE.BufferGeometry().setFromPoints(pts), ropeM: new THREE.LineBasicMaterial({ color: 0xdddddd }) }; }
+  const box = new THREE.Mesh(CRG.box, MAT.crate); box.position.y = .5; box.castShadow = true; g.add(box);
+  const band = new THREE.Mesh(CRG.band, CRG.bandM); band.position.y = .55; g.add(band);
   const chute = new THREE.Group(); chute.position.y = 4.2;
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(2.4, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xff6a20, roughness: .8, side: THREE.DoubleSide, emissive: 0x401000 }));
+  const canopy = new THREE.Mesh(CRG.top, CRG.topM);
   canopy.scale.y = .55; chute.add(canopy);
-  const pts = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; pts.push(new V3(Math.cos(a) * 2.3, 0, Math.sin(a) * 2.3), new V3(0, -3.6, 0)); }
-  chute.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xdddddd })));
+  chute.add(new THREE.LineSegments(CRG.rope, CRG.ropeM));
   g.add(chute); g.zchute = chute;
   const beacon = CARGO.beacon; beacon.intensity = 25; beacon.position.set(0, 1.6, 0); g.add(beacon); g.zbeacon = beacon;
   g.position.copy(p); scene.add(g); return g;
@@ -5335,7 +5343,7 @@ function clientHandle(m) {
     case 'kill': { onMyKill(ZT_LIST[m.ty], m.h, m.k, m.x, m.z); m.r = killMoney(m.r); addMoney(m.r, false); S.stats.kills++; if (m.h) S.stats.headshots++; R.waveKills++; killPop(`+${cash(m.r)}${m.h ? ' <em>tête</em>' : ''}`); Snd.kill(); dropLoot({ type: ZT_LIST[m.ty], pos: new V3(m.x, 0, m.z) }); break; }
     case 'boom': fxBoom(new V3(...m.p), m.r, m.s); break;
     case 'ali': aliStart(m.q); break;
-    case 'barrel': { const b = R.barrels[m.i]; if (b && !b.dead) { b.dead = true; SHC.v++; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); } break; }
+    case 'barrel': { const b = R.barrels[m.i]; if (b && !b.dead) { b.dead = true; b.gone = true; barrelSync(); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); } break; }
     case 'shot': remoteShot(m); break;
     case 'waveEnd': if (state === 'playing' || state === 'paused' || (state === 'shop' && R.midWave)) { R.waveState = 'cleared'; waveWon(); contractEvent('end'); if (player.dead) { player.dead = false; player.hp = 1; $('deadMsg').style.display = 'none'; } banner('Vague terminée', ''); Snd.waveClear(); R.clearedT = 3.5; } else if (state !== 'menu') { R.isReady = false; openShop(); } break;
     case 'over': gameOver(true, m.why); break;
@@ -5401,15 +5409,13 @@ function puppetUpdate(z, dt) {
   z.groanT -= dt; if (z.groanT <= 0) { z.groanT = rand(3, 9); if (z.pos.distanceTo(player.pos) < 30) Snd.groan(z.pos, z.type === 'boss' ? 2.2 : z.type === 'tank' ? 1.5 : 1); }
 }
 function spawnBarrelsAt(list) {
-  for (const b of R.barrels) if (!b.dead) { SHC.v++; scene.remove(b.mesh); const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); }
+  for (const b of R.barrels) if (!b.dead) { const i = colliders.indexOf(b.col); if (i >= 0) colliders.splice(i, 1); }
   R.barrels = [];
   list.forEach(xz => {
     if (!xz) { R.barrels.push({ dead: true, pos: new V3() }); return; }
-    const [x, z] = xz, m = new THREE.Mesh(barrelGeo, MAT.barrelRed); m.position.set(x, .45, z); barrelShade(m);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(.305, .305, .12, 14), barrelStripe); s.position.y = .15; m.add(s); scene.add(m);
-    const col = addCollider(x, 0, z, .6, .9, .6); const b = { mesh: m, col, hp: 30, pos: new V3(x, .5, z) }; col.barrel = b; R.barrels.push(b);
+    const [x, z] = xz, col = addCollider(x, 0, z, .6, .9, .6), b = { col, hp: 30, pos: new V3(x, .5, z) }; col.barrel = b; R.barrels.push(b);
   });
-  buildGrid();
+  barrelSync(); buildGrid();
 }
 function fxBoom(p, r, small) {
   if (small) { fxPlasma(p); return; }
@@ -5911,7 +5917,7 @@ const _atC = {}, _atM = new THREE.Matrix4(), _atQ = new THREE.Quaternion(), _atE
 function attachTo(z, node, bone, pos, rot = [0, 0, 0], scl = 1) {
   const b = z.bones && z.bones[bone], root = z.inner.children[0]; if (!b || !root || !packNode(node)) return null; const key = [node, bone, pos, rot, scl].join();
   if (!_atC[key]) { z.group.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), s = Array.isArray(scl) ? new V3(...scl) : new V3(scl, scl, scl); const want = new THREE.Matrix4().compose(new V3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), s); _atC[key] = new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).invert().multiply(want); }
-  const m = packModel(node); _atC[key].decompose(m.position, m.quaternion, m.scale); m.traverse(o => { o.frustumCulled = false; }); b.add(m); (z.acc = z.acc || []).push(m); return m;
+  const m = packModel(node); _atC[key].decompose(m.position, m.quaternion, m.scale); m.traverse(o => { o.frustumCulled = false; }); b.add(m); showBone(b); (z.acc = z.acc || []).push(m); return m;
 }
 const HEAD_P = [0, 1.8, .15], HATS = [['a_hardhat', 1.18], ['a_toque', 1.2], ['a_cap', 1.2], ['a_cone', 1.12], ['a_bucket', 1.12]];
 function dressZombie(z) { // un zombie sur trois porte quelque chose
@@ -5930,7 +5936,7 @@ function armorAbsorb(z, part, dmg, kind, p, dir) { // casque et gilet du Blindé
 // ---------- chien infecté ----------
 let DINFO = null;
 function buildDog() {
-  const src = packNode('dog'); if (!src) return buildModelZombie('runner'); if (!DINFO) DINFO = prepBones(src);
+  const src = packNode('dog'); if (!src) return buildModelZombie('runner'); if (!DINFO) { DINFO = prepBones(src); hideBones(src); }
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); const c = SkeletonUtils.clone(src); c.position.set(0, 0, 0); inner.add(c); const mats = [], tone = rand(.62, 1.05), fur = pick([[1, .9, .8], [1, .82, .66], [1, .97, .95]]);
   c.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); if (o.material.map) { o.material.color.setRGB(tone, tone * fur[1], tone * fur[2]); o.material.customProgramCacheKey = () => 'dogfur'; o.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n { float l = dot(diffuseColor.rgb, vec3(.35,.5,.15)); diffuseColor.rgb = mix(vec3(l*1.2), diffuseColor.rgb, .36); }'); }; } mats.push(o.material); });
   return { group: g, inner, parts: null, bones: boneMap(c), mats, dog: true };
@@ -6282,7 +6288,7 @@ async function warmUp() {
   for (const [i, t, b] of [[0, 'walker'], [1, 'dog'], [2, 'armored'], [3, 'torch'], [4, 'boss', 'king'], [5, 'boss', 'matri'], [6, 'boss', 'abom']]) go(() => { const p = at(9 + i * .4, i - 3), z = new Zombie(t, p.x, p.z); z.riseT = 0; if (b) dressBoss(z, b); z.group.traverse(o => { o.frustumCulled = false; }); WARM.push(z); });
   const P = at(8, 0), Q_ = at(8, 1), up = new V3(0, 1, 0), tmp = []; P.y = Q_.y = .6;
   const keep = (o, x) => { if (!o) return; o.position.copy(at(9, x)); o.traverse(m => { m.frustumCulled = false; }); scene.add(o); tmp.push(o); };
-  go(() => fxSparks(P, 6, d)); go(() => fxBlood(P, d, 8, true)); go(() => fxPlasma(P)); go(() => fxBoom(P, 2, true)); go(() => bloodDecal(P.x, P.z, 1)); go(() => scorch(P.x, P.z)); go(() => tracer(c.clone(), P)); go(() => arcFx(P, Q_)); go(() => ejectCasing(WEAPONS.pistol)); go(() => { let x = -2; for (const [G, M] of [[goreGeo.head, goreMat], [goreGeo.cap, goreRed]]) keep(new THREE.Mesh(G, M), x++); }); go(() => { addPuddle(P.x, P.z, 1, false); igniteAt(P.x, P.z, 1, null, false); });
+  go(() => fxSparks(P, 6, d)); go(() => fxBlood(P, d, 8, true)); go(() => fxPlasma(P)); go(() => fxBoom(P, 2, true)); go(() => bloodDecal(P.x, P.z, 1)); go(() => scorch(P.x, P.z)); go(() => tracer(c.clone(), P)); go(() => arcFx(P, Q_)); go(() => ejectCasing(WEAPONS.pistol)); go(() => { let x = -2; for (const [G, M] of [[goreGeo.head, goreMat], [goreGeo.cap, goreRed], [barrelGeo, MAT.barrelRed]]) keep(new THREE.Mesh(G, M), x++); }); go(() => { addPuddle(P.x, P.z, 1, false); igniteAt(P.x, P.z, 1, null, false); });
   for (let l = 4; l <= 6; l++) go(() => keep(defModel(l), l)); go(() => { let x = -4; for (const p of QPARTS) keep(pack(p.node, 0x7fd6ff, .4), x++); });
   { // une matière de chaque sorte : bonus, butin, faisceaux, étiquettes, barres de vie, ondes, halos…
     const D = THREE.DoubleSide, t = { transparent: true }, m = { map: glowTex }, f = { fog: false }, n = { toneMapped: false }, tri = new THREE.PlaneGeometry(.01, .01), B = [{}, t, { ...t, side: D, forceSinglePass: true }, { ...t, ...m }, { ...t, ...m, side: D, forceSinglePass: true }, n, { ...n, ...t }, { ...n, ...m }, { ...t, ...f }, { ...t, ...f, side: D, forceSinglePass: true }, { ...t, ...n, side: D, forceSinglePass: true }];
@@ -6330,7 +6336,7 @@ async function init() {
     if (location.protocol === 'file:') setTimeout(() => toast('Ouvert en double-clic, les modèles 3D ne se chargent pas : passe par le site ou un serveur local.'), 800);
   }
   for (const k in ASSETS) if (ASSETS[k]) ASSETS[k].scene.traverse(o => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.transmission > 0) { m.transmission = 0; m.transparent = true; m.opacity = .35; m.depthWrite = false; } }); // le verre « réaliste » redessinait toute la scène une deuxième fois
-  if (ASSETS.zombie) { ZINFO = prepBones(ASSETS.zombie.scene); perfZombieLods(); }
+  if (ASSETS.zombie) { ZINFO = prepBones(ASSETS.zombie.scene); hideBones(ASSETS.zombie.scene); perfZombieLods(); }
   initGrid(); buildGrid(); placeFires(); buildMerchant(); buildCones(); buildGrid(); spawnBarrels(); buildCarObj(); { player.pos.copy(WORLD.spawn); updateFlow(); buildConsole(); buildGrid(); }
   if (ASSETS.w_m4) setupRig(); else setupFallbackGuns(); setupMelee();
   pudInit(); perfLights(); initPreview(); applyQuality(); Music.init(); setTimeout(() => loadAliAssets().catch(() => { ALI.ready = true; }), 3000);
