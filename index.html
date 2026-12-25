@@ -234,6 +234,7 @@ body.narrow .shopg{grid-template-columns:minmax(0,15.5rem) minmax(0,1fr);gap:.6r
 #cine{position:fixed;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity .4s}#cine.on{opacity:1}#cine.on #cineSkip{pointer-events:auto}#cine .cbar{position:absolute;left:0;right:0;height:calc(var(--H) * 0.11);background:#000}#cine .top{top:0}#cine .bot{bottom:0}#cineSub{position:absolute;left:0;right:0;bottom:calc(var(--H) * 0.14);text-align:center;font-size:1.35rem;font-weight:600;opacity:0;transition:opacity .4s;text-shadow:0 1px 6px #000;padding:0 2rem}#cineSub.show{opacity:1}#cineSkip{position:absolute;right:calc(1.5rem + var(--sr));bottom:calc(calc(var(--H) * 0.032) + var(--sb));font-weight:600;color:var(--mute);padding:.5rem}#cineSkip:hover{color:var(--ink)}body.cine #hud,body.cine #touchUI{display:none!important}
 
 /* ---------- chargement ---------- */
+.loadRetry{font:600 1.05rem inherit;font-family:inherit;color:#fff;background:#ff6a1f;border:0;border-radius:.8rem;padding:.8rem 2rem}
 #loading{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;transition:opacity .4s}#loading .ic{width:5rem;height:6.2rem}#loading .lt{font-size:1.5rem;font-weight:700;text-transform:uppercase}#loading .lbar{width:15rem;height:3px;border-radius:2px;background:var(--fill2);overflow:hidden}#loading .lbar i{display:block;height:100%;width:0;background:var(--hot);transition:width .2s}#loading small{color:var(--mute);font-size:.86rem;max-width:calc(var(--W) * 0.8);text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
 .tb.mponly{display:none}body.mp .tb.mponly{display:grid}body.mp.tdrive .tb.mponly{display:none}
@@ -829,6 +830,28 @@ async function assetFetch(file, onP) {
     } catch (e) { }
   }
   return null;
+}
+// Modèles : l'iPhone perdait parfois les gros fichiers (ville, pack d'armes) en route. Ils ne passent plus par le service worker, chaque fichier est vérifié, et repris s'il arrive incomplet.
+const BIG = { n: 0, q: [] }, bigCache = () => typeof caches !== 'undefined' && isSecureContext ? caches.open('zm-' + GAME_VERSION).catch(() => null) : null;
+const whole = (f, b) => { if (!b || b.byteLength < 20) return false; if (/\.glb$/.test(f)) { const d = new DataView(b); return d.getUint32(0, true) === 0x46546C67 && d.getUint32(8, true) === b.byteLength; } if (/\.json$/.test(f)) try { JSON.parse(new TextDecoder().decode(b)); } catch (e) { return false; } return true; };
+async function netBuf(url, onP, cache) { // abandonne si plus rien n'arrive pendant 15 s
+  const ac = new AbortController(); let tm; const beat = () => { clearTimeout(tm); tm = setTimeout(() => ac.abort(), 15000); }; beat();
+  try {
+    const r = await fetch(url, { cache, signal: ac.signal }); if (!r.ok) throw new Error(r.status); if (!r.body || !r.body.getReader) return await r.arrayBuffer();
+    const rd = r.body.getReader(), P = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; beat(); P.push(value); n += value.length; if (onP) onP(n); }
+    const out = new Uint8Array(n); let o = 0; for (const p of P) { out.set(p, o); o += p.length; } return out.buffer;
+  } finally { clearTimeout(tm); }
+}
+async function bigFetch(f, onP, fresh) {
+  if (BIG.n >= 4) await new Promise(r => BIG.q.push(r)); BIG.n++; // quatre à la fois : un téléphone s'étouffait avec vingt
+  try {
+    const c = await bigCache(); if (c && !fresh) try { const m = await c.match(f, { ignoreSearch: true }), b = m && await m.arrayBuffer(); if (whole(f, b)) { if (onP) onP(b.byteLength); return b; } } catch (e) { }
+    for (let i = fresh ? 1 : 0; i < 5; i++) {
+      try { const b = await netBuf(f + '?h=' + (i ? Date.now() : 1), onP, i ? 'reload' : 'no-cache'); if (whole(f, b)) { if (c) c.put(f, new Response(b.slice(0))).catch(() => { }); return b; } } catch (e) { }
+      if (location.protocol === 'file:') break; await new Promise(r => setTimeout(r, 400 * (i + 1)));
+    }
+    return null;
+  } finally { BIG.n--; const r = BIG.q.shift(); if (r) r(); }
 }
 async function preloadSounds() {
   const names = [...new Set(Object.values(SFX_LIST).flat())].filter(n => !(DEMO && n === 's_martinetti')); // l'aperçu n'embarque ni photos ni voix
@@ -3338,7 +3361,7 @@ function uiScale() { // la taille de base suit l'écran : tout le reste est en r
 }
 addEventListener('resize', uiScale); uiScale();
 TOUCH.on = touchWanted();
-const GAME_VERSION = 'v5.4';
+const GAME_VERSION = 'v5.5';
 // Mise à jour automatique : si GitHub a une version plus récente que celle gardée en mémoire par le navigateur, on recharge
 (function autoUpdate() {
   if (DEMO || location.protocol === 'file:' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
@@ -6359,17 +6382,25 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const LOAD_KB = { city: 7736, city_colliders: 136, zombie: 311, merchant: 419, car: 182, w_m4: 557, w_mp5: 353, w_deagle: 264, w_homemade: 607, w_sniper: 31, w_gatling: 628, w_rpg: 18, w_scifi: 379, w_mazout: 153, w_k17: 332, w_flare: 639, cine_plane: 293, v_police: 441, v_carbonizzare: 417, v_dominator: 578, v_mazoutx: 2240, pack: 2022 };
 const parseGLB = buf => new Promise((res, rej) => loader.parse(buf, '', res, rej));
 const b64buf = b => { const s = atob(new TextDecoder().decode(b)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }; // l'aperçu privé ne sert pas les .glb : ils y sont en texte (base64)
-async function loadGLB(k, onP) { const r = await (DEMO ? assetFetch(k + '.glb.txt', onP && (n => onP(n * .75))).then(q => q && { buf: b64buf(q.buf) }) : assetFetch(k + '.glb', onP)); if (!r) { console.warn('[ZOMBIE MAZOUTBIC] modèle manquant :', k); return null; } try { return await parseGLB(r.buf); } catch (e) { console.warn('[ZOMBIE MAZOUTBIC] modèle illisible :', k, e); return null; } }
+async function loadGLB(k, onP) {
+  for (let t = 0; t < 2; t++) {
+    let b = null; if (DEMO) { const q = await assetFetch(k + '.glb.txt', onP && (n => onP(n * .75))); b = q && b64buf(q.buf); } else b = await bigFetch(k + '.glb', onP, t > 0);
+    if (!b) break; try { return await parseGLB(b); } catch (e) { console.warn('[ZOMBIE MAZOUTBIC] modèle illisible :', k, e); }
+  }
+  console.warn('[ZOMBIE MAZOUTBIC] modèle manquant :', k); return null;
+}
 async function loadAssets() {
   const got = {}, tot = Object.values(LOAD_KB).reduce((a, b) => a + b, 0); let colliderData = null;
   const show = () => { let n = 0; for (const k in got) n += Math.min(LOAD_KB[k], got[k]); const p = Math.min(99, n / tot * 100); $('loadBar').style.width = p.toFixed(1) + '%'; $('loadMsg').textContent = `Chargement ${Math.floor(p)} %`; };
   const tick = k => n => { got[k] = n / 1000; show(); }; show();
-  loadAliAssets().catch(() => { ALI.ready = true; }); // en même temps que le reste
-  await Promise.all([
-    ...Object.keys(LOAD_KB).filter(k => k !== 'city_colliders').map(async k => { ASSETS[k] = await loadGLB(k, tick(k)); got[k] = LOAD_KB[k]; show(); }),
-    preloadSounds().catch(() => { }),
-    (async () => { const r = await assetFetch('city_colliders.json', tick('city_colliders')); if (r) try { colliderData = JSON.parse(new TextDecoder().decode(r.buf)); } catch (e) { } })(),
-  ]);
+  const cols = async () => { if (DEMO) { const r = await assetFetch('city_colliders.json', tick('city_colliders')); if (r) colliderData = JSON.parse(new TextDecoder().decode(r.buf)); } else { const b = await bigFetch('city_colliders.json', tick('city_colliders')); if (b) colliderData = JSON.parse(new TextDecoder().decode(b)); } }, one = async k => { ASSETS[k] = await loadGLB(k, tick(k)); if (ASSETS[k]) got[k] = LOAD_KB[k]; show(); };
+  await Promise.all([cols().catch(() => { }), ...['city', 'pack', ...Object.keys(LOAD_KB).filter(k => !/^(city|city_colliders|pack)$/.test(k))].map(one), preloadSounds().catch(() => { })]);
+  for (; location.protocol !== 'file:';) { // jamais de partie sur une carte vide : on propose de reprendre le téléchargement
+    const miss = Object.keys(LOAD_KB).filter(k => k !== 'city_colliders' && !ASSETS[k]); if (!miss.length && colliderData) break;
+    $('loadMsg').textContent = 'La connexion a coupé pendant le téléchargement'; const b = document.createElement('button'); b.textContent = 'Reprendre'; b.className = 'loadRetry'; $('loading').appendChild(b); await new Promise(r => { b.onclick = r; }); b.remove(); show();
+    await Promise.all([colliderData || cols().catch(() => { }), ...miss.map(one)]);
+  }
+  loadAliAssets().catch(() => { ALI.ready = true; });
   $('loadBar').style.width = '100%'; $('loadMsg').textContent = 'Préparation de la ville'; await new Promise(r => setTimeout(r, 30)); return colliderData;
 }
 async function init() {
