@@ -1,10 +1,40 @@
 {
-  "name": "ZOMBIE MAZOUTBIC™",
-  "short_name": "Zombie Mazoutbic",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#000000",
-  "theme_color": "#000000"
+ "name": "Zombie Mazoutbic",
+ "short_name": "Mazoutbic",
+ "description": "FPS de zombies : tiens vague après vague et rallume la tour d'énergie.",
+ "lang": "fr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#08080a",
+ "theme_color": "#08080a",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
 }
